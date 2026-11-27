@@ -5,6 +5,7 @@ import {
   Loader2,
   Lock,
   Maximize2,
+  Minimize2,
   Minus,
   Plus,
   Smartphone,
@@ -27,9 +28,9 @@ import { CodeBlock } from '@/components/code-block';
 
 type Renderer = '' | '?webgl' | '?cpu';
 
-// Keep the reference desktop layout and scale the entire editor on every screen.
 const VIRTUAL_WIDTH = 1280;
 const VIRTUAL_HEIGHT = (VIRTUAL_WIDTH * 1358) / 2182;
+const PHONE_FULLSCREEN_MIN_HEIGHT = 480;
 const BOTTOM_ANCHOR = 'ins.adsbygoogle[data-anchor-status]';
 const ANCHOR_HANDLE_HEIGHT = 30;
 const RECENT_FILES_CLEARANCE = 64;
@@ -50,11 +51,21 @@ function useFitScale() {
       const { clientWidth, clientHeight } = el;
       if (!clientWidth || !clientHeight) return;
       const fullscreen = document.fullscreenElement?.contains(el) ?? false;
-      const widthScale = clientWidth / VIRTUAL_WIDTH;
+      const virtualWidth =
+        Number(
+          getComputedStyle(el).getPropertyValue('--editor-virtual-width')
+        ) || VIRTUAL_WIDTH;
+      const widthScale = clientWidth / virtualWidth;
       // Fullscreen must fit both axes so short or ultrawide screens still
       // have enough space for the editor's bottom controls.
       const scale = fullscreen
-        ? Math.min(widthScale, clientHeight / VIRTUAL_HEIGHT)
+        ? Math.min(
+            widthScale,
+            clientHeight /
+              (virtualWidth === VIRTUAL_WIDTH
+                ? VIRTUAL_HEIGHT
+                : PHONE_FULLSCREEN_MIN_HEIGHT)
+          )
         : widthScale;
       setBox({
         width: clientWidth / scale,
@@ -113,13 +124,26 @@ function useFitScale() {
 export function CadOnlinePage() {
   const [renderer, setRenderer] = useState<Renderer>('');
   const [uiZoom, setUiZoom] = useState(1);
+  const [mobileExpanded, setMobileExpanded] = useState(false);
   const files = useEditorFiles();
   const importInput = useRef<HTMLInputElement>(null);
   const editorShell = useRef<HTMLDivElement>(null);
+  const editorViewport = useRef<HTMLDivElement>(null);
+  const mobileExpandButton = useRef<HTMLButtonElement>(null);
+  const mobileExitButton = useRef<HTMLButtonElement>(null);
   const [cloudOpen, setCloudOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [cloudPromptDismissed, setCloudPromptDismissed] = useState(false);
   const { openFile } = files;
+  const showCloudLoadWarning = files.signedIn && files.cloudLoadFailed;
+  const showCloudPrompt =
+    files.hasDrawing && files.cloudReady && !files.pro && !cloudPromptDismissed;
+  const showEditorStatus =
+    showCloudLoadWarning ||
+    showCloudPrompt ||
+    files.importPhase ||
+    files.importError ||
+    files.importedDwg;
   const importErrors = {
     too_large: m['cad.online.import_error_large'](),
     invalid: m['cad.online.import_error_invalid'](),
@@ -173,11 +197,58 @@ export function CadOnlinePage() {
   const { ref: frameBoxRef, box } = useFitScale();
   const displayScale = box ? box.scale * (box.fullscreen ? 1 : uiZoom) : 1;
 
+  useEffect(() => {
+    if (!mobileExpanded) return;
+    editorViewport.current?.scrollIntoView({ block: 'start' });
+    mobileExitButton.current?.focus({ preventScroll: true });
+  }, [mobileExpanded]);
+
+  const expandMobileEditor = async () => {
+    const viewport = editorViewport.current;
+    if (!viewport) return;
+    if (viewport.requestFullscreen) {
+      try {
+        await viewport.requestFullscreen();
+        mobileExitButton.current?.focus();
+        return;
+      } catch {
+        // Some mobile browsers only allow fullscreen for media elements.
+      }
+    }
+    setUiZoom(1);
+    setMobileExpanded(true);
+  };
+
+  const closeMobileEditor = async () => {
+    if (document.fullscreenElement === editorViewport.current) {
+      await document.exitFullscreen();
+    } else {
+      setMobileExpanded(false);
+    }
+    mobileExpandButton.current?.focus();
+  };
+
   const renderers: [Renderer, string][] = [
     ['', m['cad.online.render_auto']()],
     ['?webgl', m['cad.online.render_webgl']()],
     ['?cpu', m['cad.online.render_cpu']()],
   ];
+  const rendererOptions = renderers.map(([value, label]) => (
+    <button
+      key={value || 'auto'}
+      type="button"
+      onClick={() => setRenderer(value)}
+      aria-pressed={renderer === value}
+      className={cn(
+        'phone:min-h-11 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors',
+        renderer === value
+          ? 'bg-primary text-primary-foreground'
+          : 'text-foreground/70 hover:text-foreground'
+      )}
+    >
+      {label}
+    </button>
+  ));
 
   const tips = [
     ['line 0,0 @10,0 @0,5 c', m['cad.online.tip1']()],
@@ -195,13 +266,13 @@ export function CadOnlinePage() {
         <section className="bg-sheet-grid shrink-0 border-b">
           <div
             google-side-rail-overlap="false"
-            className="mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-5 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-8"
+            className="phone:gap-2 phone:py-3 mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-5 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-8"
           >
             <div className="min-w-0">
               <h1 className="font-display text-2xl font-semibold sm:text-3xl">
                 {m['cad.online.h1']()}
               </h1>
-              <p className="text-muted-foreground mt-1 text-sm sm:text-base">
+              <p className="text-muted-foreground phone:hidden mt-1 text-sm sm:text-base">
                 {m['cad.online.lead']()}
               </p>
             </div>
@@ -224,11 +295,24 @@ export function CadOnlinePage() {
                 disabled={!!files.importPhase}
                 className={cn(
                   ctaSecondary,
-                  'h-10 px-4 text-sm disabled:cursor-wait disabled:opacity-50'
+                  'phone:h-11 h-10 px-4 text-sm disabled:cursor-wait disabled:opacity-50'
                 )}
               >
                 <Upload className="size-4" />
                 {m['cad.online.import_button']()}
+              </button>
+              <button
+                ref={mobileExpandButton}
+                type="button"
+                aria-label={m['cad.online.fullscreen']()}
+                title={m['cad.online.fullscreen']()}
+                onClick={() => void expandMobileEditor()}
+                className={cn(
+                  ctaSecondary,
+                  'phone:inline-flex hidden size-11 px-0'
+                )}
+              >
+                <Maximize2 aria-hidden="true" className="size-4" />
               </button>
               <div
                 className="group-fullscreen/editor:hidden flex items-center border"
@@ -237,7 +321,7 @@ export function CadOnlinePage() {
               >
                 <button
                   type="button"
-                  className="flex size-10 items-center justify-center disabled:opacity-40"
+                  className="phone:size-11 flex size-10 items-center justify-center disabled:opacity-40"
                   aria-label={m['cad.online.zoom_out']()}
                   disabled={uiZoom <= 1}
                   onClick={() => setUiZoom((zoom) => Math.max(1, zoom - 0.25))}
@@ -246,7 +330,7 @@ export function CadOnlinePage() {
                 </button>
                 <button
                   type="button"
-                  className="h-10 min-w-14 px-2 text-xs font-semibold"
+                  className="phone:h-11 phone:min-w-11 h-10 min-w-14 px-2 text-xs font-semibold"
                   onClick={() => setUiZoom(1)}
                   aria-label={m['cad.online.zoom_fit']()}
                 >
@@ -254,7 +338,7 @@ export function CadOnlinePage() {
                 </button>
                 <button
                   type="button"
-                  className="flex size-10 items-center justify-center disabled:opacity-40"
+                  className="phone:size-11 flex size-10 items-center justify-center disabled:opacity-40"
                   aria-label={m['cad.online.zoom_in']()}
                   disabled={uiZoom >= 3}
                   onClick={() => setUiZoom((zoom) => Math.min(3, zoom + 0.25))}
@@ -262,23 +346,8 @@ export function CadOnlinePage() {
                   <Plus className="size-4" />
                 </button>
               </div>
-              <div className="flex border p-0.5" role="group">
-                {renderers.map(([value, label]) => (
-                  <button
-                    key={value || 'auto'}
-                    type="button"
-                    onClick={() => setRenderer(value)}
-                    aria-pressed={renderer === value}
-                    className={cn(
-                      'rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors',
-                      renderer === value
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-foreground/70 hover:text-foreground'
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
+              <div className="phone:hidden flex border p-0.5" role="group">
+                {rendererOptions}
               </div>
               <button
                 type="button"
@@ -292,7 +361,7 @@ export function CadOnlinePage() {
                 }}
                 className={cn(
                   ctaSecondary,
-                  'hidden h-9 px-4 text-sm md:inline-flex'
+                  'phone:hidden hidden h-9 px-4 text-sm md:inline-flex'
                 )}
               >
                 <Maximize2 className="size-4" />
@@ -317,8 +386,13 @@ export function CadOnlinePage() {
           google-side-rail-overlap="false"
           className="group-fullscreen/editor:flex group-fullscreen/editor:min-h-0 group-fullscreen/editor:w-full group-fullscreen/editor:max-w-none group-fullscreen/editor:flex-1 group-fullscreen/editor:flex-col group-fullscreen/editor:p-0 mx-auto max-w-[1600px] px-0 sm:px-6 sm:py-4"
         >
-          <div className="shrink-0 space-y-2 border-x border-t px-4 py-3 text-sm">
-            {files.signedIn && files.cloudLoadFailed && (
+          <div
+            className={cn(
+              'shrink-0 space-y-2 border-x border-t px-4 py-3 text-sm',
+              !showEditorStatus && 'phone:hidden'
+            )}
+          >
+            {showCloudLoadWarning && (
               <p
                 role="alert"
                 className="text-destructive flex flex-wrap gap-x-2"
@@ -333,41 +407,38 @@ export function CadOnlinePage() {
                 </button>
               </p>
             )}
-            {files.hasDrawing &&
-              files.cloudReady &&
-              !files.pro &&
-              !cloudPromptDismissed && (
-                <div
-                  role="status"
-                  className="bg-muted/40 flex flex-wrap items-center gap-3 border px-3 py-2.5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">
-                      {m['cad.cloud.prompt_title']()}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                      {m['cad.cloud.prompt_desc']()}
-                    </p>
-                  </div>
-                  <Link
-                    href="/pricing?upgrade_from=cloud_prompt"
-                    onClick={() =>
-                      track('pro_upsell_click', { from: 'cloud_prompt' })
-                    }
-                    className={cn(ctaPrimary, 'h-9 px-3 text-xs')}
-                  >
-                    {m['cad.cloud.prompt_cta']()}
-                  </Link>
-                  <button
-                    type="button"
-                    className="text-muted-foreground text-xs underline underline-offset-4"
-                    onClick={() => setCloudPromptDismissed(true)}
-                  >
-                    {m['cad.cloud.prompt_dismiss']()}
-                  </button>
+            {showCloudPrompt && (
+              <div
+                role="status"
+                className="bg-muted/40 flex flex-wrap items-center gap-3 border px-3 py-2.5"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">
+                    {m['cad.cloud.prompt_title']()}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {m['cad.cloud.prompt_desc']()}
+                  </p>
                 </div>
-              )}
-            <p className="text-muted-foreground">
+                <Link
+                  href="/pricing?upgrade_from=cloud_prompt"
+                  onClick={() =>
+                    track('pro_upsell_click', { from: 'cloud_prompt' })
+                  }
+                  className={cn(ctaPrimary, 'h-9 px-3 text-xs')}
+                >
+                  {m['cad.cloud.prompt_cta']()}
+                </Link>
+                <button
+                  type="button"
+                  className="text-muted-foreground text-xs underline underline-offset-4"
+                  onClick={() => setCloudPromptDismissed(true)}
+                >
+                  {m['cad.cloud.prompt_dismiss']()}
+                </button>
+              </div>
+            )}
+            <p className="text-muted-foreground phone:hidden">
               {m['cad.online.import_note']()}
             </p>
             {files.importPhase && (
@@ -409,10 +480,6 @@ export function CadOnlinePage() {
               </p>
             )}
           </div>
-          <p className="text-muted-foreground flex items-center gap-2 px-4 py-3 text-sm md:hidden">
-            <Smartphone className="size-4 shrink-0" />
-            {m['cad.online.mobile_note']()}
-          </p>
           <EditorFilesBar
             recent={files.recent}
             savedAt={files.savedAt}
@@ -423,53 +490,86 @@ export function CadOnlinePage() {
             cloudFailed={files.cloudFailed}
           />
           <div
-            ref={frameBoxRef}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              for (const file of Array.from(event.dataTransfer.files))
-                void openFile(file);
-            }}
-            className="group-fullscreen/editor:aspect-auto group-fullscreen/editor:max-w-none group-fullscreen/editor:min-h-0 group-fullscreen/editor:flex-1 group-fullscreen/editor:overflow-hidden relative mx-auto aspect-(--editor-aspect) w-full overflow-auto border-y bg-[#22282f] sm:border md:max-w-(--editor-fit-width)"
-            style={
-              {
-                '--editor-aspect': VIRTUAL_WIDTH / VIRTUAL_HEIGHT,
-                // The sticky header is 4rem + its border. Leave room for
-                // the collapsed anchor tab even before its padding is set.
-                '--editor-fit-width':
-                  'calc(max(20rem, 100dvh - 4rem - 1px - max(2rem, var(--editor-bottom-inset, 0px))) * var(--editor-aspect))',
-              } as CSSProperties
-            }
+            ref={editorViewport}
+            data-expanded={mobileExpanded ? 'true' : undefined}
+            className="group/viewport phone:block phone:scroll-mt-16 phone:fullscreen:flex phone:fullscreen:flex-col phone:fullscreen:bg-background contents"
           >
-            {box && (
-              <div
-                className="relative overflow-clip"
-                style={{
-                  width: box.width * displayScale,
-                  height: box.height * displayScale,
-                }}
+            <div className="bg-background phone:group-fullscreen/viewport:flex phone:group-data-[expanded=true]/viewport:flex hidden shrink-0 justify-end border-b px-4">
+              <button
+                ref={mobileExitButton}
+                type="button"
+                onClick={() => void closeMobileEditor()}
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
               >
-                <iframe
-                  key={src}
-                  src={src}
-                  data-fit="1"
-                  title="CADCraft"
-                  onLoad={(e) => {
-                    track('online_app_loaded');
-                    files.onFrameLoad(e.currentTarget);
-                  }}
-                  className="absolute top-0 left-0 block h-full w-full"
+                <Minimize2 aria-hidden="true" className="size-4" />
+                {m['cad.online.exit_fullscreen']()}
+              </button>
+            </div>
+            <div
+              ref={frameBoxRef}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                for (const file of Array.from(event.dataTransfer.files))
+                  void openFile(file);
+              }}
+              className="group-fullscreen/editor:aspect-auto group-fullscreen/editor:max-w-none group-fullscreen/editor:min-h-0 group-fullscreen/editor:flex-1 group-fullscreen/editor:overflow-hidden phone:h-[clamp(16rem,55svh,30rem)] phone:max-w-none phone:[--editor-virtual-width:900] phone:group-data-[expanded=true]/viewport:h-[calc(100dvh-7rem)] phone:group-fullscreen/viewport:h-auto phone:group-fullscreen/viewport:min-h-0 phone:group-fullscreen/viewport:flex-1 relative mx-auto aspect-(--editor-aspect) w-full overflow-auto border-y bg-[#22282f] sm:border md:max-w-(--editor-fit-width)"
+              style={
+                {
+                  '--editor-aspect': VIRTUAL_WIDTH / VIRTUAL_HEIGHT,
+                  // The sticky header is 4rem + its border. Leave room for
+                  // the collapsed anchor tab even before its padding is set.
+                  '--editor-fit-width':
+                    'calc(max(20rem, 100dvh - 4rem - 1px - max(2rem, var(--editor-bottom-inset, 0px))) * var(--editor-aspect))',
+                } as CSSProperties
+              }
+            >
+              {box && (
+                <div
+                  className="relative overflow-clip"
                   style={{
-                    width: box.width,
-                    height: box.height,
-                    transform: `scale(${displayScale})`,
-                    transformOrigin: '0 0',
+                    width: box.width * displayScale,
+                    height: box.height * displayScale,
                   }}
-                  allow="fullscreen; clipboard-read; clipboard-write"
-                  allowFullScreen
-                />
+                >
+                  <iframe
+                    key={src}
+                    src={src}
+                    data-fit="1"
+                    title="CADCraft"
+                    onLoad={(e) => {
+                      track('online_app_loaded');
+                      files.onFrameLoad(e.currentTarget);
+                    }}
+                    className="absolute top-0 left-0 block h-full w-full"
+                    style={{
+                      width: box.width,
+                      height: box.height,
+                      transform: `scale(${displayScale})`,
+                      transformOrigin: '0 0',
+                    }}
+                    allow="fullscreen; clipboard-read; clipboard-write"
+                    allowFullScreen
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="text-muted-foreground phone:block hidden space-y-2 px-4 pt-3 text-sm">
+            <p>{m['cad.online.lead']()}</p>
+            <p>{m['cad.online.import_note']()}</p>
+            <p className="flex items-center gap-2">
+              <Smartphone aria-hidden="true" className="size-4 shrink-0" />
+              {m['cad.online.mobile_note']()}
+            </p>
+            <details>
+              <summary className="text-foreground min-h-11 cursor-pointer py-3 font-medium">
+                {m['cad.online.render_title']()}
+              </summary>
+              <div className="flex flex-wrap gap-1" role="group">
+                {rendererOptions}
               </div>
-            )}
+            </details>
           </div>
           <p className="text-muted-foreground group-fullscreen/editor:hidden px-4 pt-2 text-center text-xs sm:px-0">
             {m['cad.online.loading_note']()}{' '}

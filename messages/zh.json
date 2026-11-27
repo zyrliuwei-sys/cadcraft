@@ -1232,6 +1232,7 @@
   "cad.online.zoom_in": "放大按钮和菜单",
   "cad.online.zoom_fit": "适应宽度",
   "cad.online.fullscreen": "全屏打开",
+  "cad.online.exit_fullscreen": "退出全屏",
   "cad.online.loading_note": "首次加载需下载约 8–23 MB，之后会被缓存。",
   "cad.online.tips_title": "试试这些命令",
   "cad.online.tip1": "画一个闭合三角形",

@@ -151,7 +151,7 @@ export function CloudActions({
         <button
           type="button"
           onClick={onShowList}
-          className="hover:border-foreground inline-flex h-9 items-center gap-2 border px-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm"
+          className="hover:border-foreground phone:h-11 inline-flex h-9 items-center gap-2 border px-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm"
         >
           <FolderOpen className="size-4" />
           {m['cad.cloud.title']()}
@@ -162,7 +162,7 @@ export function CloudActions({
         onClick={onSave}
         disabled={disabled || saving}
         aria-busy={saving}
-        className="bg-primary text-primary-foreground hover:bg-primary/85 inline-flex h-9 items-center gap-2 px-2 text-xs font-semibold transition-colors active:translate-y-px disabled:cursor-wait disabled:opacity-60 sm:px-4 sm:text-sm"
+        className="bg-primary text-primary-foreground hover:bg-primary/85 phone:h-11 inline-flex h-9 items-center gap-2 px-2 text-xs font-semibold transition-colors active:translate-y-px disabled:cursor-wait disabled:opacity-60 sm:px-4 sm:text-sm"
       >
         <CloudUpload className="size-4" />
         {m['cad.cloud.save']()}

@@ -124,7 +124,7 @@ export function PricingTable({
                 key={group.key}
                 onClick={() => setActiveGroup(group.key)}
                 className={cn(
-                  'rounded-full px-5 py-1.5 text-sm font-medium transition-colors',
+                  'phone:min-h-11 rounded-full px-5 py-1.5 text-sm font-medium transition-colors',
                   activeGroup === group.key
                     ? 'bg-background text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'

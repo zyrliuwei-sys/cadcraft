@@ -157,7 +157,7 @@ export function SiteHeader({
         {/* Mobile toggle */}
         <button
           type="button"
-          className="flex size-10 items-center justify-center xl:hidden"
+          className="phone:size-11 flex size-10 items-center justify-center xl:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={
             mobileOpen
@@ -172,7 +172,7 @@ export function SiteHeader({
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="border-border border-t px-4 pt-2 pb-4 xl:hidden">
+        <div className="border-border phone:max-h-[calc(100dvh-4rem-1px)] phone:overflow-y-auto border-t px-4 pt-2 pb-4 xl:hidden">
           <nav className="flex flex-col gap-2">
             {navLinks?.map((link) =>
               isExternalHref(link.href) ? (
@@ -181,7 +181,7 @@ export function SiteHeader({
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-3 py-2 text-sm transition-colors"
+                  className="text-muted-foreground hover:bg-accent hover:text-foreground phone:flex phone:min-h-11 phone:items-center rounded-md px-3 py-2 text-sm transition-colors"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}
@@ -191,7 +191,7 @@ export function SiteHeader({
                   key={link.href}
                   href={link.href}
                   target={link.external ? '_blank' : undefined}
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-3 py-2 text-sm transition-colors"
+                  className="text-muted-foreground hover:bg-accent hover:text-foreground phone:flex phone:min-h-11 phone:items-center rounded-md px-3 py-2 text-sm transition-colors"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}

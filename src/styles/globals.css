@@ -3,6 +3,12 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant fullscreen (&:fullscreen);
+@custom-variant phone {
+  @media (width < 48rem),
+    (width < 64rem) and (height < 32rem) and (pointer: coarse) {
+    @slot;
+  }
+}
 
 :root {
   --font-sans:
