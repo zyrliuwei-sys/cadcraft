@@ -20,7 +20,7 @@
       "title": "Como converter PDF em DWG e o que é preservado"
     },
     "autocad-pricing": {
-      "title": "Quanto custa o AutoCAD? Opções e preços"
+      "title": "Preço do AutoCAD: mensal, anual e AutoCAD LT"
     },
     "autocad-dimensions": {
       "title": "Como cotar no AutoCAD: DIMLINEAR e estilos de cota"
@@ -110,7 +110,7 @@
       "title": "Meu primeiro fluxo de trabalho no terminal com CADCraft"
     },
     "dxf-vs-dwg": {
-      "title": "DXF ou DWG: diferenças e quando usar cada formato"
+      "title": "DXF ou DWG: principais diferenças e qual arquivo usar"
     }
   },
   "it-IT": {
@@ -134,7 +134,7 @@
       "title": "Come convertire PDF in DWG e cosa si conserva"
     },
     "autocad-pricing": {
-      "title": "Quanto costa AutoCAD? Opzioni e prezzi"
+      "title": "Prezzo di AutoCAD: costi mensili, annuali e AutoCAD LT"
     },
     "autocad-dimensions": {
       "title": "Come quotare in AutoCAD: DIMLINEAR e stili di quota"
@@ -224,7 +224,7 @@
       "title": "Il mio primo flusso CADCraft da terminale"
     },
     "dxf-vs-dwg": {
-      "title": "DXF o DWG: differenze e quando scegliere ciascun formato"
+      "title": "DXF o DWG: differenze principali e quale file usare"
     }
   },
   "de-DE": {
@@ -248,7 +248,7 @@
       "title": "PDF in DWG umwandeln: Was bleibt erhalten?"
     },
     "autocad-pricing": {
-      "title": "Was kostet AutoCAD? Bezugsmodelle und Preise"
+      "title": "AutoCAD-Preise: Monatsabo, Jahresabo und AutoCAD LT"
     },
     "autocad-dimensions": {
       "title": "Bemaßungen in AutoCAD: DIMLINEAR und Bemaßungsstile"
@@ -338,7 +338,7 @@
       "title": "Mein erster CADCraft-Arbeitsablauf im Terminal"
     },
     "dxf-vs-dwg": {
-      "title": "DXF oder DWG: Unterschiede und die passende Dateiwahl"
+      "title": "DXF oder DWG: die wichtigsten Unterschiede und die passende Dateiwahl"
     }
   }
 }
