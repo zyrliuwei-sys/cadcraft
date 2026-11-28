@@ -1,0 +1,51 @@
+export const meta = {
+  title: 'SolidCraft vs CADCraft for 3D Parts and 2D Drawings',
+  description:
+    'We tested the same mounting plate in SolidCraft and CADCraft. See how a DXF profile becomes a 3D solid, then download the DXF, PDF, and STEP samples.',
+  created_at: '2026-11-28',
+  cover: '/examples/solidcraft-vs-cadcraft/solidcraft-plate.png',
+};
+
+**Use CADCraft to create a dimensioned DXF drawing or PDF. Use SolidCraft to build a 3D part whose thickness and other features you can revise, or to deliver a STEP solid.** If you already have a CADCraft drawing, you can bring its profile into SolidCraft and build from it.
+
+We tested that workflow on November 28, 2026, using the macOS CLIs from [CADCraft v0.18.0](https://github.com/storytold/cadcraft/releases/tag/v0.18.0) and [SolidCraft v0.51.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.51.2). The part was an 80 × 40 mm mounting plate with two Ø6 mm holes, with centers 40 mm apart. We started with a 6 mm thickness and revised it to 8 mm.
+
+| What you need                                    | Use        | File to keep or deliver                               |
+| ------------------------------------------------ | ---------- | ----------------------------------------------------- |
+| An editable drawing with dimensions              | CADCraft   | DXF                                                   |
+| A drawing someone can review without CAD         | CADCraft   | PDF                                                   |
+| A part with editable thickness and hole features | SolidCraft | `.sc` design                                          |
+| A solid to send to another CAD user              | SolidCraft | STEP, plus `.sc` if they need the SolidCraft timeline |
+
+## CADCraft drew the profile and dimensions
+
+We drew the plate as a closed rectangle and two circles, then added linear dimensions for the overall length and width. Reopening the saved DXF in CADCraft CLI reported **one polyline, two circles, and two dimension entities**. The dimension text read 80 and 40. The same DXF also exported to a one-page PDF for review.
+
+![CADCraft export of the mounting plate drawing with an 80 by 40 mm outline and two circles](/examples/solidcraft-vs-cadcraft/cadcraft-plate.png)
+
+[Download the dimensioned DXF](/examples/solidcraft-vs-cadcraft/mounting-plate.dxf) · [Download the PDF](/examples/solidcraft-vs-cadcraft/mounting-plate.pdf) · [Open the CADCraft online editor](/online)
+
+## SolidCraft rebuilt the part at a new thickness
+
+In a separate SolidCraft design, we extruded a rectangular sketch and cut both holes with a second sketch. One named `thickness` parameter controlled both the plate extrusion and the depth of the hole cut. We saved the design as `.sc` and exported it as STEP at both thicknesses.
+
+![SolidCraft export of the mounting plate as a 3D solid with two circular openings](/examples/solidcraft-vs-cadcraft/solidcraft-plate.png)
+
+When we reopened both STEP files in SolidCraft, each contained one closed solid with two cylindrical faces. The measured solids were 80 × 40 × 6 mm and 80 × 40 × 8 mm. Their volumes were 18,860.71 mm³ and 25,147.61 mm³, matching the plate volume with both full-depth holes removed. Each STEP came back as a base feature. Keep the `.sc` file to retain the sketches, parameter, and feature history. [SolidCraft file format guide](https://github.com/tangency-labs/solidcraft/blob/v0.51.2/docs/book/src/guide/files.md)
+
+[Download the native design](/examples/solidcraft-vs-cadcraft/mounting-plate.sc) · [Download the 6 mm STEP](/examples/solidcraft-vs-cadcraft/mounting-plate.step) · [Download the CLI recipe](/examples/solidcraft-vs-cadcraft/mounting-plate.json)
+
+With the `.sc` file in your working directory, use these commands to export and check the 8 mm version.
+
+```sh
+solidcraft-cli run --in mounting-plate.sc --param 'thickness=8 mm' --out mounting-plate-8mm.step
+solidcraft-cli eval mounting-plate-8mm.step
+```
+
+## Use DXF to move the 2D profile into SolidCraft
+
+We also inserted the CADCraft DXF directly into a SolidCraft XY sketch. SolidCraft found three closed profiles. Extruding the plate region to 6 mm produced a solid with the same outer dimensions, two cylindrical faces, and the same volume as the model built from scratch. The geometry-only DXF produced the same result.
+
+Start with the [geometry-only DXF](/examples/solidcraft-vs-cadcraft/mounting-profile.dxf) if you want to repeat the handoff. After inserting it into a sketch, check that the outside measures 80 × 40 mm and each hole is Ø6 mm before extruding. For a drawing with additional geometry, inspect which loops the app detects before you create the solid. [SolidCraft DXF instructions](https://github.com/tangency-labs/solidcraft/blob/v0.51.2/docs/book/src/guide/files.md)
+
+If your deliverable is a drawing, the DXF and PDF already cover editing and review. If the part will change, keep the SolidCraft design and regenerate STEP after revisions. For other 3D tasks in CADCraft, see the [CADCraft 3D capability guide](/blog/cadcraft-3d).

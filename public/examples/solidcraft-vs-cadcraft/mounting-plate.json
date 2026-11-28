@@ -1,0 +1,38 @@
+{
+  "commands": [
+    {
+      "command": "parameters.change",
+      "params": { "name": "thickness", "expression": "6 mm" }
+    },
+    {
+      "command": "sketch.create",
+      "params": { "plane": "XY", "name": "Plate outline" }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": { "p0": [0, 0], "p1": [80, 40] }
+    },
+    { "command": "sketch.finish", "params": {} },
+    {
+      "command": "solid.extrude",
+      "params": { "distance": "thickness", "body_name": "Mounting plate" }
+    },
+    {
+      "command": "sketch.create",
+      "params": { "plane": "XY", "name": "Hole centres" }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": { "center": [20, 20], "diameter": 6 }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": { "center": [60, 20], "diameter": 6 }
+    },
+    { "command": "sketch.finish", "params": {} },
+    {
+      "command": "solid.extrude",
+      "params": { "distance": "thickness", "operation": "cut" }
+    }
+  ]
+}

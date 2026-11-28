@@ -1,5 +1,9 @@
 {
   "pt-BR": {
+    "solidcraft-vs-cadcraft": {
+      "title": "SolidCraft ou CADCraft? Peças 3D e desenhos 2D na prática",
+      "description": "Testamos a mesma placa de montagem nos dois programas. Confira os arquivos DXF, PDF e STEP e veja como levar um perfil 2D para o modelo 3D."
+    },
     "cadcraft-review": {
       "title": "CADCraft na prática: testes de DWG, DXF e PDF",
       "description": "Veja o que um desenho de exemplo preservou após a conversão e o que o relatório apontou como alterado."
@@ -114,6 +118,10 @@
     }
   },
   "it-IT": {
+    "solidcraft-vs-cadcraft": {
+      "title": "SolidCraft o CADCraft? Una prova con disegni 2D e parti 3D",
+      "description": "Abbiamo provato la stessa piastra di montaggio in entrambi i programmi. Scarica i file DXF, PDF e STEP e scopri come passare dal profilo 2D al solido."
+    },
     "cadcraft-review": {
       "title": "CADCraft alla prova: DWG, DXF e PDF",
       "description": "Scopri cosa si conserva in un disegno di esempio dopo la conversione e quali differenze segnala il rapporto."
@@ -228,6 +236,10 @@
     }
   },
   "de-DE": {
+    "solidcraft-vs-cadcraft": {
+      "title": "SolidCraft oder CADCraft? 3D-Teile und 2D-Zeichnungen im Praxistest",
+      "description": "Wir haben dieselbe Montageplatte in beiden Programmen getestet. Laden Sie DXF, PDF und STEP herunter und sehen Sie, wie aus dem 2D-Profil ein Volumenkörper wird."
+    },
     "cadcraft-review": {
       "title": "CADCraft im Praxistest: DWG, DXF und PDF",
       "description": "Ein Beispieldokument zeigt, was die Konvertierung bewahrt und welche Unterschiede der Vergleich meldet."
