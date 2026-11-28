@@ -1,138 +1,168 @@
 import { PostFaq } from '@/components/post-faq';
 
 export const meta = {
-  title: 'Free Autodesk Alternatives for AutoCAD, Fusion, Revit and More',
+  title: 'Best Autodesk Alternatives in 2026: Free & Paid Compared',
+  seo_title: 'Best Autodesk Alternatives in 2026: Free & Paid Compared',
   description:
-    'Compare free alternatives to AutoCAD, Fusion, Inventor and Revit. See which app fits your work, which file format to export and what you may lose in the switch.',
+    'Compare Autodesk alternatives for 2D CAD, 3D modeling, BIM and animation. See free-plan limits, commercial-use rules and file migration trade-offs.',
   created_at: '2026-10-29',
   cover: '/imgs/blog/autodesk-alternatives-map.svg',
   faq: [
     [
-      'What is the best free alternative to Autodesk software?',
-      'There is no single replacement for the whole suite. Pick per product: CADCraft, LibreCAD or QCAD for AutoCAD 2D; FreeCAD or Onshape Free for Fusion and Inventor; Bonsai (Blender) or FreeCAD BIM for Revit; Blender for 3ds Max and Maya; KiCad for EAGLE; QElectroTech for AutoCAD Electrical.',
+      'What is the best alternative to Autodesk software?',
+      'Choose by product and deliverable. Try LibreCAD, QCAD Community Edition or CADCraft for 2D drafting; FreeCAD or SolveSpace for parametric parts; Bonsai for IFC-based BIM; and Blender for modeling and animation. Paid options include BricsCAD or DraftSight for DWG drafting, Onshape for commercial cloud CAD, and Archicad for BIM. None replaces the entire Autodesk portfolio.',
     ],
     [
-      'Is there an open source alternative to Autodesk?',
-      'Yes, for most products: Blender (3ds Max, Maya), FreeCAD (Fusion, Inventor, some Revit work), Bonsai (Revit, via IFC), KiCad (EAGLE), QElectroTech (AutoCAD Electrical), QGIS (parts of Civil 3D) and CADCraft, LibreCAD or QCAD Community Edition (AutoCAD 2D).',
+      'Which free Autodesk alternatives allow commercial use?',
+      'The open-source applications listed here allow commercial work under their licenses. Examples include LibreCAD, QCAD Community Edition, FreeCAD, Blender, KiCad and CADCraft. Check separate add-on and asset licenses. Onshape Free is non-commercial and stores documents publicly; Autodesk Education and Fusion personal use also have eligibility and use restrictions.',
     ],
     [
-      'Is there an open source alternative to Civil 3D?',
-      'Not a complete one. QGIS covers GIS, terrain and survey data, and a 2D CAD tool covers the drawings, but corridor modelling, grading and pipe networks have no mature open-source equivalent. Teams leaving Civil 3D usually move to another commercial civil package.',
+      'Is Onshape Free suitable for confidential client projects?',
+      'No. Onshape Free is for non-commercial use and its documents are public. Onshape lists paid plans with private storage and commercial use. Choose the appropriate plan before creating confidential client work.',
     ],
     [
-      'Can I keep my Autodesk files if I switch?',
-      'Export them to open formats first: DWG to DXF, Revit to IFC, Fusion and Inventor parts to STEP, 3ds Max and Maya scenes to FBX, OBJ or glTF. Geometry survives; editable history, families and plug-in data usually don’t. Keep the originals too.',
+      'Can FreeCAD replace both AutoCAD and Fusion?',
+      'FreeCAD is primarily a parametric 3D modeler, with additional drafting, drawing, BIM and CAM tools. It is a candidate for Fusion or Inventor part-design workflows, but it does not reproduce the AutoCAD drafting environment or preserve an imported Fusion or Inventor feature tree through STEP.',
+    ],
+    [
+      'Is QGIS a free replacement for Civil 3D?',
+      'QGIS can cover GIS, terrain analysis and mapping tasks. It should not be treated as a complete substitute for Civil 3D corridor design, engineering profiles or drainage workflows. Evaluate those requirements separately; OpenRoads Designer is one paid civil-design option.',
+    ],
+    [
+      'Can I keep editing my Autodesk projects after switching?',
+      'Keep the original files and export copies while you still have access to the source application. DXF, STEP, IFC and scene interchange formats can transfer useful data, but they do not guarantee editable feature history, Revit family behavior, rigging or plug-in compatibility. Test the deliverable in the receiving software before switching.',
     ],
   ],
 };
 
-Choose a replacement for the Autodesk product you actually use. Before switching, export a representative project and check what the new tool can read, edit and send back.
+**The right Autodesk alternative depends on the product you use.** For free 2D drafting, start with LibreCAD, QCAD Community Edition or CADCraft. For parametric 3D parts, consider FreeCAD or SolveSpace. For Revit-style building work, evaluate an IFC workflow with Bonsai or FreeCAD BIM; for Maya or 3ds Max work, consider Blender. If native DWG exchange, private cloud projects or vendor support matter, include paid software in your shortlist.
 
-| If you use                                  | Free tools to try                                         | Export or keep before switching                                                                                    |
-| ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| AutoCAD or AutoCAD LT for 2D drafting       | [CADCraft](/download), LibreCAD or QCAD Community Edition | Export DXF and keep the original DWG. Check dimensions, fonts and custom objects.                                  |
-| Fusion or Inventor for parametric 3D        | FreeCAD, SolveSpace or Onshape Free                       | Export STEP for solid geometry. Keep the original model and a PDF drawing for design intent.                       |
-| Revit for BIM                               | Bonsai (Blender) or FreeCAD BIM                           | Export IFC and check property sets. Retain the native RVT for families and project history.                        |
-| 3ds Max or Maya for modelling and animation | Blender                                                   | Export FBX, OBJ or glTF as appropriate. Check materials, rigging and animation separately.                         |
-| Civil 3D for terrain and GIS                | QGIS for part of the workflow                             | Keep the original project and test a sample dataset. Corridor and pipe-network workflows need a separate solution. |
-| AutoCAD Electrical or EAGLE                 | QElectroTech for schematics, KiCad for PCB work           | Save the source project and a plotted reference. Check EAGLE schematics and boards in KiCad before switching.      |
+This guide compares the job each tool can cover, what its free edition permits, and what may change when you move your files. A program that opens a drawing is not necessarily able to preserve every object when you save it.
 
-If a customer requires an editable DWG or RVT back, test the exported copy in the software they use before committing.
+_Reviewed November 29, 2026, against the official sources linked below. This is a workflow comparison, not a hands-on test of every application. cadcraft.org is an independent guide and hosted edition; upstream CADCraft is developed by the ArtCraft team. We are not affiliated with Autodesk._
 
-_cadcraft.org is an independent guide, not affiliated with Autodesk. CADCraft is the ArtCraft team's open-source CAD program ([getartcraft.com/apps/cadcraft](https://getartcraft.com/apps/cadcraft)). Product details are as of October 2026; licences and free plans change, so check each project's site._
+## Autodesk alternatives at a glance
 
-![Autodesk products and free alternatives: AutoCAD and AutoCAD LT to CADCraft, LibreCAD or QCAD; Fusion and Inventor to FreeCAD, Onshape Free or SolveSpace; Revit to Bonsai or FreeCAD BIM; 3ds Max and Maya to Blender; Civil 3D to QGIS; AutoCAD Electrical to QElectroTech; EAGLE to KiCad; Navisworks to IFC viewers](/imgs/blog/autodesk-alternatives-map.svg)
+| Autodesk workflow                           | Alternatives to evaluate                          | Free or paid?                                                              | Main limit to check                                                      |
+| ------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| AutoCAD / AutoCAD LT: 2D drafting           | LibreCAD, QCAD Community Edition, CADCraft        | Free, open source                                                          | DXF/DWG fidelity; QCAD CE does not include the Professional DWG plug-ins |
+| AutoCAD: commercial DWG drafting            | BricsCAD Lite, DraftSight Professional            | Paid; trials are available                                                 | Edition features, custom objects and existing automation                 |
+| Fusion / Inventor: parametric parts         | FreeCAD, SolveSpace, Onshape                      | Free/open source for the first two; conditional free or paid Onshape plans | STEP transfers geometry, not the original feature history                |
+| Revit: building information modeling        | Bonsai, FreeCAD BIM, Archicad                     | First two free/open source; Archicad paid                                  | IFC exchange does not recreate a native Revit project                    |
+| 3ds Max / Maya: modeling and animation      | Blender                                           | Free, open source                                                          | Materials, rigs, animation and plug-in dependencies                      |
+| Civil 3D: GIS versus engineered road design | QGIS for GIS; OpenRoads Designer for civil design | QGIS free/open source; OpenRoads paid                                      | QGIS is a partial workflow alternative                                   |
+| AutoCAD Electrical: control schematics      | QElectroTech                                      | Free, open source                                                          | Rebuilding symbols, project data and automation                          |
+| EAGLE: PCB design                           | KiCad                                             | Free, open source                                                          | Import support for the source file version and library mapping           |
+| Navisworks: IFC review and clash checking   | Bonsai and IfcClash                               | Free, open source                                                          | IFC-based review differs from native Navisworks workflows                |
 
-## First: do you actually need to leave?
+For an AutoCAD-only comparison, see [free AutoCAD alternatives](/blog/free-autocad-alternatives). The sections below cover the wider Autodesk portfolio.
 
-Autodesk itself has free routes that are easy to miss:
+## What “free” means before you choose
 
-- **Students and teachers** get AutoCAD, Revit, Fusion, Inventor, Maya and more through the Autodesk Education plan.
-- **Fusion for personal use** is free for non-commercial hobby projects, with a reduced feature set.
-- **Viewers** are free: DWG TrueView on Windows and Autodesk Viewer in the browser open and print DWG and many other formats.
+**Free and open source:** the applications identified this way in the table can be used for commercial work under their licenses. Paid support, extensions, training and third-party assets may have separate terms. Open source does not guarantee complete file compatibility or support for every engineering workflow.
 
-If one of those fits, it's the least disruptive option. The rest of this page is for people who need commercial use without a subscription, run Linux, want open file formats, or simply want software they control.
+**Free with conditions:** [Onshape Free](https://www.onshape.com/en/pricing/) is for non-commercial use, and documents are public. Its paid Standard plan adds private storage and commercial use; advanced capabilities vary by plan. Do not assume that every feature advertised for Onshape is included in Free.
 
-## Product by product
+**Autodesk's own free access:** eligible students and educators can use selected products through the [Education plan](https://www.autodesk.com/education/edu-software/overview), for educational purposes rather than commercial or professional work. [Fusion for personal use](https://www.autodesk.com/products/fusion-360/personal) is a limited edition for qualifying personal, non-commercial projects. Autodesk specifies less than US$1,000 in annual revenue and excludes primary employment and company environments; being below that amount does not by itself authorize client work. CAM, drawings, electronics and import/export are limited.
 
-### AutoCAD and AutoCAD LT → CADCraft, LibreCAD, QCAD
+**Free viewers and trials:** [DWG TrueView](https://www.autodesk.com/viewers) can view and convert DWG/DXF on Windows, while Autodesk Viewer supports browser-based review. Viewing or marking up a model is different from editing the source design. A time-limited trial of a paid editor is also different from an ongoing free edition.
 
-For 2D drafting the choice depends on how much of AutoCAD's way of working you want to keep.
+## AutoCAD alternatives for 2D drafting and DWG exchange
 
-- **CADCraft** is the closest in workflow: typed commands and aliases, the same prompts, object snaps, grips, layers, paper-space layouts and plotting. It's open source (MIT OR Apache-2.0), runs on Windows, macOS, Linux and FreeBSD, [in a browser](/online), and can be driven by [AI agents over MCP](/blog/autocad-ai-agent-mcp). The desktop app opens DWG R13 to 2018. It's pre-alpha: its own roadmap rates it about 38% ready for real work.
-- **LibreCAD** is mature, light and DXF-centred, good for simple 2D on modest hardware.
-- **QCAD Community Edition** is polished 2D drafting; DWG support is in the paid Professional edition.
+[LibreCAD](https://librecad.org/) is a free, open-source 2D drafting application for Windows, macOS and Linux. It is a candidate for plans, outlines and other DXF-centered drawings when you do not need a 3D solid modeler or an Autodesk specialized toolset.
 
-![An apartment floor plan drawn entirely with CADCraft commands: hatched walls, door swings, furniture, room labels with areas, a room schedule table and dimensions](/imgs/blog/rust-cad-cli-apartment.webp)
+[QCAD Community Edition](https://www.qcad.org/en/license/) provides open-source 2D drafting. Keep the edition distinction clear: DWG support and enhanced DXF features belong to **QCAD Professional**, which uses proprietary add-ons. QCAD's [download instructions](https://qcad.org/en/download) explain how to remove the trial Professional add-on to use Community Edition.
 
-_CADCraft's sample apartment plan: the kind of 2D work that moves off AutoCAD most easily._
+**CADCraft** offers familiar command entry, object snaps, layers, dimensions, blocks and paper-space layouts. The [upstream v0.21.0 documentation](https://github.com/storytold/cadcraft/blob/v0.21.0/README.md) lists native desktop builds and a browser build, under MIT or Apache-2.0. The desktop software is free without an account; optional services on this website have separate plans. Use the [download guide](/download) or [hosted browser editor](/online) to try it.
 
-If you need a commercial DWG-native replacement with support, BricsCAD and DraftSight are the usual paid choices. The full comparison of the free ones is in [free AutoCAD alternatives](/blog/free-autocad-alternatives).
+CADCraft remains in early development. Upstream documents DWG read/write support, with version and entity limitations, and warns that unmodeled entities may not survive saving. Our [v0.18.0 review](/blog/cadcraft-review) records one reproducible CLI test, not certification of arbitrary customer drawings or newer releases. Keep originals and test a copy in the recipient's CAD software.
 
-### Fusion and Inventor → FreeCAD, Onshape Free, SolveSpace
+![A CADCraft sample apartment plan with layers, dimensions, furniture and annotations](/imgs/blog/rust-cad-cli-apartment.webp)
 
-- **FreeCAD** (LGPL) is the most complete open-source parametric 3D modeller: sketches with constraints, Part Design features, assemblies, TechDraw drawings, FEM and Python scripting. FreeCAD 1.0 fixed much of the long-standing "topological naming" pain when you edit early features.
-- **Onshape Free** is full professional parametric CAD in the browser, but documents on the free plan are public and use is non-commercial.
-- **SolveSpace** is a small, fast constraint-based modeller for simple parts and mechanisms.
+_A CADCraft project sample showing 2D drafting. It does not establish compatibility with an unrelated DWG._
 
-What you lose: Fusion's integrated CAM, simulation and rendering, and Inventor's large-assembly tools and frame/sheet-metal depth. FreeCAD has CAM and sheet-metal workbenches, but expect more friction.
+For paid DWG drafting, compare **[BricsCAD Lite](https://help.bricsys.com/en-us/document/bricscad/getting-started-with-bricscad/bricscad-and-autocad-feature-comparison)** and **[DraftSight Professional](https://www.draftsight.com/product/draftsight-professional-2d-cad-software)**. BricsCAD offers [perpetual and subscription licenses](https://help.bricsys.com/en-us/document/bricscad/installation-and-licensing/overview-of-licensing-options/license-types?version=V27); DraftSight Professional is sold by subscription. Higher editions add capabilities, so compare the edition you would actually buy. Neither a DWG label nor a familiar command line guarantees that every AutoCAD plug-in, dynamic block or custom object will behave identically.
 
-### Revit → Bonsai, FreeCAD BIM
+## Fusion and Inventor alternatives for parametric 3D
 
-Open-source BIM is built around **IFC**, the open BIM standard, rather than a proprietary model format.
+**[FreeCAD](https://www.freecad.org/features.php)** provides constrained sketches, parametric part modeling and drawing tools, with workbenches for assemblies, CAM and other tasks. It is free and open source, including for commercial work. Its workflow and extensions differ from Fusion and Inventor; check your assembly requirements, machine postprocessor and manufacturing output separately.
 
-- **Bonsai** (formerly BlenderBIM) runs inside Blender and edits IFC files natively: walls, slabs, openings, property sets, drawings and schedules.
-- **FreeCAD's BIM workbench** models buildings parametrically and exports IFC.
+**[SolveSpace](https://solvespace.com/index.pl)** is a free, open-source option for constrained parts and mechanisms. It can export STEP or STL and simulate linkages. It prepares geometry for third-party CAM rather than replacing Fusion's entire integrated manufacturing environment.
 
-What you lose: Revit families and their parametric behaviour, the content libraries, worksharing, and the consultants who all send Revit files. For a small practice or a design-only workflow, IFC-based BIM is workable. For a team inside a Revit-based supply chain, it's hard.
+**[Onshape](https://www.onshape.com/en/pricing/)** is a browser-based option for parametric modeling and collaboration. Free is suitable only when non-commercial use and public documents are acceptable. For client work or confidential designs, evaluate a paid plan with private storage; check which plan includes the simulation, rendering or CAM features you require.
 
-### 3ds Max and Maya → Blender
+For migration, export STEP copies of suitable parts and keep the original assemblies, drawings and design files. A transferred solid can be useful to modify, but it does not bring the original sketches, constraints and feature tree with it. Test assembly structure and units rather than assuming they will transfer unchanged.
 
-This is the easiest swap on the page. **Blender** (GPL) covers modelling, sculpting, UVs, rigging, animation, simulation, Cycles and EEVEE rendering, compositing and video editing, and it has a huge community and add-on ecosystem. Studios that depend on specific Maya pipelines or 3ds Max plug-ins (V-Ray scenes, architectural plug-ins) have more to migrate than individuals do.
+## Revit alternatives for BIM
 
-### Civil 3D → QGIS (and an honest gap)
+**[Bonsai](https://bonsaibim.org/)** provides free, open-source BIM authoring built on Blender and IfcOpenShell, with native IFC data at its core. **[FreeCAD BIM](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/BIM_Workbench.md)** is another open-source route for building modeling and IFC workflows.
 
-**QGIS** is excellent for GIS: survey data, terrain models, contours, coordinate systems and map output. Pair it with a 2D CAD tool for the drawings. What's missing in open source is the core of Civil 3D: corridor modelling, grading, alignments and profiles, pipe networks. There's no mature free replacement for that, so civil teams leaving Autodesk usually move to another commercial civil package.
+Both deserve evaluation when the deliverable can be IFC. Neither should be presented as a native RVT editor that recreates Revit families, parameters, project history and worksharing. Confirm the required model properties, drawings and consultant exchange process before choosing an IFC-based workflow.
+
+If you need a supported commercial BIM authoring platform, include **[Graphisoft Archicad](https://www.graphisoft.com/en-be/plans-and-products/archicad/)** in the comparison. It is a paid option with IFC exchange. Changing BIM products still requires a migration test; a paid license does not make native Revit project behavior transferable.
+
+## Maya and 3ds Max alternatives for modeling and animation
+
+**[Blender](https://www.blender.org/features/)** covers mesh modeling, sculpting, rigging, animation, simulation and rendering. Its [license permits commercial artwork](https://www.blender.org/support/faq/), so the core application is an option for both personal and paid work without a software subscription.
+
+Evaluate the pipeline rather than only the modeling tools. A studio may depend on specific renderers, character rigs, scripts or asset-management integrations. Test a short scene with its textures and animation. FBX, OBJ and glTF serve different purposes: OBJ is not a rigged-animation interchange format, and none promises a complete recreation of a Maya or 3ds Max scene.
+
+## Civil 3D alternatives: separate GIS from civil design
+
+**[QGIS](https://qgis.org/en/site/about/features.html)** is free, open-source GIS software for spatial data, analysis and maps. It can cover the GIS portion of a civil workflow, including work with terrain data. That makes it useful alongside CAD; it does not establish parity with Civil 3D's corridor, profile, grading and drainage workflows.
+
+For engineered road design, **[Bentley OpenRoads Designer](https://www.bentley.com/products/openroads-designer/)** is a paid application with road modeling, terrain, survey and drainage tools. Evaluate the required design standards, exchange formats and deliverables against a representative project. QGIS and OpenRoads solve different portions of the problem and should not be ranked as interchangeable free and paid editions of the same tool.
+
+## AutoCAD Electrical, EAGLE and Navisworks alternatives
 
 ### AutoCAD Electrical → QElectroTech
 
-**QElectroTech** (GPL) draws electrical, hydraulic and pneumatic schematics with element libraries, cross-references, terminal strips and bills of materials. It's not as automated as AutoCAD Electrical (no PLC I/O tools, simpler wire numbering), but it's a real schematic tool, not a general CAD program with symbols.
+**[QElectroTech](https://qelectrotech.org/)** is free for commercial as well as personal use. It supports electrical diagrams, symbol libraries, cross-references, conductor numbering and parts lists. Evaluate it for creating control schematics, with a plan to rebuild and validate project content. Do not assume that AutoCAD Electrical's DWG project intelligence, manufacturer data or automation will transfer into a QElectroTech project.
 
 ### EAGLE → KiCad
 
-Autodesk retired EAGLE in June 2026 and pointed users to Fusion's electronics workspace. **KiCad** (GPL) is the open-source standard for PCB design: schematic capture, layout with a push-and-shove router, 3D board view and Gerber output. It imports EAGLE schematics and boards directly, so it's also the simplest migration of any on this page.
+Autodesk [announced the end of EAGLE access on June 7, 2026](https://www.autodesk.com/products/fusion-360/blog/eagle-to-autodesk-fusion-transition/), directing users to Fusion electronics. **[KiCad](https://www.kicad.org/about/kicad/)** is a separate open-source option for schematic capture, PCB layout and manufacturing output.
 
-### Navisworks and model review → IFC viewers
+KiCad documents [EAGLE project import](https://docs.kicad.org/9.0/en/kicad/kicad.html). Check the source format: EAGLE 6.x and newer XML projects are the relevant import path, rather than arbitrary files with a `.sch` or `.brd` extension. Review symbols, footprints, nets and board rules, then run electrical and design-rule checks before sending manufacturing files.
 
-For coordination and review, export IFC and use a free IFC viewer, or keep using the free Autodesk Viewer for Autodesk formats. There's no open-source equivalent to Navisworks' clash detection at scale.
+### Navisworks → IFC review tools and IfcClash
 
-## Export before you switch
+For an IFC-based review process, evaluate Bonsai and **[IfcClash](https://docs.ifcopenshell.org/ifcclash.html)**. IfcClash is an open-source command-line utility and library that detects clashes within or between IFC models using configured clash sets.
 
-Do this while you still have the Autodesk software, and keep the original files as well.
+That is useful functionality, but it does not prove equivalence to a team's Navisworks Manage setup. Test model federation, issue reporting, performance and any scheduling requirements. If a contract requires native NWD/NWF deliverables, an IFC clash report alone will not satisfy that requirement.
 
-![Export Autodesk files to open formats before switching: AutoCAD DWG to DXF, Revit RVT to IFC, Fusion and Inventor parts to STEP, 3ds Max and Maya scenes to FBX, OBJ or glTF, EAGLE boards opened directly by KiCad, with what survives in each case](/imgs/blog/autodesk-alternatives-export.svg)
+## File migration: what to export and what to verify
 
-Practical notes:
+Export copies while you still have access to the source application, and retain the originals with their linked resources. Choose a format version supported by the receiving tool rather than assuming the newest format is always best.
 
-- **DWG → DXF.** Save as DXF 2018 or 2013 so most tools can read it. Custom objects (AutoCAD Architecture walls, Civil 3D surfaces) arrive as dumb geometry or proxies. [DWG to DXF](/blog/dwg-to-dxf) covers the details, and [DXF vs DWG](/blog/dxf-vs-dwg) explains the differences.
-- **Revit → IFC.** Use IFC 4 where the receiving tool supports it; check the export settings for property sets you care about.
-- **Fusion / Inventor → STEP.** You get exact solids that any 3D CAD program reads, but no feature tree. Keep a PDF drawing of each part for the design intent.
-- **Batch it.** If you have hundreds of drawings, script the export now. After the subscription ends you'll need a viewer or a converter for every file.
+| Source project          | Transfer route to test                         | Verify before relying on it                                                                 |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| AutoCAD DWG             | DWG in a compatible editor, or DXF             | Units, fonts, dimensions, layers, blocks, references, layouts and custom objects            |
+| Fusion / Inventor parts | STEP for solid geometry                        | Body count, units, dimensions and assembly placement; keep native design history separately |
+| Revit RVT               | IFC using agreed export settings               | Coordinates, element classes, properties and openings; retain native families and RVT files |
+| Maya / 3ds Max scene    | FBX, OBJ or glTF where supported by both tools | Materials, textures, scale, rigs and animation, according to the chosen format              |
+| EAGLE project           | KiCad's supported project importer             | Schematic connections, footprints, design rules and manufacturing outputs                   |
 
-## How to plan the switch
+For example, if a client needs an editable DWG with layouts and a linked reference, opening a DXF outline is not a sufficient test. Save an edited copy, reopen it in the client's software, and compare the references, sheet scale and plotted PDF. The same principle applies to BIM properties and 3D assemblies.
 
-1. **List what you actually use.** Most people pay for a suite and use one or two programs in it.
-2. **Check who you exchange files with.** If clients require DWG or RVT back, the free tools carry real risk. If they accept PDF, DXF, IFC or STEP, you have more freedom.
-3. **Run one real project in parallel** in the new tool before cancelling anything.
-4. **Expect a learning cost** in the 3D and BIM tools. 2D drafting and Blender are the quickest moves.
+[DWG to DXF](/blog/dwg-to-dxf) and [DXF vs DWG](/blog/dxf-vs-dwg) explain the drawing formats in more detail. The [CAD file formats guide](/blog/cad-file-formats) covers other exchange routes.
+
+## How to choose your shortlist
+
+1. **Name the deliverable.** A PDF drawing, editable DWG, parametric part, IFC model and animated scene need different tools.
+2. **Check the actual license or plan.** Separate commercial-use permission, private storage, support and time-limited trials.
+3. **Run one representative project.** Include the awkward objects, references, libraries or manufacturing steps you rely on.
+4. **Validate the return trip.** Ask the receiving application to open the edited result and check the agreed deliverable before moving the rest of your work.
+
+For 2D work, you can start with a copy of a drawing in [CADCraft online](/online). For parametric solids, BIM or animation, use the specialist shortlist above and keep the original project available during the trial.
 
 ## FAQ
 
 <PostFaq items={meta.faq} />
 
-## Related
+## Related guides
 
-- [Free AutoCAD alternatives](/blog/free-autocad-alternatives): the 2D options compared in depth
-- [CADCraft review](/blog/cadcraft-review): a reproducible DWG, DXF and PDF test
-- [Open source CAD compared](/blog/open-source-cad): FreeCAD, LibreCAD, QCAD, OpenSCAD, SolveSpace and CADCraft
-- [CAD file formats](/blog/cad-file-formats): which formats each tool reads and writes
+- [Free AutoCAD alternatives](/blog/free-autocad-alternatives): a focused 2D drafting comparison
+- [CADCraft review](/blog/cadcraft-review): the recorded DWG, DXF and PDF test and its limits
+- [Open-source CAD compared](/blog/open-source-cad): choosing a tool by modeling task
+- [CAD file formats](/blog/cad-file-formats): import, export and exchange formats

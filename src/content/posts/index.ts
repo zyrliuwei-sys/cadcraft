@@ -54,6 +54,8 @@ export const BLOG_POST_SLUGS = [
 
 export type BlogPostMeta = {
   title: string;
+  /** Optional search/social title; `title` remains the visible article heading. */
+  seo_title?: string;
   description: string;
   created_at: string;
   author_name?: string;
@@ -85,6 +87,7 @@ export type BlogPost = {
 };
 
 export type BlogPostDetail = BlogPost & {
+  seoTitle?: string;
   /** Raw markdown — set for database posts */
   content?: string;
   faq?: [string, string][];

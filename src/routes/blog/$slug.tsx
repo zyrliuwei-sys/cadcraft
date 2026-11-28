@@ -40,7 +40,7 @@ export const Route = createFileRoute('/blog/$slug')({
     const head = pageHead({
       path: `/blog/${encodeURIComponent(post.slug)}`,
       locale,
-      title: `${post.title} | ${envConfigs.app_name}`,
+      title: `${post.seoTitle || post.title} | ${envConfigs.app_name}`,
       description: post.description,
       // Keep Article and FAQ in one data script so head reconciliation
       // cannot replace one inline JSON-LD script with the other.
