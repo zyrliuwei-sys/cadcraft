@@ -221,6 +221,7 @@
   "home.what.p2": "Se hai già usato AutoCAD, il flusso ti sarà familiare in pochi minuti: digita LINE, CIRCLE, OFFSET o TRIM nella riga di comando, scegli i punti con gli snap, usa puntamento polare e modalità ortogonale e ripeti l’ultimo comando con Enter, Space o il tasto destro. I disegni si organizzano in layer, si annotano con quote associative, multidirettrici, tabelle e tratteggi e si impaginano nello spazio carta per la stampa in scala.",
   "home.what.p3": "La particolarità di CADCraft è chi altro può utilizzarlo. Ogni voce di menu, strumento e richiesta è anche un comando richiamabile da un agente IA. L’agente può digitare come una persona, inviare JSON strutturato, esaminare il disegno e produrre un’immagine del risultato per controllare il proprio lavoro. CADCraft è così uno dei primi programmi CAD progettati fin dall’inizio per l’automazione e il disegno assistito da IA.",
   "home.what.p4": "cadcraft.org è una guida indipendente al progetto. Qui trovi una guida passo passo al download e all’installazione, una copia ospitata di CADCraft online, lezioni per principianti e un confronto trasparente con AutoCAD.",
+  "home.what.solidcraft_link": "SolidCraft o CADCraft?",
   "home.what.title": "Che cos’è CADCraft?",
   "landing.blog.description": "Guide CADCraft, note di versione, confronti con AutoCAD e consigli di disegno.",
   "landing.blog.more_posts": "Altri articoli",

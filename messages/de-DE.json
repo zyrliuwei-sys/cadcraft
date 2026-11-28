@@ -221,6 +221,7 @@
   "home.what.p2": "Wenn Sie AutoCAD kennen, finden Sie sich in CADCraft schnell zurecht: LINE, CIRCLE, OFFSET oder TRIM in die Befehlszeile eingeben, Punkte mit Objektfang wählen, Polarverfolgung und Orthomodus nutzen und den letzten Befehl mit Enter, Space oder Rechtsklick wiederholen. Zeichnungen werden in Layern organisiert, mit assoziativen Bemaßungen, Mehrfachführungen, Tabellen und Schraffuren beschriftet und im Papierbereich für die maßstabsgetreue Ausgabe eingerichtet.",
   "home.what.p3": "Das Besondere an CADCraft ist, wer die Anwendung noch bedienen kann. Jeder Menüpunkt, jedes Werkzeug und jede Eingabeaufforderung lässt sich auch als Befehl durch einen KI-Agenten aufrufen. Der Agent kann wie ein Mensch tippen, strukturiertes JSON senden, die Zeichnung zur Kontrolle untersuchen und das Ergebnis als Bild ausgeben. Damit gehört CADCraft zu den ersten CAD-Programmen, die von Anfang an für Automatisierung und KI-gestütztes Zeichnen entworfen wurden.",
   "home.what.p4": "cadcraft.org ist ein unabhängiger Leitfaden zum Projekt. Hier finden Sie eine schrittweise Download- und Installationsanleitung, eine gehostete Version von CADCraft online, Einsteigerlektionen und einen sachlichen Vergleich mit AutoCAD.",
+  "home.what.solidcraft_link": "SolidCraft oder CADCraft?",
   "home.what.title": "Was ist CADCraft?",
   "landing.blog.description": "CADCraft-Anleitungen, Versionshinweise, AutoCAD-Vergleiche und Zeichentipps.",
   "landing.blog.more_posts": "Weitere Artikel",

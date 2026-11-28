@@ -1382,6 +1382,7 @@
   "home.spec.release": "版本",
   "home.spec.release_v": "v{version}，持续开发中",
   "home.what.title": "CADCraft 是什么？",
+  "home.what.solidcraft_link": "SolidCraft 与 CADCraft 对比",
   "home.what.p1": "CADCraft 是一款免费、开源的计算机辅助设计与制图软件。它以“净室”方式用 Rust 从零编写，复刻了建筑师、工程师、学生和创客早已熟悉的 AutoCAD 式工作流。编辑器免费开源，画图无需付费、无需注册。本站另提供可选的 CADCraft Online Pro（云图纸、版本历史、分享链接，{monthly}/月 或 {yearly}/年）。你可以下载 Windows、macOS、Linux 或 FreeBSD 版的 CADCraft，也可以通过 WebAssembly 使用浏览器版本。",
   "home.what.p2": "用过 AutoCAD 的人，几分钟就能上手 CADCraft。在命令行输入 LINE、CIRCLE、OFFSET 或 TRIM，用对象捕捉拾取点，开启极轴追踪和正交，按回车、空格或右键重复上一条命令。图纸用图层组织，用关联标注、多重引线、表格和填充进行注释，并在图纸空间中排版、按比例打印。",
   "home.what.p3": "CADCraft 真正的不同在于：使用它的不只是人。每个菜单项、工具和提示也都是 AI Agent 可以调用的命令。Agent 可以像人一样在命令行输入，发送结构化 JSON，检查图纸来验证自己的结果，并渲染出图。因此，CADCraft 是最早一批从第一天起就为自动化和 AI 辅助制图而设计的 CAD 软件之一。",

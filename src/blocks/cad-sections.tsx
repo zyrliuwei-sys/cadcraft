@@ -203,6 +203,9 @@ export function CadWhatIs() {
             <TextLink href="/online">{m['cad.guide.online_link']()}</TextLink>
             <TextLink href="/tutorials">{m['cad.nav.tutorials']()}</TextLink>
             <TextLink href="/vs-autocad">{m['cad.nav.compare']()}</TextLink>
+            <TextLink href="/blog/solidcraft-vs-cadcraft">
+              {m['home.what.solidcraft_link']()}
+            </TextLink>
           </div>
         </div>
       </Reveal>
