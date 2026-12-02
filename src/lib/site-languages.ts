@@ -5,7 +5,13 @@ export const siteLanguages = [
   { locale: 'de-DE', prefix: '/de', label: 'Deutsch' },
 ] as const;
 export type SiteLanguage = (typeof siteLanguages)[number]['locale'];
-export const translatedPagePaths = ['/', '/download', '/dwg-viewer'] as const;
+export const translatedPagePaths = [
+  '/',
+  '/download',
+  '/dwg-viewer',
+  '/online',
+  '/dxf-viewer',
+] as const;
 
 /** Only shipped page groups may advertise or link to another language. */
 export function pageLanguageVariants(path: string) {

@@ -30,9 +30,9 @@ const langs = [
   ['pt-BR', '/pt'],
   ['de-DE', '/de'],
 ] as const;
-const pages = ['/', '/download', '/dwg-viewer'];
+const pages = ['/', '/download', '/dwg-viewer', '/online', '/dxf-viewer'];
 
-test('only the three shipped page groups get four reciprocal variants, preserving English URLs', () => {
+test('only the five shipped page groups get four reciprocal variants, preserving English URLs', () => {
   for (const page of pages) {
     const variants = pageLanguageVariants(page);
     assert.equal(variants.length, 4);
@@ -64,8 +64,7 @@ test('only the three shipped page groups get four reciprocal variants, preservin
     }
   }
   for (const page of [
-    '/online',
-    '/dxf-viewer',
+    '/tutorials',
     '/dwg-to-pdf',
     '/about',
     '/blog/a',
@@ -98,6 +97,8 @@ test('cookies and Accept-Language cannot redirect English or override an explici
     '/de/',
     '/it/download',
     '/pt/dwg-viewer',
+    '/de/online',
+    '/it/dxf-viewer',
   ])
     for (const preferred of ['de-DE', 'it-IT', 'pt-BR', 'ko-KR', 'zh']) {
       const result = await shouldRedirect({
@@ -228,7 +229,7 @@ test('language policy rejects missing reciprocal alternates, wrong switcher targ
       )
       .join('') +
     '<link rel="alternate" hreflang="x-default" href="https://cadcraft.org/download">';
-  const body = `<details data-language-switcher><nav>${variants.map(([, prefix]) => `<a href="${prefix}${base}">Language</a>`).join('')}</nav></details><h1>Herunterladen</h1>`;
+  const body = `<details data-language-switcher><nav>${variants.map(([, prefix]) => `<a href="${prefix}${base}">Language</a>`).join('')}</nav></details><a href="/de/online">Online nutzen</a><a href="/de/download">Download</a><a href="/tutorials">Anleitungen</a><h1>Herunterladen</h1>`;
   const html = `<html lang="de-DE"><head><link rel="canonical" href="https://cadcraft.org/de/download">${links}</head><body>${body}</body></html>`;
   assert.deepEqual(checkLanguagePage(html, '/de/download'), []);
   assert.ok(

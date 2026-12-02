@@ -5,7 +5,8 @@ import { PostFaq } from '@/components/post-faq';
 import { getGuideCopy, type GuidePage } from '@/content/guide-copy';
 
 export function CadGuideContent({ page }: { page: GuidePage }) {
-  const copy = getGuideCopy(page, getLocale());
+  const locale = getLocale();
+  const copy = getGuideCopy(page, locale);
   return (
     <section className="mx-auto max-w-3xl space-y-6 px-6 py-12">
       {copy && (
@@ -23,11 +24,11 @@ export function CadGuideContent({ page }: { page: GuidePage }) {
           <p className="text-muted-foreground leading-7">
             {page === 'download'
               ? m['cad.guide.viewer_prefix']()
-              : 'Only need to look at it? Open the '}
+              : m['cad.guide.online_viewer_prefix']()}
             {page === 'online' && (
               <>
                 <Link href="/dxf-viewer" className="text-signal-ink underline">
-                  DXF viewer
+                  {m['cad.guide.dxf_viewer_label']()}
                 </Link>
                 {' / '}
               </>
@@ -35,7 +36,7 @@ export function CadGuideContent({ page }: { page: GuidePage }) {
             <Link href="/dwg-viewer" className="text-signal-ink underline">
               {page === 'download'
                 ? m['cad.guide.viewer_label']()
-                : 'DWG viewer'}
+                : m['cad.guide.dwg_viewer_label']()}
             </Link>
             .
           </p>
@@ -52,7 +53,7 @@ export function CadGuideContent({ page }: { page: GuidePage }) {
               <h2 className="font-display text-2xl font-semibold">
                 {m['cad.guide.faq']()}
               </h2>
-              <PostFaq items={copy.faq} />
+              <PostFaq items={copy.faq} locale={locale} />
             </>
           )}
         </>

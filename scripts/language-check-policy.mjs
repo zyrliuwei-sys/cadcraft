@@ -5,7 +5,13 @@ export const languageTargets = [
   ['pt-BR', '/pt'],
   ['de-DE', '/de'],
 ];
-export const languageGroups = ['/', '/download', '/dwg-viewer'];
+export const languageGroups = [
+  '/',
+  '/download',
+  '/dwg-viewer',
+  '/online',
+  '/dxf-viewer',
+];
 const urlPath = (prefix, page) => prefix + (page === '/' ? '/' : page);
 function attributes(tag) {
   return Object.fromEntries(
@@ -84,7 +90,71 @@ export function checkLanguagePage(html, path) {
     );
   if ((html.match(/<h1\b/gi) ?? []).length !== 1)
     errors.push(`${path}: expected one H1`);
-  if (group === '/dwg-viewer') {
+  if (group === '/online' || group === '/dxf-viewer') {
+    const title = /<title>(.*?)<\/title>/i.exec(head)?.[1] ?? '';
+    const titleTerms = {
+      '/online': {
+        en: 'Free CAD App',
+        'it-IT': 'editor CAD gratuito',
+        'pt-BR': 'editor CAD grátis',
+        'de-DE': 'kostenloser CAD-Editor',
+      },
+      '/dxf-viewer': {
+        en: 'DXF Viewer',
+        'it-IT': 'Visualizzatore DXF',
+        'pt-BR': 'Visualizador de DXF',
+        'de-DE': 'DXF-Viewer',
+      },
+    };
+    if (!title.includes(titleTerms[group][locale]))
+      errors.push(`${path}: missing localized title`);
+    if (/<meta\b[^>]*name=["']robots["'][^>]*noindex/i.test(head))
+      errors.push(`${path}: translated page is noindex`);
+  }
+  if (locale !== 'en') {
+    const prefix = languageTargets.find(([lang]) => lang === locale)?.[1];
+    const navigationHtml = html.replace(
+      /<details\b[^>]*data-language-switcher[^>]*>[\s\S]*?<\/details>/i,
+      ''
+    );
+    const hrefs = [...navigationHtml.matchAll(/<a\b[^>]*>/gi)].map(
+      (m) => attributes(m[0]).href
+    );
+    for (const [target, fallback] of [
+      [prefix + '/online', '/online'],
+      [prefix + '/download', '/download'],
+      ['/tutorials', prefix + '/tutorials'],
+    ]) {
+      if (!hrefs.includes(target) || hrefs.includes(fallback))
+        errors.push(`${path}: incorrect navigation to ${target}`);
+    }
+  }
+  if (
+    group === '/online' &&
+    locale !== 'en' &&
+    !html.includes('data-slot="breadcrumb"')
+  )
+    errors.push(`${path}: missing online editor breadcrumb`);
+  if (group === '/dxf-viewer') {
+    for (const section of [
+      'ascii-or-binary',
+      'dxf-versions',
+      'font-differences',
+      'faq',
+    ]) {
+      if (!html.includes(`id="${section}"`))
+        errors.push(`${path}: missing DXF section ${section}`);
+    }
+    const versionRows =
+      /<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i.exec(html)?.[1] ?? '';
+    if (
+      (versionRows.match(/<tr\b/gi) ?? []).length !== 9 ||
+      !versionRows.includes('AC1009') ||
+      !versionRows.includes('AC1032')
+    )
+      errors.push(`${path}: incomplete DXF version table`);
+  }
+  if (group === '/dwg-viewer' || group === '/dxf-viewer') {
     const types = [
       ...html.matchAll(
         /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
@@ -114,9 +184,11 @@ export function checkLanguageSitemap(xml) {
   const translated = entries.filter((e) =>
     /^https:\/\/cadcraft\.org\/(?:it|pt|de)(?:\/|$)/.test(e.url ?? '')
   );
-  if (translated.length !== 9)
+  const expectedTranslated =
+    languageGroups.length * (languageTargets.length - 1);
+  if (translated.length !== expectedTranslated)
     errors.push(
-      `sitemap: expected exactly nine translated URLs, found ${translated.length}`
+      `sitemap: expected exactly ${expectedTranslated} translated URLs, found ${translated.length}`
     );
   for (const group of languageGroups)
     for (const [, prefix] of languageTargets) {

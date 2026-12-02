@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { Link } from '@/core/i18n/navigation';
 import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
@@ -7,6 +8,14 @@ import { CadGuideContent } from '@/blocks/cad-guide-content';
 import { CadOnlinePage } from '@/blocks/cad-online-page';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { guideFaqJsonLd } from '@/content/guide-copy';
 
 export const Route = createFileRoute('/online')({
@@ -23,17 +32,36 @@ export const Route = createFileRoute('/online')({
       ? pageHead({
           path: '/online',
           ...loaderData,
-          jsonLd: guideFaqJsonLd('online'),
+          jsonLd: guideFaqJsonLd('online', loaderData.locale),
         })
       : {},
   component: Page,
 });
 
 function Page() {
+  const { locale } = Route.useLoaderData();
   return (
     <>
       <Header />
       <main>
+        {locale !== 'en' && (
+          <Breadcrumb
+            aria-label={m['cad.nav.breadcrumb']()}
+            className="bg-sheet-grid px-4 pt-3 sm:px-6"
+          >
+            <BreadcrumbList className="mx-auto max-w-[1552px]">
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/" />}>
+                  {m['common.systems.home']()}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{m['cad.online.h1']()}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        )}
         <CadOnlinePage />
         <CadGuideContent page="online" />
       </main>

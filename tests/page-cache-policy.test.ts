@@ -5,8 +5,9 @@ import { canonicalRedirectUrl } from '../src/lib/canonical-url';
 import { applyPageCachePolicy } from '../src/lib/page-cache-policy';
 
 const origin = 'https://cadcraft.org';
+const groups = ['/', '/download', '/dwg-viewer', '/online', '/dxf-viewer'];
 const paths = ['pt', 'it', 'de'].flatMap((language) =>
-  ['/', '/download', '/dwg-viewer'].map((page) => `/${language}${page}`)
+  groups.map((page) => `/${language}${page}`)
 );
 
 function expectNoStore(response: Response) {
@@ -25,7 +26,7 @@ function expectNoStore(response: Response) {
   );
 }
 
-test('all nine live language URLs remain canonical and their HTML bypasses downstream caches', async () => {
+test('all shipped language URLs remain canonical and their HTML bypasses downstream caches', async () => {
   for (const path of [...paths, '/pt/future-page', '/de/missing']) {
     const request = new Request(origin + path);
     assert.equal(canonicalRedirectUrl(request.url), null, path);
@@ -71,7 +72,7 @@ test('every redirect is non-cacheable, including immutable canonical redirects a
 });
 
 test('the English counterparts also bypass downstream HTML caches without changing their bodies', async () => {
-  for (const path of ['/', '/download', '/dwg-viewer']) {
+  for (const path of groups) {
     for (const method of ['GET', 'HEAD']) {
       const response = applyPageCachePolicy(
         new Request(origin + path, { method }),

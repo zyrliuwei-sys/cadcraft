@@ -113,11 +113,11 @@ export const fileToolFaq: Record<FileToolKind, [string, string][]> = {
   ],
 };
 
-export function fileToolFaqSchema(kind: FileToolKind) {
+export function fileToolFaqSchema(kind: FileToolKind, faq = fileToolFaq[kind]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: fileToolFaq[kind].map(([name, text]) => ({
+    mainEntity: faq.map(([name, text]) => ({
       '@type': 'Question',
       name,
       acceptedAnswer: { '@type': 'Answer', text: faqAnswerText(text) },

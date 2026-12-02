@@ -7,7 +7,8 @@ import { dwgViewerVersions } from '@/content/dwg-viewer';
 import { localizedDwgContent } from '@/content/localized-dwg-viewer';
 
 export function LocalizedDwgViewerPage() {
-  const content = localizedDwgContent(getLocale())!;
+  const locale = getLocale();
+  const content = localizedDwgContent(locale)!;
   const { copy, body } = content;
   const rows = dwgViewerVersions.map(([code, version], i) => [
     i === 0 ? body.firstCode : code,
@@ -98,7 +99,7 @@ export function LocalizedDwgViewerPage() {
           </div>
         </DocSection>
         <DocSection id="faq" title={body.faqTitle}>
-          <PostFaq items={body.faq as [string, string][]} />
+          <PostFaq items={body.faq as [string, string][]} locale={locale} />
         </DocSection>
       </div>
     </>

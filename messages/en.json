@@ -1607,5 +1607,9 @@
   "cad.guide.viewer_prefix": "Just need to look at a DWG? Use the ",
   "cad.guide.viewer_label": "free DWG viewer",
   "cad.guide.pdf_prefix": "Need a PDF instead?",
-  "cad.guide.pdf_link": "Convert DWG to PDF in the browser."
+  "cad.guide.pdf_link": "Convert DWG to PDF in the browser.",
+  "cad.nav.breadcrumb": "Breadcrumb",
+  "cad.guide.online_viewer_prefix": "Only need to look at it? Open the ",
+  "cad.guide.dxf_viewer_label": "DXF viewer",
+  "cad.guide.dwg_viewer_label": "DWG viewer"
 }

@@ -1,10 +1,17 @@
 import { faqAnswerParts } from '@/lib/faq-links';
+import { pageLanguagePath } from '@/lib/site-languages';
 
 /**
  * FAQ list for MDX blog posts. Fed from the post's `meta.faq`, the same
  * pairs the route emits as FAQPage JSON-LD, so visible text and schema match.
  */
-export function PostFaq({ items }: { items: [string, string][] }) {
+export function PostFaq({
+  items,
+  locale,
+}: {
+  items: [string, string][];
+  locale?: string;
+}) {
   return (
     <div className="mt-4 space-y-5">
       {items.map(([question, answer]) => (
@@ -17,7 +24,9 @@ export function PostFaq({ items }: { items: [string, string][] }) {
               part.href ? (
                 <a
                   key={index}
-                  href={part.href}
+                  href={
+                    locale ? pageLanguagePath(part.href, locale) : part.href
+                  }
                   className="text-signal-ink underline underline-offset-4"
                 >
                   {part.text}

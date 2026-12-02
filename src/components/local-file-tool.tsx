@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, Minus, Plus, Scan, Upload } from 'lucide-react';
 
+import { Link } from '@/core/i18n/navigation';
 import {
   exportLocalDrawing,
   toolErrorCode,
@@ -313,9 +314,9 @@ export function LocalFileTool({
       {error && (
         <p role="alert" className="text-destructive border-t px-4 py-3 text-sm">
           {error}{' '}
-          <a href="/download" className="underline">
+          <Link href="/download" className="underline">
             {labels.desktop}
-          </a>
+          </Link>
         </p>
       )}
       {url && (

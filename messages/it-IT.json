@@ -233,5 +233,18 @@
   "cad.guide.viewer_prefix": "Vuoi solo vedere un DWG? Usa il ",
   "cad.guide.viewer_label": "visualizzatore DWG gratuito",
   "cad.guide.pdf_prefix": "Ti serve invece un PDF?",
-  "cad.guide.pdf_link": "Converti DWG in PDF nel browser."
+  "cad.guide.pdf_link": "Converti DWG in PDF nel browser.",
+  "common.systems.home": "Prima pagina",
+  "cad.nav.breadcrumb": "Percorso di navigazione",
+  "cad.page.online.title": "CADCraft Online: editor CAD gratuito nel browser",
+  "cad.page.online.description": "Apri disegni DWG e DXF gratis nel browser, senza installare nulla né creare un account. Converti i DWG in locale (fino a 20 MB), poi modifica e salva una copia DXF.",
+  "cad.online.h1": "Editor CAD online di CADCraft",
+  "cad.online.lead": "Apri disegni DWG e DXF nel browser. Fai clic sull’area di disegno e digita un comando per iniziare a modificare.",
+  "cad.online.import_note": "Importazione DWG in beta. Apri o trascina un DWG (fino a 20 MB). La conversione avviene su questo dispositivo, senza invio a un server né accesso. Le modifiche si salvano in DXF. Alcuni oggetti potrebbero andare persi: conserva l’originale.",
+  "cad.online.mobile_note": "CADCraft è pensato per mouse e tastiera. Per lavorare più comodamente, aprilo su un computer anziché su un telefono.",
+  "cad.guide.online_viewer_prefix": "Vuoi solo vedere il disegno? Aprilo nel ",
+  "cad.guide.dxf_viewer_label": "visualizzatore DXF",
+  "cad.guide.dwg_viewer_label": "visualizzatore DWG",
+  "cad.online.loading_note": "Al primo avvio vengono scaricati circa 8–23 MB. I file vengono poi conservati nella cache.",
+  "cad.online.license": "Versione web ufficiale v{version}, con licenza MIT o Apache-2.0."
 }

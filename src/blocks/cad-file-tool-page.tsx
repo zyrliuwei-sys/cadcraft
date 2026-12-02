@@ -1,7 +1,10 @@
 import { Link } from '@/core/i18n/navigation';
 import { SITE_URL } from '@/config/site-url';
+import { pageLanguagePath } from '@/lib/site-languages';
+import { getLocale } from '@/paraglide/runtime.js';
 import { DocSection } from '@/blocks/cad-doc';
 import { LocalFileTool } from '@/components/local-file-tool';
+import { MarkdownContent } from '@/components/markdown-content';
 import { PostFaq } from '@/components/post-faq';
 import {
   dwgLimit,
@@ -13,18 +16,25 @@ import {
   toolErrors,
   type FileToolKind,
 } from '@/content/file-tools';
+import { getDxfViewerTranslation } from '@/content/localized-dxf-viewer';
 
 const linkStyle = 'text-signal-ink underline underline-offset-4';
 const serialize = (value: unknown) =>
   JSON.stringify(value).replace(/</g, '\\u003c');
 
 export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
-  const copy = fileToolCopy[kind];
+  const locale = getLocale();
+  const translated =
+    kind === 'dxf' ? getDxfViewerTranslation(locale) : undefined;
+  const original = fileToolCopy[kind];
+  const copy = { ...original, ...translated?.copy };
+  const faq = translated?.faq ?? fileToolFaq[kind];
   const app = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: copy.h1,
-    url: `${SITE_URL}${copy.path}`,
+    url: `${SITE_URL}${pageLanguagePath(copy.path, locale)}`,
+    inLanguage: locale,
     description: copy.description,
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web browser',
@@ -42,7 +52,9 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
       <script
         id={`${kind}-tool-faq`}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serialize(fileToolFaqSchema(kind)) }}
+        dangerouslySetInnerHTML={{
+          __html: serialize(fileToolFaqSchema(kind, faq)),
+        }}
       />
       <section className="bg-sheet-grid border-b">
         <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
@@ -75,6 +87,7 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
                   ? 'Read-only 2D model-space preview. Missing fonts and unsupported objects may differ from the original.'
                   : 'Beta model-space export. Check text, lineweights and unsupported objects before sharing; keep your original.',
               desktop: 'Try the desktop app',
+              ...translated?.labels,
             }}
           />
           {kind === 'pdf' && (
@@ -91,20 +104,29 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
       </section>
       <div className="mx-auto max-w-3xl space-y-12 px-6 py-10 sm:py-14">
         <p className="text-muted-foreground leading-7">
-          {kind === 'dxf'
-            ? 'Use this page just to view a DXF. To edit geometry or save a drawing, use the '
-            : 'Use this page to turn a drawing into a PDF. To change the drawing first, use the '}
+          {translated
+            ? translated.intro[0]
+            : kind === 'dxf'
+              ? 'Use this page just to view a DXF. To edit geometry or save a drawing, use the '
+              : 'Use this page to turn a drawing into a PDF. To change the drawing first, use the '}
           <Link href="/online" className={linkStyle}>
-            online editor
+            {translated?.intro[1] ?? 'online editor'}
           </Link>
           .
         </p>
-        {kind === 'dxf' ? <DxfContent /> : <PdfContent />}
+        {kind === 'dxf' ? (
+          <DxfContent copy={translated} locale={locale} />
+        ) : (
+          <PdfContent />
+        )}
         <DocSection
           id="faq"
-          title={kind === 'dxf' ? 'DXF viewer FAQ' : 'DWG to PDF FAQ'}
+          title={
+            translated?.faqTitle ??
+            (kind === 'dxf' ? 'DXF viewer FAQ' : 'DWG to PDF FAQ')
+          }
         >
-          <PostFaq items={fileToolFaq[kind]} />
+          <PostFaq items={faq} locale={locale} />
         </DocSection>
         {kind === 'pdf' && (
           <DocSection id="related" title="Related">
@@ -122,42 +144,66 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
   );
 }
 
-function DxfContent() {
+function DxfContent({
+  copy,
+  locale,
+}: {
+  copy: ReturnType<typeof getDxfViewerTranslation>;
+  locale: string;
+}) {
   return (
     <>
-      <DocSection id="ascii-or-binary" title="ASCII or binary?">
-        <p>
-          Before opening a DXF, inspect its first line in a text editor. A
-          readable group code such as <code>0</code> followed by{' '}
-          <code>SECTION</code> identifies ASCII DXF; a <code>999</code> comment
-          may come first. If the bytes begin with{' '}
-          <code>AutoCAD Binary DXF</code> followed by control characters, it is
-          binary. Changing the filename does not change the encoding.
-        </p>
-        <p>
-          The header’s <code>$ACADVER</code> value identifies the saved format.
-          ASCII R12–2018 is readable here; binary requires R13 or newer, through
-          2018. Binary R12 cannot be read. A headerless ASCII file can also open
-          if its ENTITIES section is valid.
-        </p>
+      <DocSection
+        id="ascii-or-binary"
+        title={copy?.asciiTitle ?? 'ASCII or binary?'}
+      >
+        {copy ? (
+          <MarkdownContent content={copy.ascii} />
+        ) : (
+          <>
+            <p>
+              Before opening a DXF, inspect its first line in a text editor. A
+              readable group code such as <code>0</code> followed by{' '}
+              <code>SECTION</code> identifies ASCII DXF; a <code>999</code>{' '}
+              comment may come first. If the bytes begin with{' '}
+              <code>AutoCAD Binary DXF</code> followed by control characters, it
+              is binary. Changing the filename does not change the encoding.
+            </p>
+            <p>
+              The header’s <code>$ACADVER</code> value identifies the saved
+              format. ASCII R12–2018 is readable here; binary requires R13 or
+              newer, through 2018. Binary R12 cannot be read. A headerless ASCII
+              file can also open if its ENTITIES section is valid.
+            </p>
+          </>
+        )}
       </DocSection>
-      <DocSection id="dxf-versions" title="Which DXF versions open here">
-        <p>
-          These are file-format revisions, not the year the file was received.
-          Supported format does not guarantee every custom object or layout will
-          look identical. The input limit is {dxfLimit} MB, using the same limit
-          as the online editor.
-        </p>
+      <DocSection
+        id="dxf-versions"
+        title={copy?.versionsTitle ?? 'Which DXF versions open here'}
+      >
+        {copy ? (
+          <p>{copy.versionsNote}</p>
+        ) : (
+          <p>
+            These are file-format revisions, not the year the file was received.
+            Supported format does not guarantee every custom object or layout
+            will look identical. The input limit is {dxfLimit} MB, using the
+            same limit as the online editor.
+          </p>
+        )}
         <div className="overflow-x-auto border">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="bg-muted">
               <tr>
-                {[
-                  'Code',
-                  'DXF version',
-                  'ASCII in browser',
-                  'Binary in browser',
-                ].map((x) => (
+                {(
+                  copy?.columns ?? [
+                    'Code',
+                    'DXF version',
+                    'ASCII in browser',
+                    'Binary in browser',
+                  ]
+                ).map((x) => (
                   <th
                     key={x}
                     scope="col"
@@ -169,46 +215,58 @@ function DxfContent() {
               </tr>
             </thead>
             <tbody>
-              {dxfVersions.map((row) => (
-                <tr key={row[0]} className="border-b last:border-0">
-                  {row.map((v, i) =>
-                    i === 0 ? (
-                      <th
-                        key={i}
-                        scope="row"
-                        className="px-3 py-2 font-mono text-xs"
-                      >
-                        {v}
-                      </th>
-                    ) : (
-                      <td key={i} className="px-3 py-2">
-                        {v}
-                      </td>
-                    )
-                  )}
+              {dxfVersions.map(([code, version, ascii, binary]) => (
+                <tr key={code} className="border-b last:border-0">
+                  <th scope="row" className="px-3 py-2 font-mono text-xs">
+                    {code}
+                  </th>
+                  <td className="px-3 py-2">{version}</td>
+                  <td className="px-3 py-2">{copy?.yes ?? ascii}</td>
+                  <td className="px-3 py-2">
+                    {copy
+                      ? binary === 'Yes'
+                        ? copy.yes
+                        : copy.noBinaryR12
+                      : binary}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </DocSection>
-      <DocSection id="font-differences" title="Why text looks different">
-        <p>
-          When the original SHX font is unavailable, CADCraft substitutes its
-          single-line stroke font. Different character widths can shift labels
-          and change wrapping. The preview does not upload or locate the
-          sender’s font files, and it is not an exact typography check.
-        </p>
-        <p>
-          You can set a TrueType substitute with <code>SETVAR FONTALT</code> in
-          the{' '}
-          <Link href="/online" className={linkStyle}>
-            online editor
-          </Link>{' '}
-          or desktop app, choosing a font with the characters you need. Inspect
-          alignment and line breaks after substituting; this read-only page does
-          not change the original drawing or its text styles.
-        </p>
+      <DocSection
+        id="font-differences"
+        title={copy?.fontsTitle ?? 'Why text looks different'}
+      >
+        {copy ? (
+          <MarkdownContent
+            content={copy.fonts.replace(
+              '](/online)',
+              `](${pageLanguagePath('/online', locale)})`
+            )}
+          />
+        ) : (
+          <>
+            <p>
+              When the original SHX font is unavailable, CADCraft substitutes
+              its single-line stroke font. Different character widths can shift
+              labels and change wrapping. The preview does not upload or locate
+              the sender’s font files, and it is not an exact typography check.
+            </p>
+            <p>
+              You can set a TrueType substitute with <code>SETVAR FONTALT</code>{' '}
+              in the{' '}
+              <Link href="/online" className={linkStyle}>
+                online editor
+              </Link>{' '}
+              or desktop app, choosing a font with the characters you need.
+              Inspect alignment and line breaks after substituting; this
+              read-only page does not change the original drawing or its text
+              styles.
+            </p>
+          </>
+        )}
       </DocSection>
     </>
   );

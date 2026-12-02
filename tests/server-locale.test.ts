@@ -12,7 +12,7 @@ import {
 test('cold concurrent requests share one store instance but retain separate URL locales through async SSR work', async () => {
   const store = serverAsyncLocalStorage;
   assert.ok(store, 'the request store must exist before middleware is called');
-  const pages = ['/', '/download', '/dwg-viewer'];
+  const pages = ['/', '/download', '/dwg-viewer', '/online', '/dxf-viewer'];
   const variants = [
     ['', 'en'],
     ['/pt', 'pt-BR'],

@@ -53,8 +53,7 @@ function xmlEscape(value: string): string {
 }
 
 // One <url> per language version, each listing every alternate (Google's
-// recommended hreflang form). The site is English-only, so this yields one
-// <loc> per page with en + x-default alternates.
+// recommended hreflang form). English-only pages emit en and x-default.
 function entryXml(e: Entry): string {
   const languages = pageLanguageVariants(e.path || '/');
   const variants = languages.length ? languages : [{ locale: 'en' }];

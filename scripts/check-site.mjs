@@ -139,7 +139,9 @@ async function renderedChecks() {
       throw new Error(`${path}: HTTP ${response.status}; expected 200`);
     if (
       cachePolicyEnabled &&
-      /^(?:\/(?:pt|it|de)(?:\/|$)|\/$|\/download$|\/dwg-viewer$)/.test(path)
+      /^(?:\/(?:pt|it|de)(?:\/|$)|\/$|\/(?:download|dwg-viewer|online|dxf-viewer)$)/.test(
+        path
+      )
     )
       checkUncached(response, path);
     return response.text();
@@ -198,6 +200,8 @@ async function renderedChecks() {
         '/pt',
         '/it/download/',
         '/de/dwg-viewer/',
+        '/it/online/',
+        '/pt/dxf-viewer/',
         '/about/',
       ]) {
         const response = await fetch(base + path, {
@@ -222,11 +226,11 @@ async function renderedChecks() {
       );
       if (languagesEnabled)
         console.log(
-          'PASS languages: nine new URLs; 12 complete reciprocal hreflang groups; scoped static switchers'
+          'PASS languages: five reciprocal hreflang groups, localized navigation and scoped switchers'
         );
       if (cachePolicyEnabled)
         console.log(
-          'PASS cache policy: 12 HTML pages bypass downstream caches; canonical redirects are no-store'
+          'PASS cache policy: language groups bypass downstream caches; canonical redirects are no-store'
         );
     }
   } catch (error) {
