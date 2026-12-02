@@ -1,5 +1,6 @@
 import { localizedDownloadGuides } from './localized-download';
 import { localizedOnlineFaq } from './localized-online-faq';
+import { localizedOnlineGuide } from './localized-online-guide';
 
 export type GuidePage = 'download' | 'online';
 
@@ -90,7 +91,9 @@ export function getGuideCopy(page: GuidePage, locale = 'en') {
     return localizedDownloadGuides[locale] ?? guideCopy.download;
   const copy = guideCopy.online;
   const faq = localizedOnlineFaq[locale];
-  return copy && faq ? { ...copy, faq } : copy;
+  return copy && faq
+    ? { paragraphs: localizedOnlineGuide[locale] ?? copy.paragraphs, faq }
+    : copy;
 }
 
 export function guideFaqJsonLd(page: GuidePage, locale = 'en') {

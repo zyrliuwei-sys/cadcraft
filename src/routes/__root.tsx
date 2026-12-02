@@ -3,11 +3,14 @@ import type { ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {
+  Asset,
   createRootRoute,
   HeadContent,
   Outlet,
   Scripts,
+  useRouter,
   useRouterState,
+  useTags,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
@@ -19,6 +22,7 @@ import { Link } from '@/core/i18n/navigation';
 import { DEFAULT_ADSENSE_CODE, envConfigs } from '@/config';
 import { NO_ADS_PATH } from '@/lib/ads';
 import { getQueryClient } from '@/lib/query-client';
+import { siteLanguages } from '@/lib/site-languages';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
@@ -168,12 +172,25 @@ function RootDocument({ children }: { children: ReactNode }) {
   const isNoAdsPath = useRouterState({
     select: (s) => NO_ADS_PATH.test(s.location.pathname),
   });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const notFoundLocale =
+    siteLanguages.find(
+      ({ prefix }) =>
+        prefix && (pathname === prefix || pathname.startsWith(prefix + '/'))
+    )?.locale ?? 'en';
   const loadAds = !isNotFound && !isError && !isNoAdsPath;
 
   return (
-    <html lang={getLocale()} suppressHydrationWarning>
+    <html
+      lang={isNotFound ? notFoundLocale : getLocale()}
+      suppressHydrationWarning
+    >
       <head>
-        <HeadContent />
+        {isNotFound ? (
+          <NotFoundHead locale={notFoundLocale} />
+        ) : (
+          <HeadContent />
+        )}
         <GoogleTagManager />
         {isNotFound && <meta name="robots" content="noindex" />}
         {loadAds ? (
@@ -187,6 +204,26 @@ function RootDocument({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
+  );
+}
+
+function NotFoundHead({ locale }: { locale: ReturnType<typeof getLocale> }) {
+  const tags = useTags();
+  const nonce = useRouter().options.ssr?.nonce;
+
+  return (
+    <>
+      <title>{m['common.not_found.title']({}, { locale })}</title>
+      {tags
+        .filter(
+          (tag) =>
+            tag.tag !== 'title' &&
+            !(tag.tag === 'meta' && tag.attrs?.name === 'description')
+        )
+        .map((tag) => (
+          <Asset {...tag} key={JSON.stringify(tag)} nonce={nonce} />
+        ))}
+    </>
   );
 }
 

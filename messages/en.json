@@ -60,6 +60,7 @@
   "common.sign.redeem_title": "Enter your invite code",
   "common.sign.redeem_description": "This app is invite-only. Enter a valid invite code to continue.",
   "common.sign.redeem_submit": "Continue",
+  "common.not_found.title": "Page not found (404) | CADCraft",
   "common.not_found.message": "Page not found",
   "common.not_found.back_home": "Back to home",
   "common.error.title": "Oops",

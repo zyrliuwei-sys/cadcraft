@@ -1,5 +1,7 @@
+import { usePathname } from '@/core/i18n/navigation';
 import { cadcraftLinks } from '@/config/cadcraft';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { FooterBadgeList } from '@/components/footer-badge-list';
 import { SiteFooter, type FooterColumn } from '@/components/site-footer';
 
@@ -7,6 +9,9 @@ import { SiteFooter, type FooterColumn } from '@/components/site-footer';
 const SHOW_SISTER_GUIDES = false;
 
 export function Footer() {
+  const path = usePathname();
+  const localizedTool =
+    getLocale() !== 'en' && (path === '/online' || path === '/dxf-viewer');
   const columns: FooterColumn[] = [
     {
       title: m['cad.footer.product'](),
@@ -29,7 +34,14 @@ export function Footer() {
       links: [
         { label: m['cad.footer.github'](), href: cadcraftLinks.repo },
         { label: m['cad.footer.releases'](), href: cadcraftLinks.releases },
-        { label: m['cad.footer.official'](), href: cadcraftLinks.official },
+        ...(localizedTool
+          ? []
+          : [
+              {
+                label: m['cad.footer.official'](),
+                href: cadcraftLinks.official,
+              },
+            ]),
       ],
     },
     ...(SHOW_SISTER_GUIDES

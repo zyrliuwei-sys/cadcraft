@@ -17,6 +17,5 @@ export function siteAuthorJsonLd() {
     '@type': 'Person',
     name: siteAuthor.name,
     url: `${SITE_URL}/about`,
-    email: siteAuthor.email,
   };
 }

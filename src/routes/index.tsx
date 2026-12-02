@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { CADCRAFT_VERSION, cadcraftLinks } from '@/config/cadcraft';
-import { siteAuthorJsonLd } from '@/config/site-author';
+import { siteAuthor } from '@/config/site-author';
 import { SITE_URL } from '@/config/site-url';
 import { pageHead } from '@/lib/page-head';
 import { pageLanguagePath } from '@/lib/site-languages';
@@ -27,6 +27,13 @@ import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { HomeNativeAd } from '@/blocks/home-ads';
 import { getBlogPostsFn } from '@/content/posts/server';
+
+const siteOrganization = {
+  '@type': 'Organization',
+  name: 'cadcraft.org',
+  url: `${SITE_URL}/`,
+};
+const softwareOrganization = { '@type': 'Organization', name: 'ArtCraft' };
 
 export const Route = createFileRoute('/')({
   loader: async () => {
@@ -62,7 +69,8 @@ export const Route = createFileRoute('/')({
             '@type': 'WebPage',
             url: `${SITE_URL}${pageLanguagePath('/', locale)}`,
             name: title,
-            author: siteAuthorJsonLd(),
+            author: siteOrganization,
+            publisher: siteOrganization,
             description,
           },
           {
@@ -80,17 +88,22 @@ export const Route = createFileRoute('/')({
             ],
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             downloadUrl: cadcraftLinks.releases,
-            url: cadcraftLinks.official,
+            url: `${SITE_URL}/`,
+            sameAs: cadcraftLinks.repo,
+            author: softwareOrganization,
+            publisher: softwareOrganization,
             description,
           },
           {
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: faqItems().map(([q, a]) => ({
-              '@type': 'Question',
-              name: q,
-              acceptedAnswer: { '@type': 'Answer', text: a },
-            })),
+            mainEntity: faqItems()
+              .filter(([, answer]) => !answer.includes(siteAuthor.email))
+              .map(([q, a]) => ({
+                '@type': 'Question',
+                name: q,
+                acceptedAnswer: { '@type': 'Answer', text: a },
+              })),
           },
         ],
       },
