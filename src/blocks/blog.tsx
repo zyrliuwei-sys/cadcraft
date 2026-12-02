@@ -10,6 +10,7 @@ import { formatPostDate, type BlogPost } from '@/content/posts';
 
 export function Blog({ posts }: { posts: BlogPost[] }) {
   const locale = getLocale();
+  const englishLabel = locale === 'it-IT' ? ' (in inglese)' : '';
 
   if (posts.length === 0) return null;
 
@@ -49,6 +50,9 @@ export function Blog({ posts }: { posts: BlogPost[] }) {
               href={blogPostHref(post.slug)}
               title={post.title}
               titleLang={locale === 'it-IT' ? 'en' : undefined}
+              titleSuffix={
+                englishLabel && <span lang={locale}>{englishLabel}</span>
+              }
               description={post.description}
               image={post.cover ?? post.image}
               date={
@@ -89,7 +93,7 @@ export function Blog({ posts }: { posts: BlogPost[] }) {
             href="/blog"
             className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm font-medium transition-colors"
           >
-            {m['landing.blog.view_all']()}
+            {m['landing.blog.view_all']() + englishLabel}
             <ArrowRight className="size-4" />
           </Link>
         </div>

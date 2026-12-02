@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Calendar } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
@@ -7,6 +8,7 @@ export type BlogCardProps = {
   href: string;
   title: string;
   titleLang?: string;
+  titleSuffix?: ReactNode;
   description?: string;
   image?: string;
   date?: string;
@@ -18,6 +20,7 @@ export function BlogCard({
   href,
   title,
   titleLang,
+  titleSuffix,
   description,
   image,
   date,
@@ -50,6 +53,7 @@ export function BlogCard({
           className="leading-snug font-medium group-hover:underline group-hover:underline-offset-4"
         >
           {title}
+          {titleSuffix}
         </h3>
         {description && (
           <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed">
