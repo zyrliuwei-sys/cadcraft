@@ -12,7 +12,11 @@
  *   attaches the session token. Only schemes the admin allow-lists are honored.
  */
 
-import { deLocalizeHref } from '@/paraglide/runtime.js';
+import {
+  deLocalizeHref,
+  extractLocaleFromUrl,
+  localizeHref,
+} from '@/paraglide/runtime.js';
 
 // Never bounce back into an auth page — that loops.
 const AUTH_PATH_RE =
@@ -106,6 +110,14 @@ export function resolveAfterAuthUrl(params: {
   return (
     safeInternalPath(callbackUrl) || safeInternalPath(redirect) || fallback
   );
+}
+
+/** Keep the language embedded in a validated return path across the auth pages. */
+export function authReturnHref(path: string): string {
+  const locale = extractLocaleFromUrl(
+    new URL(path, 'https://redirect.invalid')
+  );
+  return localizeHref(path, { locale });
 }
 
 /**

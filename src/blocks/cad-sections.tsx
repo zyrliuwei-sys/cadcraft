@@ -392,7 +392,7 @@ export function CadMarquee() {
 /* --------------------------------------------------------------- ArtCraft */
 
 export function CadArtCraft() {
-  const rows: { k: string; v: string; href?: string; nofollow?: boolean }[] = [
+  const rows: { k: string; v: string; href?: string }[] = [
     {
       k: m['home.artcraft.k_developer'](),
       v: m['home.artcraft.v_developer'](),
@@ -407,12 +407,15 @@ export function CadArtCraft() {
       v: m['home.artcraft.v_installer'](),
       href: cadcraftLinks.launcher,
     },
-    {
-      k: m['home.artcraft.k_official'](),
-      v: 'getartcraft.com/apps/cadcraft',
-      href: cadcraftLinks.official,
-      nofollow: getLocale() === 'it-IT',
-    },
+    ...(getLocale() === 'it-IT'
+      ? []
+      : [
+          {
+            k: m['home.artcraft.k_official'](),
+            v: 'getartcraft.com/apps/cadcraft',
+            href: cadcraftLinks.official,
+          },
+        ]),
   ];
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
@@ -440,11 +443,7 @@ export function CadArtCraft() {
                   <a
                     href={r.href}
                     target="_blank"
-                    rel={
-                      r.nofollow
-                        ? 'noopener noreferrer nofollow'
-                        : 'noopener noreferrer'
-                    }
+                    rel="noopener noreferrer"
                     className="hover:text-signal-ink break-all"
                   >
                     {r.v}

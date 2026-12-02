@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import { useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
+import { formatItalianUsd } from '@/config/cadcraft-pricing';
 import { getPricingProduct } from '@/config/pricing';
 import { apiPost } from '@/lib/api-client';
 import {
@@ -18,6 +19,7 @@ import {
 import { currentPathWithQuery } from '@/lib/redirect';
 import { track } from '@/lib/track';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { usePublicConfig } from '@/hooks/use-public-config';
 import type { PaymentProvider } from '@/components/payment-provider-modal';
 import type { PricingPlan } from '@/components/pricing-table';
@@ -39,16 +41,23 @@ type Context = { source: string; returnTo: string };
 
 function catalogPlan(productId: string): PricingPlan | null {
   const p = getPricingProduct(productId);
+  const italianCadPro =
+    getLocale() === 'it-IT' &&
+    (productId === 'cad_pro_monthly' || productId === 'cad_pro_yearly');
   return p
     ? {
         id: p.productId,
         productId: p.productId,
-        name: p.planName,
+        name: italianCadPro
+          ? `Pro · ${p.plan?.interval === 'year' ? m['cad.pricing.yearly']() : m['cad.pricing.monthly']()}`
+          : p.planName,
         productName: p.productName,
-        price: new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: p.currency,
-        }).format(p.priceInCents / 100),
+        price: italianCadPro
+          ? formatItalianUsd(p.priceInCents)
+          : new Intl.NumberFormat('en-US', {
+              style: 'currency',
+              currency: p.currency,
+            }).format(p.priceInCents / 100),
         priceInCents: p.priceInCents,
         currency: p.currency,
         credits: p.credits,

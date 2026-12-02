@@ -3,6 +3,7 @@ import { SITE_URL } from '@/config/site-url';
 import { pageLanguagePath } from '@/lib/site-languages';
 import { getLocale } from '@/paraglide/runtime.js';
 import { DocSection } from '@/blocks/cad-doc';
+import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
 import { LocalFileTool } from '@/components/local-file-tool';
 import { MarkdownContent } from '@/components/markdown-content';
 import { PostFaq } from '@/components/post-faq';
@@ -17,6 +18,7 @@ import {
   toolErrors,
   type FileToolKind,
 } from '@/content/file-tools';
+import { italianDwgToPdf } from '@/content/localized-dwg-to-pdf.it';
 import { getDxfViewerTranslation } from '@/content/localized-dxf-viewer';
 
 const linkStyle = 'text-signal-ink underline underline-offset-4';
@@ -25,8 +27,10 @@ const serialize = (value: unknown) =>
 
 export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
   const locale = getLocale();
-  const translated =
-    kind === 'dxf' ? getDxfViewerTranslation(locale) : undefined;
+  const dxf = kind === 'dxf' ? getDxfViewerTranslation(locale) : undefined;
+  const pdf =
+    kind === 'pdf' && locale === 'it-IT' ? italianDwgToPdf : undefined;
+  const translated = dxf ?? pdf;
   const original = fileToolCopy[kind];
   const copy = { ...original, ...translated?.copy };
   const faq = translated?.faq ?? fileToolFaq[kind];
@@ -38,8 +42,10 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
     inLanguage: locale,
     description: copy.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web browser',
-    browserRequirements: 'WebAssembly and WebGL2 support',
+    operatingSystem: pdf ? 'Browser web' : 'Web browser',
+    browserRequirements: pdf
+      ? 'Supporto per WebAssembly e WebGL2'
+      : 'WebAssembly and WebGL2 support',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
@@ -54,9 +60,13 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
         id={`${kind}-tool-faq`}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serialize(fileToolFaqSchema(kind, faq)),
+          __html: serialize({
+            ...fileToolFaqSchema(kind, faq),
+            ...(pdf ? { url: app.url, inLanguage: locale } : {}),
+          }),
         }}
       />
+      {pdf && <LocalizedBreadcrumb title={copy.h1} />}
       <section className="bg-sheet-grid border-b">
         <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
           <h1 className="font-display text-3xl font-semibold sm:text-4xl">
@@ -93,10 +103,11 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
           />
           {kind === 'pdf' && (
             <p className="text-muted-foreground mt-3 text-sm">
-              For DWG files larger than {dwgLimit} MB, batch jobs or layout
-              control, use the{' '}
+              {pdf
+                ? pdf.desktop[0]
+                : `For DWG files larger than ${dwgLimit} MB, batch jobs or layout control, use the `}
               <Link href="/download" className={linkStyle}>
-                desktop download
+                {pdf?.desktop[1] ?? 'desktop download'}
               </Link>
               .
             </p>
@@ -116,7 +127,22 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
           .
         </p>
         {kind === 'dxf' ? (
-          <DxfContent copy={translated} locale={locale} />
+          <DxfContent copy={dxf} locale={locale} />
+        ) : pdf ? (
+          <>
+            <DocSection
+              id="conversion-content"
+              title="Spessori, scala e formati di carta"
+            >
+              <MarkdownContent content={pdf.printing} />
+            </DocSection>
+            <DocSection
+              id="browser-vs-desktop"
+              title="Quando passare dal browser all’app desktop"
+            >
+              <MarkdownContent content={pdf.workflow} />
+            </DocSection>
+          </>
         ) : (
           <PdfContent />
         )}
@@ -129,16 +155,44 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
         >
           <PostFaq items={faq} locale={locale} />
         </DocSection>
-        {kind === 'pdf' && (
-          <DocSection id="related" title="Related">
+        {pdf ? (
+          <DocSection id="related" title="Strumenti e guide per il tuo disegno">
             <p>
-              <Link href="/dwg-to-pdf#conversion-content" className={linkStyle}>
-                DWG to PDF Without Losing Lineweights
-              </Link>{' '}
-              — the detailed guide to pen weights, plot styles, fonts, layouts
-              and CLI batch conversion.
+              Controlla il file con il{' '}
+              <Link href="/dwg-viewer" className={linkStyle}>
+                visualizzatore DWG
+              </Link>
+              {' o il '}
+              <Link href="/dxf-viewer" className={linkStyle}>
+                visualizzatore DXF
+              </Link>
+              .{' Per le modifiche, apri l’'}
+              <Link href="/online" className={linkStyle}>
+                editor online
+              </Link>
+              .
+            </p>
+            <p>
+              <Link href="/tutorials/plot-to-pdf" className={linkStyle}>
+                Tutorial per stampare in PDF in scala
+              </Link>
             </p>
           </DocSection>
+        ) : (
+          kind === 'pdf' && (
+            <DocSection id="related" title="Related">
+              <p>
+                <Link
+                  href="/dwg-to-pdf#conversion-content"
+                  className={linkStyle}
+                >
+                  DWG to PDF Without Losing Lineweights
+                </Link>{' '}
+                — the detailed guide to pen weights, plot styles, fonts, layouts
+                and CLI batch conversion.
+              </p>
+            </DocSection>
+          )
         )}
       </div>
     </>

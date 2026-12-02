@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import localizedPages from '@/config/localized-pages.json';
 import { SITE_URL } from '@/config/site-url';
 import { canonicalPageUrl } from '@/lib/canonical-url';
 import { pageLanguagePath, pageLanguageVariants } from '@/lib/site-languages';
@@ -73,19 +74,23 @@ function entryXml(e: Entry): string {
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(urlFor(e.path, 'en'))}"/>`,
   ].join('\n');
   return variants
-    .map(({ locale: loc }) =>
-      [
+    .map(({ locale: loc }) => {
+      const lastModified =
+        loc === 'it-IT' && localizedPages.staged['it-IT'].includes(e.path)
+          ? '2026-12-01'
+          : e.lastModified;
+      return [
         '  <url>',
         `    <loc>${xmlEscape(urlFor(e.path, loc))}</loc>`,
         alternates,
-        e.lastModified ? `    <lastmod>${e.lastModified}</lastmod>` : null,
+        lastModified ? `    <lastmod>${lastModified}</lastmod>` : null,
         `    <changefreq>${e.changeFrequency}</changefreq>`,
         `    <priority>${e.priority}</priority>`,
         '  </url>',
       ]
         .filter(Boolean)
-        .join('\n')
-    )
+        .join('\n');
+    })
     .join('\n');
 }
 

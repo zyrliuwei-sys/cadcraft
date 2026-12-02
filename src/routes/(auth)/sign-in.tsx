@@ -8,11 +8,12 @@ import { Link, useRouter } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import {
   AFTER_AUTH_HOME,
+  authReturnHref,
   resolveAfterAuthUrl,
   safeInternalPath,
 } from '@/lib/redirect';
 import { m } from '@/paraglide/messages.js';
-import { getLocale, localizeHref } from '@/paraglide/runtime.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { usePublicConfig } from '@/hooks/use-public-config';
 import { TextField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
@@ -61,7 +62,7 @@ function SignInPage() {
         redirect: params.get('redirect'),
         callbackUrl: params.get('callbackUrl'),
       });
-      window.location.replace(localizeHref(destination));
+      window.location.replace(authReturnHref(destination));
     }
   }, [sessionPending, session?.user, router]);
 
@@ -117,7 +118,7 @@ function SignInPage() {
             )}&callbackUrl=${encodeURIComponent(afterLoginUrl)}`;
             void authClient.sendVerificationEmail({
               email: value.email,
-              callbackURL: localizeHref(afterLoginUrl),
+              callbackURL: authReturnHref(afterLoginUrl),
             });
             router.push(verifyPath);
             return;
@@ -128,7 +129,7 @@ function SignInPage() {
           // cookie — a client push would let the guard read a stale (logged-out)
           // session store and bounce straight back to /sign-in.
           navigatingRef.current = true;
-          window.location.assign(localizeHref(afterLoginUrl));
+          window.location.assign(authReturnHref(afterLoginUrl));
         }
       } catch (err: any) {
         setError(err.message || 'Sign in failed');
@@ -137,7 +138,10 @@ function SignInPage() {
   });
 
   async function handleSocial(provider: 'google' | 'github') {
-    await signIn.social({ provider, callbackURL: localizeHref(afterLoginUrl) });
+    await signIn.social({
+      provider,
+      callbackURL: authReturnHref(afterLoginUrl),
+    });
   }
 
   return (

@@ -8,7 +8,9 @@ import {
 import { Link } from '@/core/i18n/navigation';
 import { cadcraftLinks } from '@/config/cadcraft';
 import { ctaPrimary } from '@/lib/cta';
+import { pageLanguagePath } from '@/lib/site-languages';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { DocLayout, DocSection, PageHero, Steps } from '@/blocks/cad-doc';
 import { CadPracticeLinks } from '@/blocks/cad-guide-content';
 import { CodeBlock } from '@/components/code-block';
@@ -24,6 +26,7 @@ function Note({ children }: { children: ReactNode }) {
 }
 
 export function CadTutorialsPage() {
+  const italian = getLocale() === 'it-IT';
   const lessons: { title: string; body: ReactNode }[] = [
     {
       title: m['cad.tut.l1_title'](),
@@ -190,25 +193,45 @@ export function CadTutorialsPage() {
             </DocSection>
           </Fragment>
         ))}
-        <DocSection id="command-tutorials" title="Command tutorials">
+        <DocSection
+          id="command-tutorials"
+          title={italian ? 'Esercizi per comando' : 'Command tutorials'}
+        >
+          {italian &&
+            pageLanguagePath('/tutorials/layers', 'it-IT') ===
+              '/tutorials/layers' && (
+              <p>Le guide ai singoli comandi sono disponibili in inglese.</p>
+            )}
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <Link href="/tutorials/layers">Layers</Link>
+              <Link href="/tutorials/layers">
+                {italian ? 'Gestire i livelli' : 'Layers'}
+              </Link>
             </li>
             <li>
-              <Link href="/tutorials/dimensions">Dimensions</Link>
+              <Link href="/tutorials/dimensions">
+                {italian ? 'Inserire le quote' : 'Dimensions'}
+              </Link>
             </li>
             <li>
-              <Link href="/tutorials/blocks">Blocks</Link>
+              <Link href="/tutorials/blocks">
+                {italian ? 'Creare e inserire blocchi' : 'Blocks'}
+              </Link>
             </li>
             <li>
-              <Link href="/tutorials/hatch">Hatch</Link>
+              <Link href="/tutorials/hatch">
+                {italian ? 'Applicare un tratteggio' : 'Hatch'}
+              </Link>
             </li>
             <li>
-              <Link href="/tutorials/plot-to-pdf">Plot to PDF</Link>
+              <Link href="/tutorials/plot-to-pdf">
+                {italian ? 'Stampare in PDF' : 'Plot to PDF'}
+              </Link>
             </li>
             <li>
-              <Link href="/tutorials/dxf-open">Open a DXF file</Link>
+              <Link href="/tutorials/dxf-open">
+                {italian ? 'Aprire un file DXF' : 'Open a DXF file'}
+              </Link>
             </li>
           </ul>
         </DocSection>

@@ -9,12 +9,13 @@ import { envConfigs } from '@/config';
 import { apiPost } from '@/lib/api-client';
 import {
   AFTER_AUTH_HOME,
+  authReturnHref,
   resolveAfterAuthUrl,
   safeInternalPath,
 } from '@/lib/redirect';
 import { track } from '@/lib/track';
 import { m } from '@/paraglide/messages.js';
-import { getLocale, localizeHref } from '@/paraglide/runtime.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { usePublicConfig } from '@/hooks/use-public-config';
 import { TextField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,7 @@ function SignUpPage() {
         redirect: params.get('redirect'),
         callbackUrl: params.get('callbackUrl'),
       });
-      window.location.replace(localizeHref(destination));
+      window.location.replace(authReturnHref(destination));
     }
   }, [sessionPending, session?.user, router]);
 
@@ -153,7 +154,7 @@ function SignUpPage() {
           )}&callbackUrl=${encodeURIComponent(afterLoginUrl)}`;
           void authClient.sendVerificationEmail({
             email: value.email,
-            callbackURL: localizeHref(afterLoginUrl),
+            callbackURL: authReturnHref(afterLoginUrl),
           });
           router.push(verifyPath);
         } else {
@@ -161,7 +162,7 @@ function SignUpPage() {
           // cookie — a client push would let the guard read a stale (logged-out)
           // session store and bounce straight back to /sign-in.
           navigatingRef.current = true;
-          window.location.assign(localizeHref(afterLoginUrl));
+          window.location.assign(authReturnHref(afterLoginUrl));
         }
       } catch (err: any) {
         setError(err.message || 'Sign up failed');
@@ -173,7 +174,10 @@ function SignUpPage() {
     // OAuth leaves the site, and the same button also signs existing users
     // in, so this is the intent, not a confirmed new account.
     track('sign_up_social_click', { method: provider });
-    await signIn.social({ provider, callbackURL: localizeHref(afterLoginUrl) });
+    await signIn.social({
+      provider,
+      callbackURL: authReturnHref(afterLoginUrl),
+    });
   }
 
   return (

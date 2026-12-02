@@ -15,6 +15,7 @@ export const cadcraftLinks = {
   windows: `${RELEASE}/cadcraft-${CADCRAFT_VERSION}-windows-x64.msi`,
   macos: `${RELEASE}/cadcraft-${CADCRAFT_VERSION}-macos-universal.dmg`,
   linux: `${RELEASE}/cadcraft-${CADCRAFT_VERSION}-linux-x86_64.flatpak`,
+  freebsd: `${RELEASE}/cadcraft-${CADCRAFT_VERSION}-freebsd-x86_64.tar.gz`,
   web: `${RELEASE}/cadcraft-web-${CADCRAFT_VERSION}.zip`,
   /** Self-hosted copy of the official web build (public/cadcraft-app/). */
   app: '/cadcraft-app/index.html',

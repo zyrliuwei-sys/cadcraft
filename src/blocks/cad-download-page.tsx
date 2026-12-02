@@ -158,7 +158,9 @@ export function CadDownloadPage() {
         </DocSection>
 
         <DocSection id="freebsd" title={m['cad.dl.bsd_title']()}>
-          <p>{m['cad.dl.bsd_desc']()}</p>
+          <p>
+            <a href={cadcraftLinks.freebsd}>{m['cad.dl.bsd_desc']()}</a>
+          </p>
         </DocSection>
 
         <DocSection id="verify" title={m['cad.dl.verify_title']()}>

@@ -1,5 +1,7 @@
 import { getPricingProduct } from '@/config/pricing';
 import { safeInternalPath } from '@/lib/redirect';
+import { pageLanguagePath } from '@/lib/site-languages';
+import { extractLocaleFromUrl } from '@/paraglide/runtime.js';
 
 export const CHECKOUT_INTENT_KEY = 'cc_checkout_intent';
 export const CHECKOUT_INTENT_TTL = 30 * 60_000;
@@ -16,6 +18,11 @@ export interface CheckoutIntent {
 
 export function checkoutSource(value?: string | null) {
   return value && /^[a-z0-9_-]{1,48}$/.test(value) ? value : 'pricing';
+}
+
+export function checkoutCancelPath(validatedReturnPath: string) {
+  const locale = extractLocaleFromUrl(new URL(validatedReturnPath, ORIGIN));
+  return pageLanguagePath('/pricing', locale ?? 'en');
 }
 
 export function cleanCheckoutPath(path: string) {

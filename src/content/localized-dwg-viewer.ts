@@ -118,7 +118,7 @@ export const localizedViewerBody = {
       ],
       [
         'Posso modificare o salvare il DWG qui?',
-        'Questa pagina è in sola lettura. Per modificare la geometria o salvare una copia, usa l’[editor online](/online), che importa DWG localmente e modifica/salva copie DXF. Per il flusso DWG desktop, usa il [download](/it/download).',
+        'Questa pagina è in sola lettura. Per modificare la geometria o salvare una copia, usa l’[editor online](/online), che importa DWG localmente e modifica/salva copie [DXF](/it/dxf-viewer). Per il flusso DWG desktop, usa il [download](/it/download).',
       ],
     ],
   },

@@ -5,6 +5,7 @@ import { ctaPrimary } from '@/lib/cta';
 import { track } from '@/lib/track';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import {
   Dialog,
   DialogContent,
@@ -21,11 +22,14 @@ export function ProUpsellDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  // The new Italian pricing copy is scoped to the pricing page.
+  const options =
+    getLocale() === 'it-IT' ? { locale: 'en' as const } : undefined;
   const features = [
-    m['cad.pricing.f_cloud'](),
-    m['cad.pricing.f_history'](),
-    m['cad.pricing.f_share'](),
-    m['cad.pricing.f_unlimited'](),
+    m['cad.pricing.f_cloud']({}, options),
+    m['cad.pricing.f_history']({}, options),
+    m['cad.pricing.f_share']({}, options),
+    m['cad.pricing.f_unlimited']({}, options),
   ];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

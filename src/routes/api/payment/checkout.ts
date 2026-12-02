@@ -4,6 +4,7 @@ import { getAuth } from '@/core/auth';
 import { getPricingProduct } from '@/config/pricing';
 import { getAllConfigs } from '@/modules/config/service';
 import { createCheckout } from '@/modules/payment/service';
+import { checkoutCancelPath } from '@/lib/checkout-intent';
 import { enforceMinIntervalRateLimit } from '@/lib/rate-limit';
 import { respData, respErr } from '@/lib/resp';
 
@@ -76,7 +77,7 @@ async function POST({ request }: { request: Request }) {
     // checkout is already signed in, and that page isn't part of this app.
     // createCheckout wraps this in /api/payment/callback?order_no=… itself.
     const successUrl = `${baseUrl}${safeRedirectPath}`;
-    const cancelUrl = `${baseUrl}/pricing`;
+    const cancelUrl = `${baseUrl}${checkoutCancelPath(safeRedirectPath)}`;
 
     const checkout = await createCheckout({
       userId: session.user.id,

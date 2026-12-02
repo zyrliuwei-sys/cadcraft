@@ -1,0 +1,65 @@
+import { Link } from '@/core/i18n/navigation';
+import { CadCliDownloads } from '@/components/cad-cli-downloads';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'CADCraft CLI: scarica la riga di comando e prova i comandi',
+  description:
+    'Scarica cadcraft-cli per Windows, macOS o Linux. Verifica il pacchetto, ispeziona file DWG e DXF e prepara un PDF di controllo dal terminale.',
+  updated_at: '2026-12-01',
+  reviewed_at: '2026-12-01',
+  reviewed_version: '0.18.0',
+};
+
+## Scarica cadcraft-cli
+
+Scegli il sistema operativo e l’architettura. I pacchetti puntano alla versione su GitHub che corrisponde al motore usato su questo sito.
+
+<CadCliDownloads
+  releaseLabel="Versione su GitHub"
+  checksumsLabel="Somme di controllo SHA-256"
+  notes={{
+    macOS: 'Archivio ZIP per Mac con Apple silicon o Intel.',
+    Windows: 'Nell’archivio portatile trovi cadcraft-cli.exe.',
+    Linux: 'Estrai il tar.gz e cerca cadcraft-cli nella cartella bin.',
+  }}
+/>
+
+## Verifica e avvia il programma
+
+1. Confronta la somma SHA-256 dell’archivio con la riga che riporta lo stesso nome nel file della versione. Su macOS usa `shasum -a 256`, su Linux `sha256sum`, su Windows `Get-FileHash -Algorithm SHA256`.
+2. Estrai l’archivio e apri il terminale nella cartella dell’eseguibile. Su macOS o Linux usa `./cadcraft-cli --version`. In PowerShell usa `.\cadcraft-cli.exe --version`.
+3. Gli esempi usano `cadcraft-cli` nel PATH. Se lavori in una cartella di progetto con spazi nel nome, racchiudi il percorso fra virgolette.
+
+<CodeBlock code="cadcraft-cli --version" />
+
+## Prova con una staffa
+
+Scegli una cartella vuota in cui puoi scrivere. I comandi creano la staffa di esempio, elencano le entità e preparano un PDF vettoriale di controllo. Puoi anche [scaricare il DXF di esempio](/examples/review-0180/bracket.dxf).
+
+<CodeBlock
+  code={[
+    'cadcraft-cli sample bracket bracket.dxf',
+    'cadcraft-cli info bracket.dxf',
+    'cadcraft-cli convert bracket.dxf bracket.pdf',
+  ].join('\n')}
+/>
+
+L’esempio della v0.18.0 contiene **46 entità**. Il PDF viene adattato allo spazio modello su una pagina. Per una tavola A4 o A3 con scala controllata, segui la <Link href="/tutorials/plot-to-pdf">guida alla stampa</Link> nell’app desktop.
+
+## Comandi per uno studio o un laboratorio
+
+| Attività                                                    | Comando                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------- |
+| Ispezionare un DWG dal terminale                            | `cadcraft-cli info drawing.dwg`                         |
+| Salvare una copia DXF da un DWG                             | `cadcraft-cli convert drawing.dwg drawing-copy.dxf`     |
+| Preparare un’anteprima SVG                                  | `cadcraft-cli convert drawing.dxf drawing.svg`          |
+| Controllare cosa cambia dopo aver salvato e riaperto un DWG | `cadcraft-cli roundtrip drawing.dwg --out check-report` |
+| Consultare le opzioni della conversione                     | `cadcraft-cli convert --help`                           |
+
+Se ricevi un DWG da un cliente, conserva l’originale in una cartella separata. Per verificare il risultato controlla le quote in millimetri, gli spessori delle linee e contatori o avvisi del rapporto. Nelle coordinate digitabili usa la virgola come separatore e il punto per i decimali.
+
+- [Guida all’installazione dell’app desktop](/it/download)
+- [Apri CADCraft nel browser](/it/online)
+- [Prova comparativa su DWG, DXF e PDF (in inglese)](/blog/cadcraft-review)
+- [Segnala un problema nel progetto](/contact)

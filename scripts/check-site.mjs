@@ -245,7 +245,7 @@ async function renderedChecks() {
       );
       if (languagesEnabled)
         console.log(
-          'PASS languages: five reciprocal hreflang groups, localized navigation and scoped switchers'
+          'PASS languages: reciprocal hreflang, staged variants, localized navigation and scoped switchers'
         );
       if (cachePolicyEnabled)
         console.log(

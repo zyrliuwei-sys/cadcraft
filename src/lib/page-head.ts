@@ -2,6 +2,27 @@ import { SITE_URL } from '@/config/site-url';
 import { canonicalPageUrl } from '@/lib/canonical-url';
 import { pageLanguagePath, pageLanguageVariants } from '@/lib/site-languages';
 
+export function localizedWebPage({
+  path,
+  locale,
+  title,
+  description,
+}: {
+  path: string;
+  locale: string;
+  title: string;
+  description: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    url: canonicalPageUrl(`${SITE_URL}${pageLanguagePath(path, locale)}`),
+    inLanguage: locale,
+    name: title,
+    description,
+  };
+}
+
 /** Title/description/OG + canonical and hreflang links for a public page. */
 export function pageHead({
   path,

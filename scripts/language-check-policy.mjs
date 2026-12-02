@@ -12,6 +12,18 @@ export const languageGroups = [
   '/online',
   '/dxf-viewer',
 ];
+export const italianLanguageGroups = [
+  '/dwg-to-pdf',
+  '/vs-autocad',
+  '/cadcraft-cli',
+  '/pricing',
+  '/tutorials',
+];
+const allGroups = [...languageGroups, ...italianLanguageGroups];
+const groupTargets = (group) =>
+  italianLanguageGroups.includes(group)
+    ? languageTargets.slice(0, 2)
+    : languageTargets;
 const urlPath = (prefix, page) => prefix + (page === '/' ? '/' : page);
 function attributes(tag) {
   return Object.fromEntries(
@@ -25,8 +37,8 @@ function attributes(tag) {
 /** An independent, explicit release matrix; no phantom translations are allowed. */
 export function checkLanguagePage(html, path) {
   const errors = [];
-  const group = languageGroups.find((page) =>
-    languageTargets.some(([, prefix]) => urlPath(prefix, page) === path)
+  const group = allGroups.find((page) =>
+    groupTargets(page).some(([, prefix]) => urlPath(prefix, page) === path)
   );
   const head = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(html)?.[1] ?? '';
   const alternates = [...head.matchAll(/<link\b[^>]*>/gi)]
@@ -50,21 +62,22 @@ export function checkLanguagePage(html, path) {
       errors.push(`${path}: phantom language alternate`);
     return errors;
   }
-  const expected = languageTargets.map(([lang, prefix]) => ({
+  const targets = groupTargets(group);
+  const expected = targets.map(([lang, prefix]) => ({
     lang,
     href: origin + urlPath(prefix, group),
   }));
   expected.push({ lang: 'x-default', href: origin + group });
   if (
-    alternates.length !== 5 ||
+    alternates.length !== expected.length ||
     expected.some(
       (x) =>
         alternates.filter((a) => a.hreflang === x.lang && a.href === x.href)
           .length !== 1
     )
   )
-    errors.push(`${path}: incomplete or incorrect five-link hreflang group`);
-  const locale = languageTargets.find(
+    errors.push(`${path}: incomplete or incorrect reciprocal hreflang group`);
+  const locale = targets.find(
     ([, prefix]) => urlPath(prefix, group) === path
   )?.[0];
   if (attributes(/<html\b[^>]*>/i.exec(html)?.[0] ?? '').lang !== locale)
@@ -74,20 +87,22 @@ export function checkLanguagePage(html, path) {
     .find((a) => a.rel === 'canonical');
   if (canonical?.href !== origin + path)
     errors.push(`${path}: incorrect canonical`);
-  if (!switcher) errors.push(`${path}: missing language switcher`);
-  const anchors = [...(switcher ?? '').matchAll(/<a\b[^>]*>/gi)].map((m) =>
-    attributes(m[0])
-  );
-  if (
-    anchors.length !== 4 ||
-    languageTargets.some(
-      ([, prefix]) =>
-        anchors.filter((a) => a.href === urlPath(prefix, group)).length !== 1
-    )
-  )
-    errors.push(
-      `${path}: language switcher does not link to all four same-page versions`
+  const requiresSwitcher =
+    targets.length === languageTargets.length || locale !== 'en';
+  if (!requiresSwitcher && switcher)
+    errors.push(`${path}: changed the English switcher layout`);
+  if (requiresSwitcher) {
+    const anchors = [...(switcher ?? '').matchAll(/<a\b[^>]*>/gi)].map(
+      (m) => attributes(m[0]).href
     );
+    const expectedHrefs = languageTargets.map(([lang, prefix]) =>
+      targets.some(([target]) => target === lang)
+        ? urlPath(prefix, group)
+        : group
+    );
+    if (anchors.sort().join('|') !== expectedHrefs.sort().join('|'))
+      errors.push(`${path}: incorrect switcher targets or English fallback`);
+  }
   if ((html.match(/<h1\b/gi) ?? []).length !== 1)
     errors.push(`${path}: expected one H1`);
   if (group === '/online' || group === '/dxf-viewer') {
@@ -123,18 +138,20 @@ export function checkLanguagePage(html, path) {
     for (const [target, fallback] of [
       [prefix + '/online', '/online'],
       [prefix + '/download', '/download'],
-      ['/tutorials', prefix + '/tutorials'],
+      locale === 'it-IT'
+        ? ['/it/tutorials', '/tutorials']
+        : ['/tutorials', prefix + '/tutorials'],
     ]) {
       if (!hrefs.includes(target) || hrefs.includes(fallback))
         errors.push(`${path}: incorrect navigation to ${target}`);
     }
   }
   if (
-    group === '/online' &&
+    (group === '/online' || italianLanguageGroups.includes(group)) &&
     locale !== 'en' &&
     !html.includes('data-slot="breadcrumb"')
   )
-    errors.push(`${path}: missing online editor breadcrumb`);
+    errors.push(`${path}: missing localized breadcrumb`);
   if (group === '/dxf-viewer') {
     for (const section of [
       'ascii-or-binary',
@@ -154,7 +171,11 @@ export function checkLanguagePage(html, path) {
     )
       errors.push(`${path}: incomplete DXF version table`);
   }
-  if (group === '/dwg-viewer' || group === '/dxf-viewer') {
+  if (
+    group === '/dwg-viewer' ||
+    group === '/dxf-viewer' ||
+    group === '/dwg-to-pdf'
+  ) {
     const types = [
       ...html.matchAll(
         /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
@@ -185,13 +206,14 @@ export function checkLanguageSitemap(xml) {
     /^https:\/\/cadcraft\.org\/(?:it|pt|de)(?:\/|$)/.test(e.url ?? '')
   );
   const expectedTranslated =
-    languageGroups.length * (languageTargets.length - 1);
+    languageGroups.length * (languageTargets.length - 1) +
+    italianLanguageGroups.length;
   if (translated.length !== expectedTranslated)
     errors.push(
       `sitemap: expected exactly ${expectedTranslated} translated URLs, found ${translated.length}`
     );
-  for (const group of languageGroups)
-    for (const [, prefix] of languageTargets) {
+  for (const group of allGroups)
+    for (const [, prefix] of groupTargets(group)) {
       const url = origin + urlPath(prefix, group),
         matches = entries.filter((e) => e.url === url);
       if (matches.length !== 1) {
@@ -202,8 +224,8 @@ export function checkLanguageSitemap(xml) {
         (m) => attributes(m[0])
       );
       if (
-        links.length !== 5 ||
-        languageTargets.some(
+        links.length !== groupTargets(group).length + 1 ||
+        groupTargets(group).some(
           ([lang, p]) =>
             !links.some(
               (a) =>

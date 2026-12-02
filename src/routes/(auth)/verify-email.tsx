@@ -6,9 +6,8 @@ import { toast } from 'sonner';
 import { authClient, useSession } from '@/core/auth/client';
 import { Link, useRouter } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
-import { safeInternalPath } from '@/lib/redirect';
+import { authReturnHref, safeInternalPath } from '@/lib/redirect';
 import { m } from '@/paraglide/messages.js';
-import { deLocalizeHref, localizeHref } from '@/paraglide/runtime.js';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -29,11 +28,6 @@ function safeDecodeCallbackUrl(raw?: string | null) {
   } catch {
     return '/';
   }
-}
-
-function stripLocalePrefix(path: string) {
-  if (!path?.startsWith('/')) return '/';
-  return deLocalizeHref(path);
 }
 
 function getCooldownKey(email?: string | null) {
@@ -100,10 +94,10 @@ function VerifyEmailPage() {
     }
   }, [paramsReady, email, callbackUrl, router]);
 
-  const nextUrl = useMemo(() => {
-    const decoded = safeDecodeCallbackUrl(callbackUrl);
-    return stripLocalePrefix(decoded);
-  }, [callbackUrl]);
+  const nextUrl = useMemo(
+    () => safeDecodeCallbackUrl(callbackUrl),
+    [callbackUrl]
+  );
 
   const signInPath = useMemo(() => {
     const query = new URLSearchParams();
@@ -113,7 +107,7 @@ function VerifyEmailPage() {
 
   const hardNavigateToNextUrl = () => {
     if (typeof window === 'undefined') return;
-    window.location.assign(localizeHref(nextUrl));
+    window.location.assign(authReturnHref(nextUrl));
   };
 
   const checkSessionAndRedirect = async () => {
@@ -194,7 +188,7 @@ function VerifyEmailPage() {
       setLoading(true);
       const result = await authClient.sendVerificationEmail({
         email,
-        callbackURL: localizeHref(nextUrl || '/'),
+        callbackURL: authReturnHref(nextUrl || '/'),
       });
       if (result?.error) {
         toast.error(

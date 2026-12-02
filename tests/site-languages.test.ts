@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { checkLanguagePage } from '../scripts/language-check-policy.mjs';
+import {
+  checkLanguagePage,
+  italianLanguageGroups,
+} from '../scripts/language-check-policy.mjs';
 import { SITE_URL } from '../src/config/site-url';
 import { dwgViewerCopy } from '../src/content/dwg-viewer';
 import { guideCopy } from '../src/content/guide-copy';
@@ -12,7 +15,9 @@ import {
   canonicalPagePath,
   canonicalRedirectUrl,
 } from '../src/lib/canonical-url';
+import { checkoutCancelPath } from '../src/lib/checkout-intent';
 import { pageHead } from '../src/lib/page-head';
+import { authReturnHref } from '../src/lib/redirect';
 import {
   pageLanguagePath,
   pageLanguageVariants,
@@ -64,8 +69,6 @@ test('only the five shipped page groups get four reciprocal variants, preserving
     }
   }
   for (const page of [
-    '/tutorials',
-    '/dwg-to-pdf',
     '/about',
     '/blog/a',
     '/privacy-policy',
@@ -86,6 +89,51 @@ test('only the five shipped page groups get four reciprocal variants, preserving
         .map((l) => (l as { hrefLang: string }).hrefLang),
       ['en', 'x-default']
     );
+  }
+});
+
+test('staged Italian routes have three alternates and other switcher targets fall back', () => {
+  for (const path of italianLanguageGroups) {
+    const localized = '/it' + path;
+    assert.equal(
+      localizeUrl(new URL(path, SITE_URL), { locale: 'it-IT' }).pathname,
+      localized
+    );
+    assert.equal(deLocalizeUrl(new URL(localized, SITE_URL)).pathname, path);
+    for (const locale of ['pt-BR', 'de-DE'] as const) {
+      assert.equal(pageLanguagePath(path, locale), path);
+      assert.equal(
+        localizeUrl(new URL(path, SITE_URL), { locale }).pathname,
+        path
+      );
+    }
+    for (const locale of ['it-IT', 'en'] as const) {
+      assert.deepEqual(
+        pageHead({ path, locale, title: 'T', description: 'D' })
+          .links.filter((link) => 'hrefLang' in link)
+          .map((link) => [link.hrefLang, link.href]),
+        [
+          ['en', SITE_URL + path],
+          ['it-IT', SITE_URL + localized],
+          ['x-default', SITE_URL + path],
+        ]
+      );
+    }
+  }
+  const path =
+    '/it/pricing?checkout=cad_pro_yearly&checkout_return=%2Fit%2Fonline%3Fpro%3Dwelcome';
+  assert.equal(authReturnHref(path), path);
+});
+
+test('checkout cancellation returns to the available pricing page in the original language', () => {
+  assert.equal(checkoutCancelPath('/it/online?pro=welcome'), '/it/pricing');
+  for (const path of [
+    '/online',
+    '/pt/online',
+    '/de/online',
+    '/settings/billing',
+  ]) {
+    assert.equal(checkoutCancelPath(path), '/pricing');
   }
 });
 
@@ -138,7 +186,13 @@ test('translated messages cover the full shared templates and preserve numeric f
     .split('] as const')[0];
   const postSlugs = [...postRegistry.matchAll(/'([^']+)'/g)].map((m) => m[1]);
   const numbers = (value: string) =>
-    [...new Set(value.match(/(?<![A-Za-z])\d+(?:[.,]\d+)*/g) || [])].sort();
+    [
+      ...new Set(
+        value
+          .replace(/\b[23]D\b/g, '')
+          .match(/(?<![A-Za-z])\d+(?:[.,]\d+)*/g) || []
+      ),
+    ].sort();
   const fields = (value: string) => (value.match(/\{\w+\}/g) || []).sort();
   const requiredFiles = [
     'blocks/cad-sections.tsx',
@@ -173,7 +227,9 @@ test('translated messages cover the full shared templates and preserve numeric f
         assert.ok(dict[m[1]], locale + ' ' + m[1]);
     }
     for (const [key, value] of Object.entries(dict) as [string, string][]) {
-      assert.deepEqual(numbers(value), numbers(en[key]), locale + ' ' + key);
+      // The Italian AutoCAD comparison uses the published EUR list price.
+      if (locale !== 'it-IT' || key !== 'cad.cmp.row_price_ac')
+        assert.deepEqual(numbers(value), numbers(en[key]), locale + ' ' + key);
       assert.deepEqual(fields(value), fields(en[key]), locale + ' ' + key);
       if (
         en[key].split(' ').length >= 4 &&

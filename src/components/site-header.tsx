@@ -37,6 +37,7 @@ export function SiteHeader({
     href: string;
     label: string;
     locale: string;
+    targetLocale?: string;
     current: boolean;
   }[];
   languageLabel?: string;
@@ -142,9 +143,9 @@ export function SiteHeader({
             >
               {languageLinks.map((link) => (
                 <a
-                  key={link.href}
+                  key={link.locale}
                   href={link.href}
-                  hrefLang={link.locale}
+                  hrefLang={link.targetLocale ?? link.locale}
                   aria-current={link.current ? 'page' : undefined}
                   className="hover:bg-muted block px-3 py-2"
                 >

@@ -123,7 +123,7 @@ const translations: Record<Exclude<SiteLanguage, 'en'>, DxfTranslation> = {
       ],
       [
         'Qual è la dimensione massima di un file DXF?',
-        `Il limite è ${dxfLimit} MB (${MAX_DXF_BYTES.toLocaleString('it-IT')} byte), come nell’editor online. La memoria del dispositivo può ridurre il limite pratico. Il limite di ${dwgLimit} MB riguarda i file DWG.`,
+        `Il limite è ${dxfLimit} MB (${MAX_DXF_BYTES.toLocaleString('it-IT')} byte), come nell’editor online. La memoria del dispositivo può ridurre il limite pratico. Il limite di ${dwgLimit} MB riguarda i file [DWG](/it/dwg-viewer).`,
       ],
     ],
   },

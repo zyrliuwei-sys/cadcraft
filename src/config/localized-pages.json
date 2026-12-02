@@ -1,0 +1,12 @@
+{
+  "shared": ["/", "/download", "/dwg-viewer", "/online", "/dxf-viewer"],
+  "staged": {
+    "it-IT": [
+      "/dwg-to-pdf",
+      "/vs-autocad",
+      "/cadcraft-cli",
+      "/pricing",
+      "/tutorials"
+    ]
+  }
+}

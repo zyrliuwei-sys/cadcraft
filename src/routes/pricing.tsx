@@ -1,12 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { cadcraftPriceText } from '@/config/cadcraft-pricing';
-import { pageHead } from '@/lib/page-head';
+import { cadcraftPriceTextFor } from '@/config/cadcraft-pricing';
+import { localizedWebPage, pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { CadPricingPage } from '@/blocks/cad-pricing-page';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
+import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
+import { cadcraftPricingFaq } from '@/content/cadcraft-pricing-faq';
 
 export const Route = createFileRoute('/pricing')({
   loader: () => {
@@ -14,13 +16,41 @@ export const Route = createFileRoute('/pricing')({
     return {
       locale,
       title: m['cad.page.pricing.title']({}, { locale }),
-      description: m['cad.page.pricing.description'](cadcraftPriceText, {
-        locale,
-      }),
+      description: m['cad.page.pricing.description'](
+        cadcraftPriceTextFor(locale),
+        {
+          locale,
+        }
+      ),
     };
   },
-  head: ({ loaderData }) =>
-    loaderData ? pageHead({ path: '/pricing', ...loaderData }) : {},
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const options = { path: '/pricing', ...loaderData };
+    const page = localizedWebPage(options);
+    return pageHead({
+      ...options,
+      jsonLd:
+        options.locale === 'it-IT'
+          ? [
+              page,
+              {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                url: page.url,
+                inLanguage: options.locale,
+                mainEntity: cadcraftPricingFaq(options.locale).map(
+                  ([name, text]) => ({
+                    '@type': 'Question',
+                    name,
+                    acceptedAnswer: { '@type': 'Answer', text },
+                  })
+                ),
+              },
+            ]
+          : undefined,
+    });
+  },
   component: Page,
 });
 
@@ -29,6 +59,9 @@ function Page() {
     <>
       <Header />
       <main>
+        {getLocale() === 'it-IT' && (
+          <LocalizedBreadcrumb title={m['cad.pricing.eyebrow']()} />
+        )}
         <CadPricingPage />
       </main>
       <Footer />

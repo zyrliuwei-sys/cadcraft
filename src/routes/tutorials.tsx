@@ -1,11 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { pageHead } from '@/lib/page-head';
+import { localizedWebPage, pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { CadTutorialsPage } from '@/blocks/cad-tutorials-page';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
+import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
 import { ScrollProgress } from '@/components/scroll-progress';
 
 export const Route = createFileRoute('/tutorials')({
@@ -17,8 +18,15 @@ export const Route = createFileRoute('/tutorials')({
       description: m['cad.page.tutorials.description']({}, { locale }),
     };
   },
-  head: ({ loaderData }) =>
-    loaderData ? pageHead({ path: '/tutorials', ...loaderData }) : {},
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const options = { path: '/tutorials', ...loaderData };
+    return pageHead({
+      ...options,
+      jsonLd:
+        options.locale === 'it-IT' ? localizedWebPage(options) : undefined,
+    });
+  },
   component: Page,
 });
 
@@ -28,6 +36,9 @@ function Page() {
       <Header />
       <ScrollProgress />
       <main>
+        {getLocale() === 'it-IT' && (
+          <LocalizedBreadcrumb title={m['cad.nav.tutorials']()} />
+        )}
         <CadTutorialsPage />
       </main>
       <Footer />

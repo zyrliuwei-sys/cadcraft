@@ -9,14 +9,18 @@ import {
 } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
-import { cadcraftPriceText } from '@/config/cadcraft-pricing';
+import { cadcraftPriceTextFor } from '@/config/cadcraft-pricing';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { PageHero } from '@/blocks/cad-doc';
 import { CadCta, CompareTable, SectionHeading } from '@/blocks/cad-sections';
 import { Reveal } from '@/components/reveal';
 
 export function CadComparePage() {
+  const locale = getLocale();
+  const italian = locale === 'it-IT';
+  const cadcraftPriceText = cadcraftPriceTextFor(locale);
   const rows = [
     {
       label: m['cad.cmp.row_price'](),
@@ -126,7 +130,7 @@ export function CadComparePage() {
                 CADCraft
               </p>
               <p className="font-display-wide mt-4 text-5xl font-semibold sm:text-6xl">
-                $0
+                {italian ? '0 €' : '$0'}
               </p>
               <p className="text-muted-foreground mt-3 text-sm">
                 {m['cad.cmp.price_cc_note'](cadcraftPriceText)}
@@ -137,7 +141,7 @@ export function CadComparePage() {
                 AutoCAD
               </p>
               <p className="font-display-wide mt-4 text-5xl font-semibold sm:text-6xl">
-                ~$2k
+                {italian ? '2.221 €' : '~$2k'}
               </p>
               <p className="text-muted-foreground mt-3 text-sm">
                 {m['cad.cmp.price_ac_note']()}
@@ -161,6 +165,38 @@ export function CadComparePage() {
           {m['cad.cmp.table_title']()}
         </h2>
         <CompareTable rows={rows} className="mt-8" />
+        {italian && (
+          <div className="mt-5 space-y-2 text-sm">
+            <h3 className="font-display text-lg font-semibold">
+              Alternative per il disegno tecnico in Italia
+            </h3>
+            <p>
+              Per uno studio che lavora soprattutto in 2D e scambia DWG con i
+              clienti, confronta anche AutoCAD LT. Il listino Autodesk Italia
+              mostra 580 € all’anno per LT. Controlla disponibilità, imposte e
+              rinnovo nel{' '}
+              <a
+                href="https://www.autodesk.com/it/products/autocad/compare"
+                className="text-signal-ink underline"
+              >
+                confronto Autodesk Italia
+              </a>
+              .
+            </p>
+            <p>
+              Se ti basta il DXF 2D, puoi valutare{' '}
+              <a
+                href="https://librecad.org/"
+                className="text-signal-ink underline"
+              >
+                LibreCAD
+              </a>
+              . Prima di scegliere, apri la stessa tavola in ciascun programma e
+              controlla quote, tratteggi e spessori su un PDF A3 alla scala di
+              consegna.
+            </p>
+          </div>
+        )}
         <p className="mt-5 text-sm">
           <Link
             href="/blog/cadcraft-review"

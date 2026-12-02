@@ -1,5 +1,6 @@
 import { usePathname } from '@/core/i18n/navigation';
 import { cadcraftLinks } from '@/config/cadcraft';
+import localizedPages from '@/config/localized-pages.json';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { FooterBadgeList } from '@/components/footer-badge-list';
@@ -13,6 +14,8 @@ export function Footer() {
   const locale = getLocale();
   const localizedTool =
     locale !== 'en' && (path === '/online' || path === '/dxf-viewer');
+  const stagedItalianPage =
+    locale === 'it-IT' && localizedPages.staged['it-IT'].includes(path);
   const columns: FooterColumn[] = [
     {
       title: m['cad.footer.product'](),
@@ -31,7 +34,9 @@ export function Footer() {
       ],
     },
     {
-      title: m['cad.footer.project'](),
+      title: stagedItalianPage
+        ? 'Progetto CADCraft'
+        : m['cad.footer.project'](),
       links: [
         { label: m['cad.footer.github'](), href: cadcraftLinks.repo },
         { label: m['cad.footer.releases'](), href: cadcraftLinks.releases },
@@ -39,7 +44,9 @@ export function Footer() {
           ? []
           : [
               {
-                label: m['cad.footer.official'](),
+                label: stagedItalianPage
+                  ? 'CADCraft su ArtCraft'
+                  : m['cad.footer.official'](),
                 href: cadcraftLinks.official,
                 nofollow: locale === 'it-IT' && path === '/',
               },

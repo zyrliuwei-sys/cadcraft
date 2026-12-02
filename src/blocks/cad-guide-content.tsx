@@ -16,11 +16,30 @@ export function CadGuideContent({ page }: { page: GuidePage }) {
               ? m['cad.guide.download_intro']()
               : m['cad.guide.online_intro']()}
           </h2>
-          {copy.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="text-muted-foreground leading-7">
-              {paragraph}
-            </p>
-          ))}
+          {copy.paragraphs.map((paragraph) => {
+            const pdfIndex =
+              page === 'online' && locale === 'it-IT'
+                ? paragraph.indexOf('PDF, SVG o PNG')
+                : -1;
+            return (
+              <p key={paragraph} className="text-muted-foreground leading-7">
+                {pdfIndex >= 0 ? (
+                  <>
+                    {paragraph.slice(0, pdfIndex)}
+                    <Link
+                      href="/dwg-to-pdf"
+                      className="text-signal-ink underline"
+                    >
+                      PDF
+                    </Link>
+                    {paragraph.slice(pdfIndex + 3)}
+                  </>
+                ) : (
+                  paragraph
+                )}
+              </p>
+            );
+          })}
           <p className="text-muted-foreground leading-7">
             {page === 'download'
               ? m['cad.guide.viewer_prefix']()

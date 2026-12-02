@@ -1,10 +1,12 @@
 import { Loader2 } from 'lucide-react';
 
 import { useRouter } from '@/core/i18n/navigation';
-import { cadcraftPriceText } from '@/config/cadcraft-pricing';
+import { formatItalianUsd } from '@/config/cadcraft-pricing';
 import { pricingCatalog } from '@/config/pricing';
 import { ctaPrimary } from '@/lib/cta';
+import { pageLanguagePath } from '@/lib/site-languages';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { useCheckout } from '@/hooks/use-checkout';
 import { PageHero } from '@/blocks/cad-doc';
 import {
@@ -18,6 +20,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { cadcraftPricingFaq } from '@/content/cadcraft-pricing-faq';
 
 // $4.9 rather than $4.90; whole dollars stay $29.
 function usd(cents: number) {
@@ -31,17 +34,19 @@ const FREE_ID = 'free';
 
 export function CadPricingPage() {
   const router = useRouter();
+  const locale = getLocale();
+  const formatPrice = locale === 'it-IT' ? formatItalianUsd : usd;
   const { checkout, modal, busy, resumePlan, continueCheckout } = useCheckout({
-    backTo: '/pricing',
+    backTo: pageLanguagePath('/pricing', locale),
     resume: true,
-    returnTo: '/online?pro=welcome',
+    returnTo: `${pageLanguagePath('/online', locale)}?pro=welcome`,
   });
 
   const freePlan: PricingPlan = {
     id: FREE_ID,
     name: m['cad.pricing.free'](),
     description: m['cad.pricing.free_desc'](),
-    price: '$0',
+    price: formatPrice(0),
     buttonText: m['cad.pricing.free_cta'](),
     features: [
       m['cad.pricing.f_editor'](),
@@ -67,12 +72,14 @@ export function CadPricingPage() {
       id: productId,
       name: m['cad.pricing.pro'](),
       description: yearly
-        ? m['cad.pricing.billed_yearly']({ price: usd(product.priceInCents) })
+        ? m['cad.pricing.billed_yearly']({
+            price: formatPrice(product.priceInCents),
+          })
         : m['cad.pricing.pro_desc'](),
-      price: usd(
+      price: formatPrice(
         yearly ? Math.round(product.priceInCents / 12) : product.priceInCents
       ),
-      originalPrice: yearly ? usd(monthly) : undefined,
+      originalPrice: yearly ? formatPrice(monthly) : undefined,
       interval: m['cad.pricing.per_month'](),
       featured: true,
       badge: yearly ? m['cad.pricing.save']() : undefined,
@@ -101,12 +108,7 @@ export function CadPricingPage() {
     },
   ];
 
-  const faq = [
-    [m['cad.pricing.q1'](), m['cad.pricing.a1']()],
-    [m['cad.pricing.q2'](), m['cad.pricing.a2']()],
-    [m['cad.pricing.q3'](), m['cad.pricing.a3']()],
-    [m['cad.pricing.q4'](), m['cad.pricing.a4'](cadcraftPriceText)],
-  ];
+  const faq = cadcraftPricingFaq(locale);
 
   return (
     <>
