@@ -38,12 +38,25 @@ const softwareOrganization = {
   name: 'CADCraft',
   url: `${SITE_URL}/`,
 };
+const italianHomePostSlugs = new Set([
+  'solidcraft-vs-cadcraft',
+  'cadcraft-review',
+  'cadcraft-3d',
+]);
 
 export const Route = createFileRoute('/')({
   loader: async () => {
     const locale = getLocale();
-    const posts = await getBlogPostsFn({ data: { locale } });
-    return { locale, posts };
+    const posts = await getBlogPostsFn({
+      data: { locale: locale === 'it-IT' ? 'en' : locale },
+    });
+    return {
+      locale,
+      posts:
+        locale === 'it-IT'
+          ? posts.filter(({ slug }) => italianHomePostSlugs.has(slug))
+          : posts,
+    };
   },
   head: ({ loaderData }) => {
     const heroPreload = {

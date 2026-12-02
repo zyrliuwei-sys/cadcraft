@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 export type BlogCardProps = {
   href: string;
   title: string;
+  titleLang?: string;
   description?: string;
   image?: string;
   date?: string;
@@ -16,6 +17,7 @@ export type BlogCardProps = {
 export function BlogCard({
   href,
   title,
+  titleLang,
   description,
   image,
   date,
@@ -31,6 +33,7 @@ export function BlogCard({
         <img
           src={image}
           alt={title}
+          lang={titleLang}
           width={640}
           height={360}
           loading="lazy"
@@ -42,7 +45,10 @@ export function BlogCard({
         />
       )}
       <div className="flex flex-1 flex-col gap-3 p-6">
-        <h3 className="leading-snug font-medium group-hover:underline group-hover:underline-offset-4">
+        <h3
+          lang={titleLang}
+          className="leading-snug font-medium group-hover:underline group-hover:underline-offset-4"
+        >
           {title}
         </h3>
         {description && (

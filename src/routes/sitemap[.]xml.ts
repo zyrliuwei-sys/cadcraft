@@ -75,10 +75,12 @@ function entryXml(e: Entry): string {
   ].join('\n');
   return variants
     .map(({ locale: loc }) => {
-      const lastModified =
-        loc === 'it-IT' && localizedPages.staged['it-IT'].includes(e.path)
-          ? '2026-12-01'
-          : e.lastModified;
+      let lastModified = e.lastModified;
+      if (loc === 'it-IT') {
+        if (e.path === '') lastModified = '2026-12-02';
+        else if (localizedPages.staged['it-IT'].includes(e.path))
+          lastModified = '2026-12-01';
+      }
       return [
         '  <url>',
         `    <loc>${xmlEscape(urlFor(e.path, loc))}</loc>`,

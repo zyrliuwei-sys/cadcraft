@@ -19,7 +19,10 @@ export function Blog({ posts }: { posts: BlogPost[] }) {
   const translatedPosts = translations
     ? posts.map((post) => ({
         ...post,
-        title: translations[post.slug]?.title ?? m['landing.blog.title'](),
+        title:
+          locale === 'it-IT'
+            ? post.title
+            : (translations[post.slug]?.title ?? m['landing.blog.title']()),
         description:
           translations[post.slug]?.description ??
           m['landing.blog.description'](),
@@ -45,6 +48,7 @@ export function Blog({ posts }: { posts: BlogPost[] }) {
               key={post.slug}
               href={blogPostHref(post.slug)}
               title={post.title}
+              titleLang={locale === 'it-IT' ? 'en' : undefined}
               description={post.description}
               image={post.cover ?? post.image}
               date={
