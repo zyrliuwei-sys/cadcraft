@@ -1,0 +1,50 @@
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'CADCraft Layers Tutorial',
+  description:
+    'Set up layers, assign drawing properties, and control what appears on screen and in a PDF.',
+  updated_at: '2026-12-01',
+};
+
+[Back to the CADCraft tutorials](/tutorials)
+
+A layer tells readers what each line is for. In a plan, an outline, a centerline, a dimension and a note can all be made from similar geometry. Independent layers let you show the right information for each drawing view and change the presentation of many objects together. This lesson builds a simple part drawing with layers you can inspect, edit and plot. Start with a new drawing or use a copy of an existing DXF.
+
+## Open the layer controls
+
+Paste the command into the CADCraft command line and press Enter. You can also open the layer controls from the desktop interface.
+
+<CodeBlock code="LAYER" />
+
+Read the existing layer table before adding anything. A drawing already has layer 0. Imported files may have names defined by the author or by the application that exported them. The active layer controls where new drawing objects are placed. Selecting a row in the list is useful for inspection. Check that the row is also marked current when you intend to draw on it.
+
+## Set up a small part drawing
+
+Create four layers named OUTLINE, CENTER, DIM and NOTES. Use names that communicate purpose when a new person opens the drawing. Set OUTLINE current and draw a rectangular plate. Give CENTER a recognizable color or linetype and draw a horizontal reference axis through the middle of the plate. Put dimensions and text on DIM and NOTES respectively.
+
+Draw the reference axis as a real line so the exercise can distinguish its layer from the outline. It is possible to pick a color for an individual line, but do this exercise with color and lineweight set to ByLayer. Changing a layer color should then change all matching objects in one step. You can use color to recognize the groups on screen. Check the exported PDF separately because plot styles and monochrome settings can change the printed result.
+
+Avoid choosing layers by color alone. Two different layers can share the same color, and a plot can make every visible layer black. To identify the layer of an existing line, select it and check its object properties. If the plate outline is accidentally on CENTER, move the existing object to OUTLINE in the properties controls. Making OUTLINE current changes future drawing operations and leaves the existing line where it is.
+
+## Test visibility and edit protection
+
+Turn off NOTES to check whether the plate and its dimensions still make sense without annotations. Turn it on again before saving. Do this deliberately with every category to catch a reference line that landed on the outline layer. An unexpected object disappearing usually means the layer was assigned differently than you thought.
+
+Layer locking serves a different drawing task. Keep the outline visible while editing notes or dimensions, and lock the outline layer if you want to protect it from accidental geometry edits. Clear the lock when you need to change the plate. If an object is visible but refuses a modification, inspect the layer lock before trying a different editing command.
+
+Freezing is another visibility control. Existing drawing templates may use it when many reference layers are present, and drawing layouts can use viewport-specific visibility. Start with ordinary on and off in this exercise so you can verify what will be present in model space. If the drawing looks different on a layout, inspect the viewport and its overrides before you change global layer settings.
+
+## Check line choices at output size
+
+Use a heavier outline and lighter dimensions and centers where the drawing standard allows. The on-screen drawing occupies whatever size the current view provides. A dashed centerline that looks correct while zoomed in can become a row of noise at the intended sheet scale. Check the linetype and the scale on a trial PDF at the size the reader will use.
+
+If a line uses a fixed object color or lineweight, a layer change may appear to do nothing. Check its properties, reset the relevant properties to ByLayer, then repeat the test. Material distinctions can also disappear if the PDF is plotted with a single override. Export a small proof before setting up all the sheets.
+
+When giving the file to someone else, state which layers they need and leave the drawing in a readable visibility state. If you are sending only a PDF, include the reference or annotation layers the recipient needs for that purpose. For a DXF handoff, save a new copy and reopen it to make sure the current layer, displayed geometry and expected colors are still usable.
+
+## Review the result
+
+Select one object from each category and check its layer name. Hide NOTES and CENTER separately, then restore the intended visibility. Lock and unlock OUTLINE once and confirm the drawing can still be edited after unlocking. Save the result as a DXF and compare the reopened drawing with the working copy. This short check catches misplaced objects and helps you build templates other people can understand.
+
+Continue with [dimensions](/tutorials/dimensions) and [plotting to PDF](/tutorials/plot-to-pdf) to check that your layer choices work on a finished sheet.

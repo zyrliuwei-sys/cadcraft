@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
+import { blogPostHref } from '@/lib/blog-links';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { BlogCard } from '@/components/blog-card';
@@ -42,7 +43,7 @@ export function Blog({ posts }: { posts: BlogPost[] }) {
           {featuredPosts.map((post) => (
             <BlogCard
               key={post.slug}
-              href={`/blog/${post.slug}`}
+              href={blogPostHref(post.slug)}
               title={post.title}
               description={post.description}
               image={post.cover ?? post.image}
@@ -69,7 +70,7 @@ export function Blog({ posts }: { posts: BlogPost[] }) {
               {olderPosts.map((post) => (
                 <li key={post.slug}>
                   <Link
-                    href={`/blog/${post.slug}`}
+                    href={blogPostHref(post.slug)}
                     className="text-muted-foreground hover:text-foreground text-sm hover:underline"
                   >
                     {post.title}

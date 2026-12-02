@@ -184,17 +184,36 @@ async function renderedChecks() {
     ]);
     for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g))
       paths.add(new URL(match[1]).pathname);
-    // Noindex articles still return 200 and must pass the same content/URL checks.
+    const consolidatedArticle = '/blog/dwg-to-pdf';
+    if (paths.has(consolidatedArticle))
+      issues.push(
+        `${consolidatedArticle}: sitemap must list the tool URL only`
+      );
+    // Noindex articles still return 200. Verify the consolidated article separately.
     for (const file of filesUnder(join(root, 'src/content/posts')).filter((p) =>
       p.endsWith('.en.mdx')
     )) {
-      paths.add('/blog/' + file.split('/').at(-1).replace('.en.mdx', ''));
+      const path = '/blog/' + file.split('/').at(-1).replace('.en.mdx', '');
+      if (path !== consolidatedArticle) paths.add(path);
     }
     for (const path of paths) {
       const html = await get(path);
       issues.push(...checkPage(html, path));
       if (languagesEnabled) issues.push(...checkLanguagePage(html, path));
     }
+    const movedArticle = await fetch(base + consolidatedArticle, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10000),
+    });
+    const location = movedArticle.headers.get('Location');
+    if (
+      movedArticle.status !== 301 ||
+      !location ||
+      new URL(location, base).pathname !== '/dwg-to-pdf'
+    )
+      issues.push(`${consolidatedArticle}: expected 301 to /dwg-to-pdf`);
+    if (cachePolicyEnabled) checkUncached(movedArticle, consolidatedArticle);
+    await movedArticle.body?.cancel();
     if (cachePolicyEnabled) {
       for (const path of [
         '/pt',

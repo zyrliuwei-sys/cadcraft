@@ -1,3 +1,5 @@
+import { movedBlogPostHref } from './blog-links';
+
 const PRODUCTION_HOSTS = new Set(['cadcraft.org', 'www.cadcraft.org']);
 
 /** Page paths have no trailing slash, except the English and language roots. */
@@ -33,6 +35,8 @@ export function canonicalRedirectUrl(requestUrl: string): string | null {
   if (!/^\/(?:api|assets|cadcraft-app)(?:\/|$)/.test(url.pathname)) {
     url.pathname = canonicalPagePath(url.pathname);
   }
+  const article = url.pathname.match(/^\/blog\/([^/]+)$/);
+  if (article) url.pathname = movedBlogPostHref(article[1]) ?? url.pathname;
   return url.href === requestUrl ? null : url.href;
 }
 

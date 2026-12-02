@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 
 import { envConfigs } from '@/config';
+import { blogPostHref } from '@/lib/blog-links';
 import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
@@ -68,7 +69,7 @@ function BlogPage() {
                       {group.map((post) => (
                         <BlogCard
                           key={post.slug}
-                          href={`/blog/${post.slug}`}
+                          href={blogPostHref(post.slug)}
                           title={post.title}
                           description={post.description}
                           image={post.cover ?? post.image}

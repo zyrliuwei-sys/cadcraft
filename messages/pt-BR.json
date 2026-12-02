@@ -246,7 +246,7 @@
   "cad.guide.dxf_viewer_label": "visualizador de DXF",
   "cad.guide.dwg_viewer_label": "visualizador de DWG",
   "cad.online.loading_note": "O primeiro carregamento baixa cerca de 8–23 MB. Depois, os arquivos ficam em cache.",
-  "cad.online.license": "Versão web oficial v{version}, sob licença MIT ou Apache-2.0.",
+  "cad.online.versioned_license": "Build web do projeto upstream (v{version}), sob licença MIT ou Apache-2.0.",
   "cad.online.tips_title": "Experimente estes comandos",
   "cad.online.tip1": "Desenhe um triângulo fechado",
   "cad.online.tip2": "Círculo com centro em 5,2 e raio 1",
@@ -265,5 +265,8 @@
   "cad.online.render_cpu": "Modo CPU (mais compatível)",
   "cad.online.files_autosave_on": "Salvamento automático ativo: os desenhos ficam neste navegador",
   "cad.cloud.local_hint": "Salvo apenas neste navegador",
-  "common.not_found.title": "Página não encontrada (404) | CADCraft"
+  "common.not_found.title": "Página não encontrada (404) | CADCraft",
+  "cad.online.files_recent": "Continuar",
+  "common.not_found.message": "Página não encontrada",
+  "common.not_found.back_home": "Voltar à página inicial"
 }

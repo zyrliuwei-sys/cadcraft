@@ -20,6 +20,7 @@ import { downloadSharedDrawing } from '@/lib/drawings-client';
 import { track } from '@/lib/track';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { useEditorFiles } from '@/hooks/use-editor-files';
 import { CloudDrawingsDialog } from '@/blocks/cloud-drawings-dialog';
 import { CloudActions, EditorFilesBar } from '@/blocks/editor-files-bar';
@@ -573,7 +574,11 @@ export function CadOnlinePage() {
           </div>
           <p className="text-muted-foreground group-fullscreen/editor:hidden px-4 pt-2 text-center text-xs sm:px-0">
             {m['cad.online.loading_note']()}{' '}
-            {m['cad.online.license']({ version: CADCRAFT_VERSION })}
+            {getLocale() === 'en'
+              ? m['cad.online.license']()
+              : m['cad.online.versioned_license']({
+                  version: CADCRAFT_VERSION,
+                })}
           </p>
         </div>
       </div>

@@ -1,0 +1,48 @@
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'CADCraft Dimensions Tutorial',
+  description:
+    'Place linear, aligned, angular and radial dimensions and verify what the drawing measures.',
+  updated_at: '2026-12-01',
+};
+
+[Back to the CADCraft tutorials](/tutorials)
+
+A dimension combines an actual measurement with a readable annotation. The cleanest test is a plate drawn at its real size, with a known width and a round hole. This lesson shows how to place dimensions, identify their geometry and preserve their meaning when the drawing changes. Make a working copy of the drawing before changing styles or testing how annotations update.
+
+## Place a linear dimension
+
+Draw a horizontal line from 0,0 to 100,0 in a drawing where one unit represents a millimeter. If the document uses a different convention, the computed value is still 100 drawing units. Set the drawing’s units and precision to match the project before naming the final measurement. Turn on endpoint object snap so you can select the line ends accurately.
+
+Start the command and answer the prompts. Pick the two endpoints and place the dimension line beneath the part. A good first result shows 100 with extension lines tied to the intended features.
+
+<CodeBlock code="DIMLINEAR" />
+
+Use a separate annotation layer if the document has one. You can [set up layers](/tutorials/layers) before adding dimensions, which makes it easier to preview an outline without annotation and then restore the information for a sheet. Put clear space between the feature and the dimension. Text and arrowheads should remain readable after the page has been plotted at its intended scale.
+
+## Pick the measurement that answers the question
+
+A linear dimension projects onto a horizontal or vertical direction. It suits overall width and height, hole spacing along an axis, and other measurements tied to an orientation. A horizontal measurement of an inclined edge will be smaller than the length of that edge. Use the `DIMALIGNED` command to put the measurement parallel to a sloped edge. The extension points are still worth checking at high zoom.
+
+Use `DIMANGULAR` when the feature is an angle between edges. Check which arc the tool describes before placing the label. For circular features use `DIMDIAMETER` or `DIMRADIUS` as appropriate. A drill hole is normally called out by diameter; a rounded outer corner is normally called out by radius. Keep dimensions near the features they describe and avoid placing text over other linework.
+
+Work from significant reference points. Measurements from different edges can add up poorly when tolerance matters. In a simple hole pattern, choose a reference edge and specify each center relative to it. A drawing of a part may need a machinist’s tolerances in addition to its geometry. Coordinate those values with the person who owns the design before treating the drawing as a manufacturing instruction.
+
+## Set precision without rounding the geometry
+
+The style determines how values appear on the sheet, including decimals, text height, arrow size and extension-line spacing. Display precision and the actual coordinate are separate. If a line is 99.98 units long, a display with no decimal places can still say 100. Change precision or inspect the geometry if the value looks suspicious. Typing a replacement text value hides the measurement and may leave it misleading when the object moves.
+
+If only one measurement looks wrong, select it and examine where its extension lines begin. Snapping to an intersection, a near endpoint or an overlapping reference line can produce a plausible but incorrect result. Recreate it with clear snaps to the intended edges. If all annotations look too large or too small, check the annotation style and the plot scale before editing each object.
+
+Styles can change text position, rounding and its readability on paper. Start with one consistent style for this exercise. Keep special overrides for cases where the design calls for them. Mixed text heights create visual clutter and make it difficult to distinguish a genuine tolerance requirement from a local cosmetic setting.
+
+## Verify edits and round trips
+
+Associative dimensions can follow geometry when a dimension is connected to its defining entities. Imported or exploded dimensions can behave differently, so use a separate test copy. Stretch the line or move one defining feature a known amount, then inspect the annotation. An expected movement of 10 units should produce a predictable new measurement. Undo the test before returning to the final drawing.
+
+Save under a new DXF filename and reopen it before sharing. Compare the numerical dimensions, positions and arrows with the original, especially if you exchanged the file with another CAD application or chose an older DXF target. Export a short PDF proof and view it at normal page size. Confirm that no text overlaps the outline and that enough space remains between adjacent annotations.
+
+Review the measurement itself, then the annotation and then the printed sheet. If any stage disagrees, isolate that stage rather than editing text to make the numbers look right. Go to [plotting to PDF](/tutorials/plot-to-pdf) for the final output check.
+
+If a measured length and its dimension disagree, save a small sample with the problem isolated. Remove unrelated geometry in that copy, then reopen it and inspect the dimension before changing any text. Sharing the sample with a project teammate gives them a concrete way to reproduce the problem and compare the result in their editor.

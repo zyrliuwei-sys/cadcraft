@@ -1,9 +1,10 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { DEFAULT_FOOTER_BADGES } from '@/features/footer-badges/defaults';
+import sitewideBadgeUrls from '@/features/footer-badges/sitewide-urls.json';
 import type { FooterBadge } from '@/features/footer-badges/types';
 import { parseStoredFooterBadges } from '@/features/footer-badges/validation';
 
-import { cn } from '@/lib/utils';
+import { Link } from '@/core/i18n/navigation';
 import { usePublicConfig } from '@/hooks/use-public-config';
 import { FooterBadgeLink } from '@/components/footer-badge-link';
 
@@ -34,6 +35,7 @@ function BadgeTrack({
 }
 
 const rootRoute = getRouteApi('__root__');
+const sitewideHrefs = new Set(sitewideBadgeUrls);
 
 export function FooterBadgeList({ className }: { className?: string }) {
   const { data } = usePublicConfig();
@@ -42,29 +44,28 @@ export function FooterBadgeList({ className }: { className?: string }) {
     select: (data) => data.footerBadges,
   });
   const stored = data ? data.footer_badges : (ssrStored ?? undefined);
-  const badges =
+  const badges = (
     stored === undefined
       ? DEFAULT_FOOTER_BADGES
-      : parseStoredFooterBadges(stored);
+      : parseStoredFooterBadges(stored)
+  ).filter(({ href }) => sitewideHrefs.has(href));
 
   if (badges.length === 0) return null;
 
   // Two identical tracks scroll left by 50% so the loop is seamless;
   // hovering pauses it (see .marquee in globals.css).
   return (
-    <div
-      className={cn(
-        'marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]',
-        className
-      )}
-    >
-      <div
-        className="marquee-track flex w-max"
-        style={{ animationDuration: `${Math.max(badges.length * 4, 20)}s` }}
-      >
-        <BadgeTrack badges={badges} />
-        <BadgeTrack badges={badges} hidden />
+    <section className={className} aria-label="Listed on">
+      <Link href="/partners">Listed on</Link>
+      <div className="marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+        <div
+          className="marquee-track flex w-max"
+          style={{ animationDuration: `${Math.max(badges.length * 4, 20)}s` }}
+        >
+          <BadgeTrack badges={badges} />
+          <BadgeTrack badges={badges} hidden />
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

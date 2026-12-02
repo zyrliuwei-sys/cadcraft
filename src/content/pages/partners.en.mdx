@@ -1,0 +1,11 @@
+import { PARTNER_BADGES } from '@/features/footer-badges/defaults';
+
+import { FooterBadgeLink } from '@/components/footer-badge-link';
+
+export const meta = {
+  title: 'CADCraft Directory Listings',
+  description: 'Browse directory badges and listing links for cadcraft.org.',
+  updated_at: '2026-12-01',
+};
+
+{PARTNER_BADGES.map((badge) => <FooterBadgeLink key={badge.href} badge={badge} />)}

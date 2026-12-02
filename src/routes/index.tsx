@@ -33,7 +33,11 @@ const siteOrganization = {
   name: 'cadcraft.org',
   url: `${SITE_URL}/`,
 };
-const softwareOrganization = { '@type': 'Organization', name: 'ArtCraft' };
+const softwareOrganization = {
+  '@type': 'Organization',
+  name: 'CADCraft',
+  url: `${SITE_URL}/`,
+};
 
 export const Route = createFileRoute('/')({
   loader: async () => {
@@ -75,9 +79,8 @@ export const Route = createFileRoute('/')({
           },
           {
             '@context': 'https://schema.org',
-            '@type': 'SoftwareApplication',
+            '@type': ['SoftwareApplication', 'SoftwareSourceCode'],
             name: 'CADCraft',
-            alternateName: 'ArtCraft CADCraft',
             image: `${SITE_URL}/imgs/cadcraft/cadcraft-drawing.webp`,
             applicationCategory: 'DesignApplication',
             operatingSystem: 'Windows, macOS, Linux, FreeBSD, Web',
@@ -90,6 +93,7 @@ export const Route = createFileRoute('/')({
             downloadUrl: cadcraftLinks.releases,
             url: `${SITE_URL}/`,
             sameAs: cadcraftLinks.repo,
+            codeRepository: cadcraftLinks.repo,
             author: softwareOrganization,
             publisher: softwareOrganization,
             description,

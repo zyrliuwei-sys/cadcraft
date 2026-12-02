@@ -246,7 +246,7 @@
   "cad.guide.dxf_viewer_label": "DXF-Viewer",
   "cad.guide.dwg_viewer_label": "DWG-Viewer",
   "cad.online.loading_note": "Beim ersten Laden werden etwa 8–23 MB heruntergeladen. Danach bleiben die Dateien im Browsercache.",
-  "cad.online.license": "Offizielle Webversion v{version}, unter der MIT- oder Apache-2.0-Lizenz.",
+  "cad.online.versioned_license": "Web-Build aus dem Upstream-Projekt (v{version}), unter der MIT- oder Apache-2.0-Lizenz.",
   "cad.online.tips_title": "Probieren Sie diese Befehle aus",
   "cad.online.tip1": "Zeichnen Sie ein geschlossenes Dreieck",
   "cad.online.tip2": "Kreis mit Mittelpunkt bei 5,2 und Radius 1",
@@ -265,5 +265,8 @@
   "cad.online.render_cpu": "CPU-Modus (höchste Kompatibilität)",
   "cad.online.files_autosave_on": "Automatisches Speichern aktiv: Zeichnungen bleiben in diesem Browser",
   "cad.cloud.local_hint": "Nur in diesem Browser gespeichert",
-  "common.not_found.title": "Seite nicht gefunden (404) | CADCraft"
+  "common.not_found.title": "Seite nicht gefunden (404) | CADCraft",
+  "cad.online.files_recent": "Fortfahren",
+  "common.not_found.message": "Seite nicht gefunden",
+  "common.not_found.back_home": "Zur Startseite"
 }

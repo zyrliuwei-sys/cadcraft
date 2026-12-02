@@ -190,6 +190,28 @@ export function CadTutorialsPage() {
             </DocSection>
           </Fragment>
         ))}
+        <DocSection id="command-tutorials" title="Command tutorials">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <Link href="/tutorials/layers">Layers</Link>
+            </li>
+            <li>
+              <Link href="/tutorials/dimensions">Dimensions</Link>
+            </li>
+            <li>
+              <Link href="/tutorials/blocks">Blocks</Link>
+            </li>
+            <li>
+              <Link href="/tutorials/hatch">Hatch</Link>
+            </li>
+            <li>
+              <Link href="/tutorials/plot-to-pdf">Plot to PDF</Link>
+            </li>
+            <li>
+              <Link href="/tutorials/dxf-open">Open a DXF file</Link>
+            </li>
+          </ul>
+        </DocSection>
         <section className="bg-sheet-grid border-foreground/80 border p-8">
           <h2 className="font-display text-xl font-semibold">
             {m['cad.tut.next_title']()}

@@ -1,0 +1,44 @@
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Open a DXF File in CADCraft',
+  description:
+    'Check a DXF file, open it in the viewer or editor, and decide what to do when the drawing looks empty.',
+  updated_at: '2026-12-01',
+};
+
+[Back to the CADCraft tutorials](/tutorials)
+
+A DXF keeps drawing geometry and data that you may want to inspect or edit. Use the read-only [DXF viewer](/dxf-viewer) when you only need a quick look at a supported file. Use the [online editor](/online) for browser editing or the desktop app for more control over layouts and exchanges. Keep the file you received unchanged and make a separate copy before saving changes.
+
+## Confirm what you received
+
+Show filename extensions and check that the file is a DXF. A compressed archive may have a DXF inside, or it may contain companion fonts and reference data as well. Extract the files before opening the drawing. Keep any related files in the same working folder so you can identify dependencies if something is missing. Renaming a PDF or a DWG with a DXF suffix does not convert it.
+
+An ASCII DXF is text. It uses pairs of group codes and values, with sections such as HEADER and ENTITIES. A binary DXF begins with a readable signature followed by binary records. Check the viewer’s [ASCII and binary version table](/dxf-viewer#dxf-versions) when the sender exported an older file. The browser viewer accepts ASCII from R12 through 2018 and binary from R13 through 2018, subject to its documented limits. If a binary R12 file fails, request an ASCII R12 export or a mutually supported revision.
+
+## Open and frame the drawing
+
+Choose the file in the viewer and wait for the preview. The viewer shows supported 2D model-space content. Use Fit drawing if the file loaded but the drawing is outside the current view. In the editor, use the following command to zoom to the drawing extents. Click into the drawing area before pasting it.
+
+<CodeBlock code="zoom e" />
+
+If the geometry looks tiny after fitting, look for a stray object far away from the main part. Zoom toward the expected feature to see if the rest of the drawing is present. A screenshot of a useful close-up can help the sender locate the bad extents. Work on a copy before removing anything. Geometry far from the origin may be valid in a survey or coordinated plan, and moving it can break alignment with other drawings.
+
+Check whether the content was drawn only on a paper-space layout. A 2D model-space viewer can appear empty even though the CAD file contains a populated sheet. Open it in desktop CADCraft and switch between model space and the supplied layout. If a layout references external drawings, ask the sender for a package with those files or a self-contained export. Check layer visibility before assuming the underlying file is empty.
+
+## Diagnose a file without overwriting it
+
+A permissions error, incomplete download or truncated export can prevent an otherwise supported DXF from opening. Copy the file to a working folder and compare its size with the sender’s copy. Use a reliable transfer method and try a known-good small drawing in the same viewer. If that one works, the issue is more likely to be specific to the input file or its export settings.
+
+For a local command-line read, run `cadcraft-cli info "drawing.dxf"` with the actual path. Check stdout, stderr and the presence of geometry. A successful read can still report skipped or unsupported entities. Examine the rendered result before treating an exit code as a fidelity guarantee. You can use the [CLI page](/cadcraft-cli) for installation and quoting examples.
+
+When the preview is missing only some objects, identify the type of content. Absent text may depend on a font. Missing blocks can depend on unresolved external references or export settings. A drawing made with specialized objects in its authoring CAD tool may need a simpler export. Ask the author for a plain DXF of supported geometry when editing matters and a PDF reference when the sheet appearance matters.
+
+## Check a saved copy
+
+Before you edit, identify a known dimension and compare it with the expected units. DXF provides information about the drawing, but its appearance at fit-to-window says little about unit scale. A part intended to measure 100 millimeters should be checked numerically. If what you measure is off by a consistent factor, resolve the source and target unit conventions before changing the geometry.
+
+Save modifications under a new filename. Reopen the result and compare several objects with the original, including a dimension, a block and any text you expect to keep. Keep the original until everyone who needs to use the edited file has checked the handoff. To distribute a viewable sheet alongside the editable file, follow [plotting to PDF](/tutorials/plot-to-pdf).
+
+A practical handoff includes the saved revision, the units, and whether the drawing uses external references. Ask the sender to name a feature you can measure after opening. If the preview and the sender’s PDF differ, save a screenshot of the area and describe which geometry, text, or layout is missing. This helps the sender choose a targeted export instead of repeatedly saving the same file.

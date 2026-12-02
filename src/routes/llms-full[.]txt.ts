@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { envConfigs } from '@/config';
+import { blogPostHref } from '@/lib/blog-links';
 import { m } from '@/paraglide/messages.js';
 
 const STATIC_PAGES: { path: string; title: string; description: string }[] = [
@@ -85,7 +86,7 @@ export const Route = createFileRoute('/llms-full.txt')({
 
             for (const post of posts) {
               lines.push(`### ${post.title}`, '');
-              lines.push(`URL: ${app_url}/blog/${post.slug}`);
+              lines.push(`URL: ${app_url}${blogPostHref(post.slug)}`);
               if (post.description)
                 lines.push(`Description: ${post.description}`);
               lines.push('');

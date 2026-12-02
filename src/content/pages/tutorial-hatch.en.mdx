@@ -1,0 +1,46 @@
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'CADCraft Hatch Tutorial',
+  description:
+    'Fill closed areas, check island detection, and troubleshoot hatch boundaries and pattern scale.',
+  updated_at: '2026-12-01',
+};
+
+[Back to the CADCraft tutorials](/tutorials)
+
+A hatch makes an area distinguishable from its surroundings. It can show material in a section, mark a room in a plan, or emphasize the part of a detail under review. Start with a closed boundary and make the hatch easy to inspect at the intended output size. This exercise uses a rectangular plate containing one circular opening so the visible result can be checked without guessing where the hatch should end.
+
+## Prepare a boundary
+
+In a new drawing, make a rectangle and place a circle well inside it. Pick dimensions that make the inner circle visibly separate from the rectangle on screen. Use planar geometry in model space. If drawing on an existing file, work in a copy and isolate the relevant part before testing the hatch. A large drawing can contain many boundary candidates, including objects on layers you normally ignore.
+
+Check that the rectangle forms a closed loop. A rectangular polyline is a useful baseline. Four separate lines can define the same shape if their endpoints meet. A small gap can look closed at one zoom level and prevent the search from reaching the result you expect. Zoom in at corners and use endpoint snaps when repairing the edges. Avoid overlapping segments around the perimeter, and keep the circle away from the outer boundary.
+
+## Pick a point and inspect the island
+
+Start the hatch command. Select the available pick-point option, choose a solid fill for a clear first test, then click inside the rectangle and outside the circle. Check the preview or resulting hatch before moving on.
+
+<CodeBlock code="HATCH" />
+
+The circle is an island in the selected area. The expected result fills the rectangle around the circle while leaving the opening clear. Picking inside the circle describes a different region. If both areas fill or the hatch reaches far outside the rectangle, cancel or undo and inspect the selected boundary and the current island behavior. Test with the simple shape first, even if the real drawing contains a more elaborate opening.
+
+If a hatch sits over important lines, place hatch objects on a dedicated layer and use the drawing’s order and plotting controls where available. This allows you to suppress the fill temporarily while checking geometry or dimensions. Do not hide essential geometry as a substitute for removing an accidental overlap. Check the exported page to see which information remains legible.
+
+## Choose a pattern at the output scale
+
+Once the solid result is correct, switch to a pattern appropriate for the document. Dense diagonal lines can make a small feature look solid, and sparse lines can vanish almost entirely in a narrow region. Begin with a scale that keeps several visible strokes across the area. Compare the result with other nearby hatches at the same drawing scale. If the direction obscures outlines or resembles another material, adjust the angle.
+
+For section drawings, give the outer edge enough lineweight to remain dominant over the hatch. Project standards may specify a pattern, including its angle or spacing. Follow those standards where they apply. In an informal diagram you can use solid fill or a simpler pattern to make the relationship clear. Check the PDF at the intended page size because model-space zoom can make the spacing look very different.
+
+Keep origin choices consistent if separate regions are supposed to line up visually. Pattern phase matters when a continuous surface is broken by an opening or split detail. When there is no pattern standard, check consistency between adjacent parts so the hatch remains recognizable across pages. Confirm a typical small region as well as the largest one.
+
+## Fix common failures
+
+An unfilled region can come from a gap, an overlapping edge, the wrong pick point, or a density that makes the pattern effectively invisible. Turn the fill into a solid temporarily to test the boundary. If solid works, adjust the pattern settings. If solid fails, isolate the boundary and inspect intersections. For an imported drawing, double-check elevations and the plane of the selected objects before redrawing them.
+
+Try editing a boundary in a disposable version of the drawing. Check whether the hatch follows the edit. Associativity depends on how the hatch was created or imported. If the boundary and hatch separate, recreate the fill against the corrected outline and validate it once more. Reopen the saved DXF when exchanging the result with another CAD program because pattern definitions and unsupported features can render differently there.
+
+For the final check, toggle the hatch layer once, compare the visible boundary with the filled region, then export a PDF proof. Look for missing holes and fills that intrude into text. Use the [layers lesson](/tutorials/layers) to keep those elements independently controllable and the [plotting lesson](/tutorials/plot-to-pdf) to check the printed result.
+
+Document the pattern, angle and scale if the result must be repeated in a separate drawing. A named layer keeps the hatch discoverable when someone else opens the file. In a multi-part detail, inspect each pattern boundary with the nearby outlines visible so a hatch does not accidentally imply adjacent parts are made from the same material.

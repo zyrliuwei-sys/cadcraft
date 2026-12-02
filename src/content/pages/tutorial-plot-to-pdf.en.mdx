@@ -1,0 +1,46 @@
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Plot a CADCraft Drawing to PDF',
+  description:
+    'Choose a plot area, sheet size and scale, then check your CADCraft PDF at the intended print size.',
+  updated_at: '2026-12-01',
+};
+
+[Back to the CADCraft tutorials](/tutorials)
+
+Plotting produces a page someone else can inspect, print or annotate. A correct drawing is only part of a correct PDF. The area, scale, layer visibility and page setup determine what a reader sees. This lesson uses a small drawing with a known dimension so there is an independent check on the output. Open a local copy of the drawing in desktop CADCraft for the plot controls used here.
+
+## Set up a proof
+
+Draw or choose a feature that measures exactly 100 drawing units. Give that feature a readable dimension and keep it away from the sheet edges. Put construction lines or internal notes on separate [layers](/tutorials/layers) so you can decide which should print. If using an existing document, confirm its units before setting a paper scale. A drawing with units intended to represent millimeters needs different assumptions from a drawing with units intended to represent inches.
+
+Open the plot dialog for the current model or layout and choose a PDF output device offered by your build.
+
+<CodeBlock code="PLOT" />
+
+For a first model-space proof, choose a plot area that covers the part and its dimensions. Extents can be suitable for a tidy drawing. If there is stray geometry far away, it can shrink the drawing dramatically. Use a specific window when you want a controlled crop within model space. Use the layout area for a composed sheet and confirm that it contains the right viewport and title block.
+
+## Choose a scale you can check
+
+Choose paper size and orientation first. A landscape sheet can give a wide plan more room, but a centered result will still be clipped if you choose insufficient margins. At this point the intended plot area and the readable portion of the sheet should be clear. Preview the drawing and check that notes at the perimeter remain inside the output.
+
+Use fit-to-page when the recipient needs a readable overview. For a scaled handoff, specify the actual scale deliberately. For example, a 100 mm feature printed at 1:2 should measure 50 mm on a correctly printed physical sheet. A fitting option or printer dialog can rescale it after export. Verify the PDF page size, and use actual-size printing when checking a scale rule. Include a labeled reference dimension if the reader will need to interpret printed measurements.
+
+A layout viewport and a sheet each have scale settings. On a composed layout, set the viewport to the scale at which its model geometry should be shown. Check that the paper sheet itself plots at its intended size. After setting a viewport scale, lock the viewport if it should stay fixed. A later zoom inside an unlocked viewport can alter the visible model, even if the sheet still looks well composed.
+
+## Adjust lineweights and text
+
+Output lineweights and colors affect whether an outline is distinguishable from a centerline or a hatch. In the plot settings, check the lineweight option and the selected plot-style table if your drawing uses one. For monochrome output, verify that lines you distinguish by color on screen remain distinguishable by lineweight or pattern on paper. Keep centerlines and hatches lighter than primary outlines where the drawing standard calls for that distinction.
+
+Look at text and dimension labels at normal reading size. Missing fonts or unsupported glyphs can change how an imported drawing prints. Try a proof using the actual fonts available on your computer. If another editor produced the input file, compare the CADCraft export against a PDF from the sender when possible. This is especially useful if multiple sheets, specialized line patterns or tight annotation placement are important.
+
+Save the PDF under a new name and open it in a separate PDF viewer. Inspect the corners, the margins and the drawing frame. Confirm that all intended sheets or areas are present. For a drawing that will be physically measured, check the numbers with a scale rule on a test print rather than relying on the percentage shown on screen.
+
+## Choose the right output path
+
+The [DWG to PDF tool](/dwg-to-pdf) is useful for a quick browser conversion of a supported DWG. Its output is a model-space proof, with the limits described on the tool page. Use desktop plotting when your work depends on layout setup, custom scales or per-sheet settings. Use the [CLI guide](/cadcraft-cli) for repeatable command-line conversions. A CLI preview that fits model extents serves a different purpose from a prepared layout sheet.
+
+Before sharing, confirm the PDF page sizes, the intended scale, text legibility and whether the file includes the required views. Keep the editable drawing separately. When the source is a DXF, the [DXF opening lesson](/tutorials/dxf-open) gives a way to check the file before spending time on plot settings.
+
+For a document with multiple layouts, record the intended sheet order and size before plotting. Check the PDF page count and spot-check one detail from each layout. A page that is present but blank often points to the selected plot area or an empty viewport. A drawing that fills one page correctly can still be clipped on another if their page settings differ.

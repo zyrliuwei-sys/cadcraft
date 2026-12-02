@@ -115,7 +115,7 @@ Draw at **1:1** in real units (a 4.2 m wall is 4200 long in a millimetre drawing
 
 - **To print at 1:50,** make a layout, add a viewport, and set the viewport scale to 1:50. In AutoCAD and CADCraft the status bar shows the viewport scale list when a viewport is active. In CADCraft's command line you can also run `viewport.set {"scale":"1:50"}` on a selected viewport, or `ZOOM` with `1/50XP` inside it.
 - **To make text and dimensions read right at that scale,** set the annotation scale or `DIMSCALE`, not the geometry.
-- **To print model space directly,** pick the scale in the Plot dialog. [DWG to PDF without losing lineweights](/blog/dwg-to-pdf) walks through it.
+- **To print model space directly,** pick the scale in the Plot dialog. [DWG to PDF without losing lineweights](/dwg-to-pdf) walks through it.
 
 If you scale the geometry down to fit, every dimension will report the wrong value and anyone who measures your file gets wrong numbers.
 
@@ -146,4 +146,4 @@ If you scale the geometry down to fit, every dimension will report the wrong val
 
 - [AutoCAD commands cheat sheet](/blog/autocad-commands): SCALE and the other modify commands
 - [AutoCAD shortcuts](/blog/autocad-shortcuts)
-- [DWG to PDF without losing lineweights](/blog/dwg-to-pdf): plot scale and paper
+- [DWG to PDF without losing lineweights](/dwg-to-pdf): plot scale and paper

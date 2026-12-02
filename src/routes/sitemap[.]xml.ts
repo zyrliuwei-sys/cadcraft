@@ -6,24 +6,32 @@ import { pageLanguagePath, pageLanguageVariants } from '@/lib/site-languages';
 import { getLocalPosts } from '@/content/posts';
 import { isBlogPostIndexable } from '@/content/posts/indexing';
 
-const STATIC_PATHS = [
-  '',
-  '/download',
-  '/cadcraft-cli',
-  '/online',
-  '/dwg-viewer',
-  '/dxf-viewer',
-  '/dwg-to-pdf',
-  '/tutorials',
-  '/vs-autocad',
-  '/pricing',
-  '/blog',
-  '/about',
-  '/contact',
-  '/privacy-policy',
-  '/terms-of-service',
-  '/acceptable-use-policy',
-];
+// Dates of the last material content updates, kept independent of build time.
+const STATIC_LAST_MODIFIED = {
+  '': '2026-12-01',
+  '/download': '2026-11-19',
+  '/cadcraft-cli': '2026-11-19',
+  '/online': '2026-12-01',
+  '/dwg-viewer': '2026-11-12',
+  '/dxf-viewer': '2026-12-01',
+  '/dwg-to-pdf': '2026-12-01',
+  '/tutorials': '2026-12-01',
+  '/tutorials/layers': '2026-12-01',
+  '/tutorials/dimensions': '2026-12-01',
+  '/tutorials/blocks': '2026-12-01',
+  '/tutorials/hatch': '2026-12-01',
+  '/tutorials/plot-to-pdf': '2026-12-01',
+  '/tutorials/dxf-open': '2026-12-01',
+  '/vs-autocad': '2026-10-29',
+  '/pricing': '2026-11-07',
+  '/blog': '2026-12-01',
+  '/about': '2026-11-08',
+  '/partners': '2026-12-01',
+  '/contact': '2026-10-15',
+  '/privacy-policy': '2026-10-20',
+  '/terms-of-service': '2026-10-20',
+  '/acceptable-use-policy': '2026-10-20',
+};
 
 type Entry = {
   path: string;
@@ -85,11 +93,14 @@ export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async () => {
-        const entries: Entry[] = STATIC_PATHS.map((path) => ({
-          path,
-          changeFrequency: path === '/blog' ? 'daily' : 'weekly',
-          priority: path === '' ? 1 : path === '/blog' ? 0.7 : 0.8,
-        }));
+        const entries: Entry[] = Object.entries(STATIC_LAST_MODIFIED).map(
+          ([path, lastModified]) => ({
+            path,
+            lastModified,
+            changeFrequency: path === '/blog' ? 'daily' : 'weekly',
+            priority: path === '' ? 1 : path === '/blog' ? 0.7 : 0.8,
+          })
+        );
 
         // Local project articles are published content and use the same
         // hreflang entry format as the static pages.
@@ -126,6 +137,18 @@ export const Route = createFileRoute('/sitemap.xml')({
           }
         } catch {
           // Database unreachable — keep the static project pages.
+        }
+
+        const blog = entries.find(({ path }) => path === '/blog')!;
+        for (const entry of entries) {
+          const day = entry.lastModified?.slice(0, 10);
+          if (
+            entry.path.startsWith('/blog/') &&
+            day &&
+            day > blog.lastModified!
+          ) {
+            blog.lastModified = day;
+          }
         }
 
         const xml = [

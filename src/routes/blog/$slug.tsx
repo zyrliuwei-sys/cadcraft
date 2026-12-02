@@ -1,10 +1,11 @@
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { MDXProvider } from '@mdx-js/react';
 import { Calendar } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { siteAuthorJsonLd } from '@/config/site-author';
+import { movedBlogPostHref } from '@/lib/blog-links';
 import { faqAnswerText } from '@/lib/faq-links';
 import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
@@ -27,6 +28,8 @@ import { getBlogPostFn } from '@/content/posts/server';
 
 export const Route = createFileRoute('/blog/$slug')({
   loader: async ({ params }) => {
+    const target = movedBlogPostHref(params.slug);
+    if (target) throw redirect({ href: target, statusCode: 301 });
     const locale = getLocale();
     const post = await getBlogPostFn({
       data: { slug: params.slug, locale },

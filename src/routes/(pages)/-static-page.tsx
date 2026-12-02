@@ -48,7 +48,7 @@ type LoaderData = { meta: PageMeta; slug: string; locale: string };
 // explicit route file (e.g. privacy-policy.tsx) so static segments
 // always outrank dynamic ones — add a new page by creating the MDX
 // content plus a thin route file using this factory.
-export function staticPageRouteOptions(slug: string) {
+export function staticPageRouteOptions(slug: string, path = `/${slug}`) {
   return {
     loader: (): LoaderData => {
       const locale = getLocale();
@@ -60,7 +60,7 @@ export function staticPageRouteOptions(slug: string) {
       if (!loaderData) return {};
       const { meta, locale } = loaderData;
       return pageHead({
-        path: `/${slug}`,
+        path,
         locale,
         title: meta.title,
         description: meta.description,

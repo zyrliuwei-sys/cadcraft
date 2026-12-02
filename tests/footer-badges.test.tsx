@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { FooterBadgeLink } from '../src/components/footer-badge-link';
 import { FooterBadgeList } from '../src/components/footer-badge-list';
+import sitewideBadgeUrls from '../src/features/footer-badges/sitewide-urls.json';
 import {
   parseStoredFooterBadges,
   validateFooterBadges,
@@ -104,12 +105,17 @@ test('labels are escaped and hidden marquee duplicates are not tabbable', () => 
 });
 
 test('the site badge list renders saved verification links before client config loads', async () => {
+  const enabledHref = sitewideBadgeUrls[0];
   const badges = validateFooterBadges([
     {
-      href: 'https://directory.example.test/',
+      href: enabledHref,
       text: 'Official directory',
       alt: 'Official directory',
       attributes: { 'data-proof': 'verified' },
+    },
+    {
+      href: 'https://new-directory.example.test/',
+      alt: 'An unapproved directory',
     },
   ]);
   const root = createRootRoute({
@@ -130,7 +136,8 @@ test('the site badge list renders saved verification links before client config 
         <RouterProvider router={router} />
       </QueryClientProvider>
     );
-    assert.match(html, /href="https:\/\/directory.example.test\/"/);
+    assert.ok(html.includes(`href="${enabledHref}"`));
+    assert.doesNotMatch(html, /new-directory\.example\.test/);
     assert.match(html, /data-proof="verified"/);
     assert.match(html, />Official directory<\/a>/);
   } finally {

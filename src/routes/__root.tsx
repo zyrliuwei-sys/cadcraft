@@ -172,12 +172,7 @@ function RootDocument({ children }: { children: ReactNode }) {
   const isNoAdsPath = useRouterState({
     select: (s) => NO_ADS_PATH.test(s.location.pathname),
   });
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const notFoundLocale =
-    siteLanguages.find(
-      ({ prefix }) =>
-        prefix && (pathname === prefix || pathname.startsWith(prefix + '/'))
-    )?.locale ?? 'en';
+  const notFoundLocale = useNotFoundLocale();
   const loadAds = !isNotFound && !isError && !isNoAdsPath;
 
   return (
@@ -227,13 +222,26 @@ function NotFoundHead({ locale }: { locale: ReturnType<typeof getLocale> }) {
   );
 }
 
+function useNotFoundLocale() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    siteLanguages.find(
+      ({ prefix }) =>
+        prefix && (pathname === prefix || pathname.startsWith(prefix + '/'))
+    )?.locale ?? 'en'
+  );
+}
+
 function NotFound() {
+  const locale = useNotFoundLocale();
   return (
     <div className="bg-background text-foreground flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
       <h1 className="text-6xl font-bold">404</h1>
-      <p className="text-muted-foreground">{m['common.not_found.message']()}</p>
+      <p className="text-muted-foreground">
+        {m['common.not_found.message']({}, { locale })}
+      </p>
       <Link href="/" className={cn(buttonVariants(), 'mt-2')}>
-        {m['common.not_found.back_home']()}
+        {m['common.not_found.back_home']({}, { locale })}
       </Link>
     </div>
   );

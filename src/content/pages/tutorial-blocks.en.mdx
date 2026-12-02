@@ -1,0 +1,44 @@
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'CADCraft Blocks Tutorial',
+  description:
+    'Create a reusable CAD block with a useful insertion point, then check its instances and DXF output.',
+  updated_at: '2026-12-01',
+};
+
+[Back to the CADCraft tutorials](/tutorials)
+
+A block stores a named definition and lets you insert it at several positions. Use one for repeated details such as a fastener marker, a furniture symbol or a reference arrow. A carefully chosen base point and layer convention make the symbol useful in other drawings. This lesson creates a small reference marker and tests the definition before passing it on.
+
+## Prepare the symbol
+
+Open a new drawing and make a simple marker with one circle and two short crossing lines. Use real drawing units. Put the center at a position you can pick with a center or intersection snap. The base point will be the part of the symbol that aligns with the destination geometry. For a marker that is the center. For a door symbol it may be the hinge position, and for a title block it may be the lower-left reference corner.
+
+Make the geometry easy to select by placing it away from the rest of the drawing. Keep surrounding notes, dimensions and construction lines out of the definition unless you want them to travel with each copy. If the symbol is intended to change color with its insertion, test the layer and color properties. A fixed color or dedicated internal layer can be useful for some symbols and surprising in others.
+
+## Define and insert it
+
+Start the block command, give the definition a descriptive name such as REFERENCE-MARK, choose the base point, and select only the marker’s geometry. Use the options shown for your build to confirm how the original objects will be handled. A meaningful name helps distinguish a drawing reference mark from an electrical symbol or title component later.
+
+<CodeBlock code="BLOCK" />
+
+Start `INSERT`, choose the new definition, and place it on a clear reference point. Start with a scale of 1 and an angle of 0 for the first insert. Put a second copy somewhere with a known coordinate and try a rotation. A symmetric circle is hard to judge visually, so make one of the lines longer on that copy of the symbol definition or deliberately choose an offset reference. Check the visible orientation against the angle you entered.
+
+If the block appears far from the point you clicked, inspect the base point. The clicked location places that point, and the remainder of the geometry keeps the offsets stored in the definition. A block built from geometry far away from a casual base point will reproduce the same displacement each time. Correct the definition or recreate the symbol around a known reference before placing more instances.
+
+## Manage shared and per-instance properties
+
+The definition describes shared geometry. An insertion records which block it references and how it is positioned, scaled and rotated. Editing a definition can update multiple drawing objects at once within that drawing. Before replacing the definition, check how many instances use it and whether all of them should change. Create a separately named definition for a true variant so readers can identify it.
+
+Attributes handle information that differs per placement, such as a room number or equipment tag. Keep the attribute name stable and give it a clear default value when using the corresponding CADCraft tools. Save a DXF copy and test that the values remain associated with the correct instances when reopened. A symbol that carries literal text in the shared definition repeats the same text every time.
+
+Nesting works for assemblies and symbols that repeat inside other symbols. Use it when an internal unit genuinely belongs in several larger definitions. A shallow structure is easier to inspect during an exchange. If you cannot explain which definition controls the part you want to change, stop and inspect the selection and block names before editing.
+
+## Check imported and exported blocks
+
+A block from another file can be oversized or undersized if the two drawings use different unit conventions. Measure a known dimension in the source and target rather than guessing from appearance. A usable field check is a known 100-unit width or a feature with a specified diameter. Correct the unit convention or insertion scale, then verify a second feature before accepting the whole symbol library.
+
+Keep the original DXF when exchanging files. Reopen an exported copy, check that the marker still has the intended insertion point and rotation, and compare one instance with the source. Verify attributes and nested geometry if they are important to the drawing. Some features can be interpreted differently by another editor. A PDF proof can show what the drawing looked like at handoff, while the DXF retains editable geometry.
+
+If you need to edit the parts of one insertion separately, work in a copy before exploding it. Exploding can remove the principal benefit of keeping the symbol as a reusable unit. If only one instance needs a different orientation or scale, adjust that insertion directly. If repeated changes to one symbol are expected, maintain a definition with a clear name and documented base point so the next editor can reuse it confidently.

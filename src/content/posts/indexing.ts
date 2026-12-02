@@ -1,3 +1,5 @@
+import { movedBlogPostHref } from '@/lib/blog-links';
+
 // Keep these URLs available to readers while narrowing search indexing to the
 // site's CADCraft experience. Shared by the route and both sitemap sources.
 export const NOINDEX_BLOG_SLUGS = new Set([
@@ -13,5 +15,5 @@ export const NOINDEX_BLOG_SLUGS = new Set([
 ]);
 
 export function isBlogPostIndexable(slug: string): boolean {
-  return !NOINDEX_BLOG_SLUGS.has(slug);
+  return !NOINDEX_BLOG_SLUGS.has(slug) && !movedBlogPostHref(slug);
 }

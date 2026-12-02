@@ -6,6 +6,7 @@ import { DocSection } from '@/blocks/cad-doc';
 import { LocalFileTool } from '@/components/local-file-tool';
 import { MarkdownContent } from '@/components/markdown-content';
 import { PostFaq } from '@/components/post-faq';
+import { dxfTroubleshooting } from '@/content/dxf-troubleshooting';
 import {
   dwgLimit,
   dxfLimit,
@@ -131,7 +132,7 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
         {kind === 'pdf' && (
           <DocSection id="related" title="Related">
             <p>
-              <Link href="/blog/dwg-to-pdf" className={linkStyle}>
+              <Link href="/dwg-to-pdf#conversion-content" className={linkStyle}>
                 DWG to PDF Without Losing Lineweights
               </Link>{' '}
               — the detailed guide to pen weights, plot styles, fonts, layouts
@@ -268,6 +269,14 @@ function DxfContent({
           </>
         )}
       </DocSection>
+      {locale === 'en' && (
+        <DocSection
+          id="dxf-troubleshooting"
+          title="8 reasons a DXF won't open and the commands to try"
+        >
+          <MarkdownContent content={dxfTroubleshooting} />
+        </DocSection>
+      )}
     </>
   );
 }
