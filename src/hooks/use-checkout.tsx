@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-import { authClient, useSession } from '@/core/auth/client';
+import { useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
 import { getPricingProduct } from '@/config/pricing';
 import { apiPost } from '@/lib/api-client';
@@ -246,9 +246,10 @@ export function useCheckout({
         returnTo ?? currentPathWithQuery('/settings/billing')
       ),
     };
-    const currentSession = sessionPending
-      ? (await authClient.getSession()).data
-      : session;
+    // The auth page already forwards signed-in users to the saved checkout.
+    // Send unconfirmed sessions there as well, so a slow session request does
+    // not block a visitor from starting sign-in or registration.
+    const currentSession = sessionPending ? null : session;
     track('plan_click', {
       plan: plan.productId,
       value: (plan.priceInCents ?? 0) / 100,
@@ -299,7 +300,7 @@ export function useCheckout({
   return {
     checkout,
     modal,
-    busy: busy || sessionPending,
+    busy,
     resumePlan,
     continueCheckout: () => {
       if (!resumePlan) return;

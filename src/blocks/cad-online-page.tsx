@@ -372,7 +372,7 @@ export function CadOnlinePage() {
                 pro={files.pro}
                 hasCloud={files.cloud.length > 0}
                 saving={files.cloudSaving}
-                disabled={!files.cloudReady}
+                disabled={files.signedIn && !files.cloudReady}
                 onSave={saveToCloud}
                 onShowList={() => setCloudOpen(true)}
               />

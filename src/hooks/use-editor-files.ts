@@ -99,10 +99,9 @@ export function useEditorFiles() {
     enabled: signedIn,
     staleTime: 60_000,
   });
-  const pro = !!cloudQuery.data?.pro;
-  // Do not show a Pro user the upsell while the session or cloud entitlement
-  // is still loading. A transient request failure is surfaced separately so
-  // it can be retried instead of silently acting like a free account.
+  const pro = signedIn && !!cloudQuery.data?.pro;
+  // The editor waits for entitlement before showing automatic cloud prompts.
+  // Signed-in users can retry a failed entitlement request separately.
   const cloudReady =
     !sessionPending &&
     (!signedIn || (!cloudQuery.isPending && !cloudQuery.isError));
