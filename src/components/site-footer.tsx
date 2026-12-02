@@ -7,7 +7,12 @@ import { cn } from '@/lib/utils';
 export interface FooterColumn {
   title: string;
   /** external: open in a new tab. Off-site (http) hrefs always open in a new tab. */
-  links: { label: string; href: string; external?: boolean }[];
+  links: {
+    label: string;
+    href: string;
+    external?: boolean;
+    nofollow?: boolean;
+  }[];
 }
 
 /** Off-site URLs render as plain <a>; internal paths use the locale-aware Link. */
@@ -77,7 +82,11 @@ export function SiteFooter({
                               ? undefined
                               : '_blank'
                           }
-                          rel="noopener noreferrer"
+                          rel={
+                            link.nofollow
+                              ? 'noopener noreferrer nofollow'
+                              : 'noopener noreferrer'
+                          }
                           className="text-muted-foreground hover:text-foreground text-sm transition-colors"
                         >
                           {link.label}

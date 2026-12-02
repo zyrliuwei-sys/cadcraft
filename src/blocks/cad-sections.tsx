@@ -19,6 +19,7 @@ import { siteAuthor } from '@/config/site-author';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { HomeBannerAd } from '@/blocks/home-ads';
 import { HomeHeroActions } from '@/blocks/home-hero-actions';
 import { CodeBlock } from '@/components/code-block';
@@ -391,7 +392,7 @@ export function CadMarquee() {
 /* --------------------------------------------------------------- ArtCraft */
 
 export function CadArtCraft() {
-  const rows: { k: string; v: string; href?: string }[] = [
+  const rows: { k: string; v: string; href?: string; nofollow?: boolean }[] = [
     {
       k: m['home.artcraft.k_developer'](),
       v: m['home.artcraft.v_developer'](),
@@ -410,6 +411,7 @@ export function CadArtCraft() {
       k: m['home.artcraft.k_official'](),
       v: 'getartcraft.com/apps/cadcraft',
       href: cadcraftLinks.official,
+      nofollow: getLocale() === 'it-IT',
     },
   ];
   return (
@@ -438,7 +440,11 @@ export function CadArtCraft() {
                   <a
                     href={r.href}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel={
+                      r.nofollow
+                        ? 'noopener noreferrer nofollow'
+                        : 'noopener noreferrer'
+                    }
                     className="hover:text-signal-ink break-all"
                   >
                     {r.v}

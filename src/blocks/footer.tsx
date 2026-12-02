@@ -10,8 +10,9 @@ const SHOW_SISTER_GUIDES = false;
 
 export function Footer() {
   const path = usePathname();
+  const locale = getLocale();
   const localizedTool =
-    getLocale() !== 'en' && (path === '/online' || path === '/dxf-viewer');
+    locale !== 'en' && (path === '/online' || path === '/dxf-viewer');
   const columns: FooterColumn[] = [
     {
       title: m['cad.footer.product'](),
@@ -40,6 +41,7 @@ export function Footer() {
               {
                 label: m['cad.footer.official'](),
                 href: cadcraftLinks.official,
+                nofollow: locale === 'it-IT' && path === '/',
               },
             ]),
       ],

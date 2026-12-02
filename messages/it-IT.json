@@ -78,7 +78,7 @@
   "cad.download.web_desc": "Senza installazione, funziona nel browser tramite WebAssembly",
   "cad.download.windows": "Windows",
   "cad.download.windows_desc": "Installer MSI a 64-bit per la maggior parte dei PC con Windows 10 e 11",
-  "cad.faq.a1": "Sì. CADCraft è gratuito e a codice aperto, con licenza MIT OR Apache-2.0. Puoi disegnare sul computer o nel browser senza licenza a pagamento né account. Le funzioni cloud Pro di questo sito sono facoltative: {monthly}/mese o {yearly}/anno.",
+  "cad.faq.a1": "No. CADCraft è gratuito e a codice aperto, con licenza MIT OR Apache-2.0. Puoi disegnare sul computer o nel browser senza licenza a pagamento né account. Le funzioni cloud Pro di questo sito sono facoltative: {monthly}/mese o {yearly}/anno.",
   "cad.faq.a2": "No. CADCraft è un progetto indipendente del team ArtCraft, sviluppato da zero per offrire un flusso di lavoro simile ad AutoCAD. Non è affiliato ad Autodesk. AutoCAD è un marchio di Autodesk, Inc.",
   "cad.faq.a3": "Sì, ma la fedeltà va verificata. Sul desktop, DWG viene convertito tramite acadrust; il supporto R13/R14 non è ancora completamente testato. La lettura DXF accetta ASCII R12–2018 e binario R13–2018; il salvataggio DXF/DWG usa le versioni 2000–2018. Sono disponibili esportazioni PDF, SVG e PNG. Questo sito aggiunge l’importazione locale DWG nel browser in beta, fino a 20 MiB, seguita da modifica e salvataggio in DXF. Conserva gli originali e controlla le riconversioni.",
   "cad.faq.a4": "Sì. Apri la pagina dell’editor online: l’app viene caricata tramite WebAssembly senza installazione. Usa WebGPU quando disponibile e altrimenti WebGL2. Per lavorare comodamente, sono consigliati Chrome o Edge su un computer.",
