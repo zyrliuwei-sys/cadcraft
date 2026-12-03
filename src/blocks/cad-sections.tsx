@@ -112,15 +112,7 @@ export function CadHero() {
         <HomeBannerAd />
 
         <figure className="rise-in-3 relative mt-12 lg:mt-16">
-          <div className="sheet-settle relative">
-            <span
-              className="border-signal bg-background absolute -top-1.5 -left-1.5 z-10 size-3 border-2"
-              aria-hidden="true"
-            />
-            <span
-              className="border-signal bg-background absolute -right-1.5 -bottom-1.5 z-10 size-3 border-2"
-              aria-hidden="true"
-            />
+          <div className="sheet-settle">
             <div className="border-foreground/80 bg-sheet border p-1.5 shadow-[0_40px_80px_-40px_oklch(0.22_0.012_255/0.45)] sm:p-2.5">
               <picture>
                 <source
