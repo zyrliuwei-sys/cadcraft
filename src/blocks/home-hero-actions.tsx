@@ -49,6 +49,22 @@ export function HomeHeroActions() {
   return (
     <div ref={ref} className="flex flex-col gap-2">
       <div className="flex flex-col gap-3 sm:flex-row">
+        <Link
+          href={direct ? '/online' : '/download'}
+          className={ctaSecondary}
+          onClick={() =>
+            track('home_cta_click', {
+              target: direct ? 'online' : 'download_page',
+            })
+          }
+        >
+          {direct ? (
+            <Globe className="size-4" />
+          ) : (
+            <Download className="size-4" />
+          )}
+          {direct ? m['home.hero.cta_online']() : m['home.hero.cta_download']()}
+        </Link>
         {direct ? (
           <a
             href={cadcraftLinks[assignment.platform]}
@@ -75,22 +91,6 @@ export function HomeHeroActions() {
             {m['home.hero.cta_online']()}
           </Link>
         )}
-        <Link
-          href={direct ? '/online' : '/download'}
-          className={ctaSecondary}
-          onClick={() =>
-            track('home_cta_click', {
-              target: direct ? 'online' : 'download_page',
-            })
-          }
-        >
-          {direct ? (
-            <Globe className="size-4" />
-          ) : (
-            <Download className="size-4" />
-          )}
-          {direct ? m['home.hero.cta_online']() : m['home.hero.cta_download']()}
-        </Link>
       </div>
       {direct && (
         <Link

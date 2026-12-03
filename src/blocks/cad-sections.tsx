@@ -921,13 +921,13 @@ export function CadCta() {
           </p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          <Link href="/online" className={ctaPrimary}>
-            <Globe className="size-4" />
-            {m['home.hero.cta_online']()}
-          </Link>
           <Link href="/download" className={ctaSecondary}>
             <Download className="size-4" />
             {m['home.hero.cta_download']()}
+          </Link>
+          <Link href="/online" className={ctaPrimary}>
+            <Globe className="size-4" />
+            {m['home.hero.cta_online']()}
           </Link>
         </div>
       </div>
