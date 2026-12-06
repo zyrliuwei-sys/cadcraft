@@ -1,0 +1,47 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Stampare un disegno CADCraft in PDF',
+  description:
+    'Scegli area di stampa, formato del foglio e scala, poi controlla il PDF di CADCraft alla dimensione di stampa prevista.',
+  updated_at: '2026-12-06',
+};
+
+<Link href="/tutorials">Torna ai tutorial di CADCraft</Link>
+
+La stampa produce una pagina che altri possono controllare, stampare o annotare. Un disegno corretto è solo una parte di un PDF corretto: area, scala, visibilità dei livelli e impostazione della pagina decidono cosa vede chi legge. In questa lezione usi un piccolo disegno con una dimensione nota, così hai un controllo indipendente sul risultato. Apri una copia locale del disegno in CADCraft desktop per usare i controlli di stampa descritti qui.
+
+## Prepara una prova
+
+Disegna o scegli un elemento che misura esattamente 100 unità di disegno. Dagli una quota leggibile e tienilo lontano dai bordi del foglio. Metti linee di costruzione e note interne su <Link href="/tutorials/layers">livelli</Link> separati, così puoi decidere cosa stampare. Se usi un documento esistente, verifica le sue unità prima di impostare una scala su carta. Un disegno in cui le unità rappresentano millimetri richiede ipotesi diverse da uno in cui rappresentano pollici.
+
+Apri la finestra di stampa per il modello o il layout corrente e scegli un dispositivo di output PDF tra quelli offerti dalla tua versione.
+
+<CodeBlock code="PLOT" />
+
+Per una prima prova dallo spazio modello, scegli un’area di stampa che comprenda il pezzo e le sue quote. L’estensione del disegno può andare bene per un disegno ordinato, ma se c’è geometria isolata molto lontana il disegno può rimpicciolirsi parecchio. Usa una finestra specifica quando vuoi un ritaglio controllato dello spazio modello. Usa l’area del layout per una tavola composta e verifica che contenga la finestra e il cartiglio giusti.
+
+## Scegli una scala che puoi verificare
+
+Scegli prima formato e orientamento del foglio. Un foglio orizzontale dà più spazio a una pianta larga, ma un risultato centrato verrà comunque tagliato se i margini sono insufficienti. A questo punto devono essere chiari l’area da stampare e la parte leggibile del foglio. Guarda l’anteprima e verifica che le note sul perimetro restino dentro l’output.
+
+Usa l’adattamento alla pagina quando a chi riceve serve una panoramica leggibile. Per una consegna in scala, imposta deliberatamente la scala reale. Per esempio, un elemento di 100 mm stampato a 1:2 deve misurare 50 mm su un foglio stampato correttamente. Un’opzione di adattamento o la finestra della stampante possono ridimensionarlo dopo l’esportazione. Controlla il formato della pagina PDF e stampa a dimensione reale quando verifichi con lo scalimetro. Aggiungi una quota di riferimento se chi legge dovrà interpretare misure stampate.
+
+Sia la finestra di un layout sia il foglio hanno impostazioni di scala. In un layout composto, imposta la finestra alla scala con cui deve mostrare la geometria del modello. Verifica che il foglio stesso venga stampato alla dimensione prevista. Dopo aver impostato la scala della finestra, bloccala se deve restare fissa: uno zoom successivo dentro una finestra non bloccata può cambiare il modello visibile anche se la tavola sembra ancora ben composta.
+
+## Regola spessori di linea e testo
+
+Spessori di linea e colori di stampa decidono se un contorno si distingue da un asse o da un tratteggio. Nelle impostazioni di stampa controlla l’opzione degli spessori di linea e la tabella degli stili di stampa scelta, se il disegno ne usa una. Per una stampa monocromatica, verifica che le linee che distingui per colore sullo schermo restino distinguibili su carta per spessore o motivo. Dove la norma lo prevede, tieni assi e tratteggi più leggeri dei contorni principali.
+
+Guarda testo e valori delle quote alla normale dimensione di lettura. Font mancanti o caratteri non supportati possono cambiare la stampa di un disegno importato. Fai una prova con i font effettivamente disponibili sul tuo computer. Se il file è stato creato con un altro editor, confronta quando possibile l’esportazione di CADCraft con un PDF del mittente. È particolarmente utile quando contano più tavole, tipi di linea speciali o annotazioni molto ravvicinate.
+
+Salva il PDF con un nuovo nome e aprilo in un lettore PDF separato. Controlla angoli, margini e cornice del disegno. Verifica che ci siano tutte le tavole o aree previste. Per un disegno che verrà misurato fisicamente, controlla i valori con uno scalimetro su una stampa di prova invece di fidarti della percentuale mostrata sullo schermo.
+
+## Scegli il percorso di output giusto
+
+Lo strumento <Link href="/dwg-to-pdf">da DWG a PDF</Link> è utile per una conversione rapida nel browser di un DWG supportato. Il suo output è una prova dello spazio modello, con i limiti descritti nella pagina dello strumento. Usa la stampa dall’app desktop quando il lavoro dipende dall’impostazione dei layout, da scale personalizzate o da impostazioni per singola tavola. Usa la <Link href="/cadcraft-cli">guida alla CLI</Link> per conversioni ripetibili da riga di comando. Un’anteprima della CLI adattata all’estensione del modello ha uno scopo diverso da una tavola di layout preparata.
+
+Prima di condividere, verifica formato delle pagine PDF, scala prevista, leggibilità del testo e presenza delle viste necessarie. Conserva separatamente il disegno modificabile. Se l’origine è un DXF, la lezione su come <Link href="/tutorials/dxf-open">aprire un file DXF</Link> ti aiuta a controllare il file prima di dedicare tempo alle impostazioni di stampa.
+
+Per un documento con più layout, annota ordine e formato previsti delle tavole prima di stampare. Controlla il numero di pagine del PDF e verifica a campione un dettaglio per ogni layout. Una pagina presente ma vuota indica spesso un’area di stampa sbagliata o una finestra vuota. Un disegno che riempie correttamente una pagina può comunque essere tagliato su un’altra se le impostazioni di pagina sono diverse.

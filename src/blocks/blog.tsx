@@ -62,6 +62,7 @@ export function Blog({ posts }: { posts: BlogPost[] }) {
                       year: 'numeric',
                       month: 'short',
                       day: 'numeric',
+                      timeZone: 'UTC',
                     }).format(new Date(post.createdAt))
               }
               authorName={post.authorName}

@@ -1,0 +1,45 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Aprire un file DXF in CADCraft',
+  description:
+    'Controlla un file DXF, aprilo nel visualizzatore o nell’editor e scopri cosa fare quando il disegno sembra vuoto.',
+  updated_at: '2026-12-06',
+};
+
+<Link href="/tutorials">Torna ai tutorial di CADCraft</Link>
+
+Un DXF contiene geometria e dati di disegno che potresti voler controllare o modificare. Usa il <Link href="/dxf-viewer">visualizzatore DXF</Link> in sola lettura quando ti serve solo un’occhiata veloce a un file supportato. Usa l’<Link href="/online">editor online</Link> per modificare nel browser, oppure l’app desktop per avere più controllo su layout e scambi di file. Lascia invariato il file ricevuto e fai una copia separata prima di salvare modifiche.
+
+## Verifica cosa hai ricevuto
+
+Mostra le estensioni dei file e controlla che si tratti davvero di un DXF. Un archivio compresso può contenere un DXF, ma anche font e dati di riferimento collegati. Estrai i file prima di aprire il disegno. Tieni i file collegati nella stessa cartella di lavoro, così puoi individuare le dipendenze se manca qualcosa. Rinominare un PDF o un DWG con l’estensione .dxf non lo converte.
+
+Un DXF ASCII è testo: usa coppie di codici di gruppo e valori, con sezioni come HEADER ed ENTITIES. Un DXF binario inizia con una firma leggibile seguita da record binari. Consulta la [tabella delle versioni ASCII e binarie](/it/dxf-viewer#dxf-versions) del visualizzatore se chi ti ha inviato il file ha esportato una versione vecchia. Il visualizzatore nel browser accetta file ASCII da R12 a 2018 e binari da R13 a 2018, entro i limiti indicati. Se un file R12 binario non si apre, chiedi un’esportazione R12 ASCII o una versione supportata da entrambi.
+
+## Apri il disegno e inquadralo
+
+Scegli il file nel visualizzatore e attendi l’anteprima. Il visualizzatore mostra il contenuto 2D supportato dello spazio modello. Usa «Adatta il disegno» se il file è caricato ma il disegno è fuori dall’inquadratura. Nell’editor usa il comando seguente per fare lo zoom sull’estensione del disegno. Fai clic nell’area di disegno prima di incollarlo.
+
+<CodeBlock code="zoom e" />
+
+Se dopo l’adattamento la geometria sembra minuscola, cerca un oggetto isolato molto lontano dal pezzo principale. Ingrandisci verso l’elemento che ti aspetti per vedere se il resto del disegno c’è. Uno screenshot di un dettaglio utile può aiutare chi ha inviato il file a trovare l’estensione sbagliata. Lavora su una copia prima di eliminare qualcosa. Una geometria lontana dall’origine può essere corretta in un rilievo o in una pianta georeferenziata, e spostarla può rompere l’allineamento con altri disegni.
+
+Controlla se il contenuto è stato disegnato solo in un layout dello spazio carta. Un visualizzatore 2D dello spazio modello può sembrare vuoto anche se il file CAD contiene una tavola completa. Aprilo in CADCraft desktop e passa tra spazio modello e layout fornito. Se un layout fa riferimento a disegni esterni, chiedi un pacchetto con quei file o un’esportazione autonoma. Controlla la visibilità dei livelli prima di concludere che il file sia vuoto.
+
+## Diagnostica il file senza sovrascriverlo
+
+Un errore di permessi, un download incompleto o un’esportazione troncata possono impedire l’apertura di un DXF altrimenti supportato. Copia il file in una cartella di lavoro e confronta la sua dimensione con quella della copia del mittente. Usa un metodo di trasferimento affidabile e prova nello stesso visualizzatore un disegno piccolo che sai funzionare. Se quello si apre, il problema dipende probabilmente dal file ricevuto o dalle sue impostazioni di esportazione.
+
+Per una lettura locale da riga di comando, esegui `cadcraft-cli info "drawing.dxf"` con il percorso reale. Controlla stdout, stderr e la presenza di geometria. Una lettura riuscita può comunque segnalare entità saltate o non supportate. Esamina il risultato visualizzato prima di considerare il codice di uscita una garanzia di fedeltà. Nella <Link href="/cadcraft-cli">pagina della CLI</Link> trovi installazione ed esempi di uso delle virgolette.
+
+Se nell’anteprima mancano solo alcuni oggetti, individua il tipo di contenuto. Un testo assente può dipendere da un font. Blocchi mancanti possono dipendere da riferimenti esterni non risolti o dalle impostazioni di esportazione. Un disegno creato con oggetti specializzati nel suo programma CAD d’origine può richiedere un’esportazione più semplice. Chiedi all’autore un DXF semplice con geometria supportata se ti serve modificarlo, e un PDF di riferimento se conta l’aspetto della tavola.
+
+## Controlla una copia salvata
+
+Prima di modificare, individua una dimensione nota e confrontala con le unità previste. Il DXF fornisce informazioni sul disegno, ma il suo aspetto adattato alla finestra dice poco sulla scala delle unità. Un pezzo che deve misurare 100 millimetri va controllato con un valore numerico. Se la misura è sbagliata sempre dello stesso fattore, chiarisci le convenzioni delle unità di origine e di destinazione prima di cambiare la geometria.
+
+Salva le modifiche con un nuovo nome. Riapri il risultato e confronta diversi oggetti con l’originale, tra cui una quota, un blocco e qualsiasi testo che vuoi mantenere. Conserva l’originale finché tutte le persone che useranno il file modificato non lo hanno controllato. Per distribuire una tavola visualizzabile insieme al file modificabile, segui la lezione sulla <Link href="/tutorials/plot-to-pdf">stampa in PDF</Link>.
+
+Una consegna pratica include la revisione salvata, le unità e l’indicazione se il disegno usa riferimenti esterni. Chiedi al mittente di indicarti un elemento che puoi misurare dopo l’apertura. Se l’anteprima e il PDF del mittente sono diversi, salva uno screenshot dell’area e descrivi quale geometria, testo o layout manca. Così il mittente può scegliere un’esportazione mirata invece di salvare più volte lo stesso file.

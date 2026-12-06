@@ -69,12 +69,10 @@ test('only the five shipped page groups get four reciprocal variants, preserving
     }
   }
   for (const page of [
-    '/about',
     '/blog/a',
     '/privacy-policy',
     '/terms-of-service',
     '/acceptable-use-policy',
-    '/contact',
   ]) {
     assert.equal(pageLanguageVariants(page).length, 0, page);
     assert.equal(pageLanguagePath(page, 'de-DE'), page);

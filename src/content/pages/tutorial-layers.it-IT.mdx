@@ -1,0 +1,51 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Tutorial CADCraft: i livelli',
+  description:
+    'Imposta i livelli, assegna le proprietà del disegno e controlla cosa compare sullo schermo e nel PDF.',
+  updated_at: '2026-12-06',
+};
+
+<Link href="/tutorials">Torna ai tutorial di CADCraft</Link>
+
+Un livello dice a chi legge a cosa serve ogni linea. In una pianta, un contorno, un asse, una quota e una nota possono essere fatti con geometria simile. Con livelli separati puoi mostrare le informazioni giuste per ogni vista del disegno e cambiare insieme l’aspetto di molti oggetti. In questa lezione costruisci il disegno di un pezzo semplice con livelli che puoi controllare, modificare e stampare. Parti da un nuovo disegno o da una copia di un DXF esistente.
+
+## Apri i controlli dei livelli
+
+Incolla il comando nella riga di comando di CADCraft e premi Invio. Puoi aprire i controlli dei livelli anche dall’interfaccia dell’app desktop.
+
+<CodeBlock code="LAYER" />
+
+Leggi la tabella dei livelli esistente prima di aggiungere qualcosa. Ogni disegno ha già il livello 0. I file importati possono avere nomi scelti dall’autore o dall’applicazione che li ha esportati. Il livello corrente stabilisce dove vengono messi i nuovi oggetti. Selezionare una riga dell’elenco serve a controllarla: verifica che la riga sia anche impostata come corrente quando vuoi disegnare su quel livello.
+
+## Imposta il disegno di un piccolo pezzo
+
+Crea quattro livelli chiamati OUTLINE, CENTER, DIM e NOTES. Usa nomi che spieghino lo scopo a chi apre il disegno per la prima volta. Rendi corrente OUTLINE e disegna una piastra rettangolare. Dai a CENTER un colore o un tipo di linea riconoscibile e disegna un asse orizzontale di riferimento al centro della piastra. Metti le quote su DIM e il testo su NOTES.
+
+Disegna l’asse di riferimento come una linea vera, così l’esercizio distingue il suo livello da quello del contorno. Puoi assegnare un colore a una singola linea, ma in questo esercizio lascia colore e spessore di linea impostati su DaLayer (ByLayer). In questo modo, cambiando il colore di un livello cambiano in un solo passaggio tutti gli oggetti che gli appartengono. Il colore ti aiuta a riconoscere i gruppi sullo schermo. Controlla però il PDF esportato a parte, perché gli stili di stampa e le impostazioni monocromatiche possono cambiare il risultato stampato.
+
+Non scegliere i livelli solo in base al colore. Due livelli diversi possono avere lo stesso colore, e una stampa può rendere nero ogni livello visibile. Per sapere su quale livello si trova una linea esistente, selezionala e controlla le sue proprietà. Se il contorno della piastra è finito per errore su CENTER, spostalo su OUTLINE dalle proprietà dell’oggetto. Rendere corrente OUTLINE cambia solo le operazioni di disegno successive e lascia la linea esistente dov’è.
+
+## Prova visibilità e protezione dalle modifiche
+
+Disattiva NOTES per verificare se la piastra e le sue quote hanno ancora senso senza annotazioni. Riattivalo prima di salvare. Ripeti la prova con ogni categoria per scoprire un asse finito per errore sul livello del contorno. Se sparisce un oggetto che non ti aspettavi, di solito il suo livello non è quello che pensavi.
+
+Bloccare un livello serve a un compito diverso. Tieni visibile il contorno mentre modifichi note o quote e blocca il livello del contorno se vuoi proteggerlo da modifiche accidentali. Sbloccalo quando devi cambiare la piastra. Se un oggetto è visibile ma non accetta una modifica, controlla il blocco del livello prima di provare un altro comando.
+
+Il congelamento è un altro controllo di visibilità. I modelli di disegno esistenti possono usarlo quando ci sono molti livelli di riferimento, e i layout possono avere una visibilità specifica per ogni finestra. In questo esercizio parti dal semplice attiva/disattiva, così puoi verificare cosa sarà presente nello spazio modello. Se il disegno appare diverso in un layout, controlla la finestra e le sue sostituzioni prima di cambiare le impostazioni globali dei livelli.
+
+## Controlla le linee alla dimensione di stampa
+
+Dove la norma di disegno lo consente, usa un contorno più spesso e linee più sottili per quote e assi. Sullo schermo il disegno occupa lo spazio della vista corrente. Un asse tratteggiato che sembra corretto ingrandito può diventare una fila di puntini alla scala della tavola. Controlla tipo di linea e scala su un PDF di prova, al formato che userà chi legge.
+
+Se una linea ha un colore o uno spessore fisso, cambiare il livello può sembrare inutile. Controlla le sue proprietà, reimposta su DaLayer quelle che ti interessano e ripeti la prova. Anche le distinzioni tra materiali possono sparire se il PDF viene stampato con un’unica sostituzione. Esporta una piccola prova prima di impostare tutte le tavole.
+
+Quando passi il file a qualcun altro, indica quali livelli gli servono e lascia il disegno con una visibilità leggibile. Se invii solo un PDF, includi i livelli di riferimento o di annotazione utili a chi lo riceve. Per un DXF, salva una nuova copia e riaprila per verificare che livello corrente, geometria visibile e colori siano ancora quelli previsti.
+
+## Verifica il risultato
+
+Seleziona un oggetto per ogni categoria e controlla il nome del suo livello. Nascondi NOTES e CENTER uno alla volta, poi ripristina la visibilità prevista. Blocca e sblocca OUTLINE una volta e verifica che dopo lo sblocco il disegno sia ancora modificabile. Salva il risultato come DXF e confronta il disegno riaperto con la copia di lavoro. Questo breve controllo scopre gli oggetti fuori posto e ti aiuta a creare modelli comprensibili anche per altre persone.
+
+Continua con le <Link href="/tutorials/dimensions">quote</Link> e la <Link href="/tutorials/plot-to-pdf">stampa in PDF</Link> per verificare che le scelte sui livelli funzionino su una tavola finita.

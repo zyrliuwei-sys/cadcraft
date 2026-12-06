@@ -1,0 +1,47 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Tutorial CADCraft: il tratteggio',
+  description:
+    'Riempi aree chiuse, controlla il rilevamento delle isole e risolvi i problemi di contorno e di scala del motivo di tratteggio.',
+  updated_at: '2026-12-06',
+};
+
+<Link href="/tutorials">Torna ai tutorial di CADCraft</Link>
+
+Un tratteggio distingue un’area da ciò che la circonda. Può indicare il materiale in una sezione, evidenziare un locale in una pianta o mettere in risalto la parte di un dettaglio da revisionare. Parti da un contorno chiuso e fai in modo che il tratteggio sia facile da controllare alla dimensione di stampa prevista. In questo esercizio usi una piastra rettangolare con un solo foro circolare, così puoi verificare il risultato senza dover indovinare dove deve finire il tratteggio.
+
+## Prepara il contorno
+
+In un nuovo disegno crea un rettangolo e posiziona un cerchio ben all’interno. Scegli dimensioni che rendano il cerchio interno chiaramente separato dal rettangolo sullo schermo. Lavora con geometria piana nello spazio modello. Se usi un file esistente, lavora su una copia e isola la parte che ti interessa prima di provare il tratteggio. Un disegno grande può contenere molti contorni possibili, compresi oggetti su livelli che di solito ignori.
+
+Verifica che il rettangolo formi un anello chiuso. Una polilinea rettangolare è un buon punto di partenza. Quattro linee separate possono definire la stessa forma, purché i loro estremi coincidano. Una piccola apertura può sembrare chiusa a un certo livello di zoom e impedire alla ricerca di trovare l’area che ti aspetti. Ingrandisci gli angoli e usa lo snap agli estremi per riparare i lati. Evita segmenti sovrapposti lungo il perimetro e tieni il cerchio lontano dal contorno esterno.
+
+## Scegli un punto e controlla l’isola
+
+Avvia il comando di tratteggio. Scegli l’opzione per selezionare un punto interno, imposta un riempimento pieno per avere un primo test chiaro, poi fai clic dentro il rettangolo e fuori dal cerchio. Controlla l’anteprima o il tratteggio ottenuto prima di andare avanti.
+
+<CodeBlock code="HATCH" />
+
+Il cerchio è un’isola all’interno dell’area selezionata. Il risultato atteso riempie il rettangolo intorno al cerchio e lascia libero il foro. Se fai clic dentro il cerchio, descrivi un’area diversa. Se si riempiono entrambe le aree o il tratteggio esce molto dal rettangolo, annulla e controlla il contorno selezionato e il comportamento attuale delle isole. Prova prima con la forma semplice, anche se il disegno reale contiene un’apertura più complessa.
+
+Se un tratteggio copre linee importanti, metti i tratteggi su un livello dedicato e usa, dove disponibili, i controlli di ordine di visualizzazione e di stampa del disegno. Così puoi nascondere temporaneamente il riempimento mentre controlli geometria o quote. Non nascondere geometria essenziale per evitare di correggere una sovrapposizione accidentale. Controlla la pagina esportata per vedere quali informazioni restano leggibili.
+
+## Scegli il motivo alla scala di stampa
+
+Quando il riempimento pieno è corretto, passa a un motivo adatto al documento. Linee diagonali fitte possono far sembrare pieno un dettaglio piccolo, mentre linee rade possono quasi sparire in una zona stretta. Parti da una scala che mostri diverse linee visibili attraverso l’area. Confronta il risultato con altri tratteggi vicini alla stessa scala del disegno. Se la direzione copre i contorni o ricorda un altro materiale, modifica l’angolo.
+
+Nelle sezioni, dai al contorno esterno uno spessore di linea sufficiente a prevalere sul tratteggio. Le norme del progetto possono prescrivere un motivo, compresi angolo e passo: in quel caso seguile. In uno schema informale puoi usare un riempimento pieno o un motivo più semplice per rendere chiaro il rapporto tra le parti. Controlla il PDF al formato di pagina previsto, perché lo zoom nello spazio modello può far sembrare il passo molto diverso.
+
+Mantieni coerente l’origine del motivo se aree separate devono allinearsi visivamente. La fase del motivo conta quando una superficie continua è interrotta da un’apertura o divisa in un dettaglio. Se non esiste una norma per i motivi, controlla la coerenza tra parti adiacenti, così il tratteggio resta riconoscibile da una tavola all’altra. Verifica sia una zona piccola tipica sia quella più grande.
+
+## Risolvi i problemi più comuni
+
+Un’area che non si riempie può dipendere da un’apertura nel contorno, da un lato sovrapposto, dal punto interno sbagliato o da una densità che rende il motivo di fatto invisibile. Trasforma temporaneamente il riempimento in pieno per verificare il contorno. Se il pieno funziona, regola le impostazioni del motivo. Se il pieno non funziona, isola il contorno e controlla le intersezioni. Con un disegno importato, controlla anche l’elevazione (coordinata Z) e il piano degli oggetti selezionati prima di ridisegnarli.
+
+Prova a modificare un contorno in una versione del disegno che puoi scartare e verifica se il tratteggio segue la modifica. L’associatività dipende da come il tratteggio è stato creato o importato. Se contorno e tratteggio si separano, ricrea il riempimento sul contorno corretto e verificalo di nuovo. Riapri il DXF salvato quando scambi il risultato con un altro programma CAD, perché le definizioni dei motivi e le funzioni non supportate possono apparire in modo diverso.
+
+Per il controllo finale, nascondi e mostra una volta il livello del tratteggio, confronta il contorno visibile con l’area riempita, poi esporta un PDF di prova. Cerca fori mancanti e riempimenti che invadono il testo. Usa la lezione sui <Link href="/tutorials/layers">livelli</Link> per controllare questi elementi in modo indipendente e quella sulla <Link href="/tutorials/plot-to-pdf">stampa in PDF</Link> per verificare il risultato stampato.
+
+Annota motivo, angolo e scala se devi ripetere il risultato in un altro disegno. Un livello con un nome chiaro rende il tratteggio facile da trovare quando qualcun altro apre il file. In un dettaglio con più parti, controlla ogni contorno di tratteggio con i contorni vicini visibili, così un tratteggio non fa pensare per errore che parti adiacenti siano dello stesso materiale.

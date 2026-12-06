@@ -6,7 +6,15 @@
       "/vs-autocad",
       "/cadcraft-cli",
       "/pricing",
-      "/tutorials"
+      "/tutorials",
+      "/tutorials/layers",
+      "/tutorials/dimensions",
+      "/tutorials/blocks",
+      "/tutorials/hatch",
+      "/tutorials/plot-to-pdf",
+      "/tutorials/dxf-open",
+      "/about",
+      "/contact"
     ]
   }
 }

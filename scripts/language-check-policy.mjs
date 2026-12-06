@@ -18,6 +18,14 @@ export const italianLanguageGroups = [
   '/cadcraft-cli',
   '/pricing',
   '/tutorials',
+  '/tutorials/layers',
+  '/tutorials/dimensions',
+  '/tutorials/blocks',
+  '/tutorials/hatch',
+  '/tutorials/plot-to-pdf',
+  '/tutorials/dxf-open',
+  '/about',
+  '/contact',
 ];
 const allGroups = [...languageGroups, ...italianLanguageGroups];
 const groupTargets = (group) =>

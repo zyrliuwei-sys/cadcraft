@@ -1,0 +1,49 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Tutorial CADCraft: le quote',
+  description:
+    'Inserisci quote lineari, allineate, angolari e radiali e verifica cosa misura davvero il disegno.',
+  updated_at: '2026-12-06',
+};
+
+<Link href="/tutorials">Torna ai tutorial di CADCraft</Link>
+
+Una quota unisce una misura reale a un’annotazione leggibile. La prova più pulita è una piastra disegnata alla sua dimensione reale, con una larghezza nota e un foro circolare. Questa lezione mostra come inserire le quote, riconoscere la geometria a cui si riferiscono e mantenerne il significato quando il disegno cambia. Fai una copia di lavoro del disegno prima di cambiare gli stili o di provare come si aggiornano le annotazioni.
+
+## Inserisci una quota lineare
+
+Disegna una linea orizzontale da 0,0 a 100,0 in un disegno in cui un’unità rappresenta un millimetro. Se il documento usa un’altra convenzione, il valore calcolato resta comunque di 100 unità di disegno. Imposta unità e precisione del disegno in base al progetto prima di stabilire la misura definitiva. Attiva lo snap agli estremi per selezionare con precisione le estremità della linea.
+
+Avvia il comando e rispondi ai messaggi. Seleziona i due estremi e posiziona la linea di quota sotto il pezzo. Un buon primo risultato mostra 100, con le linee di estensione collegate agli elementi giusti.
+
+<CodeBlock code="DIMLINEAR" />
+
+Usa un livello di annotazione separato se il documento ne ha uno. Puoi <Link href="/tutorials/layers">impostare i livelli</Link> prima di aggiungere le quote: così è più facile vedere il contorno senza annotazioni e poi ripristinare le informazioni per la tavola. Lascia spazio libero tra l’elemento e la quota. Testo e frecce devono restare leggibili dopo la stampa alla scala prevista.
+
+## Scegli la misura che risponde alla domanda
+
+Una quota lineare proietta la misura in direzione orizzontale o verticale. È adatta a larghezza e altezza totali, all’interasse dei fori lungo un asse e ad altre misure legate a un orientamento. La misura orizzontale di un lato inclinato è più piccola della lunghezza di quel lato. Usa il comando `DIMALIGNED` per mettere la misura parallela a un lato inclinato. Vale comunque la pena controllare i punti di origine delle linee di estensione con uno zoom elevato.
+
+Usa `DIMANGULAR` quando l’elemento è un angolo tra due lati. Controlla quale arco descrive lo strumento prima di posizionare il valore. Per gli elementi circolari usa `DIMDIAMETER` o `DIMRADIUS` secondo il caso. Un foro si indica di solito con il diametro, un angolo esterno arrotondato con il raggio. Tieni le quote vicine agli elementi che descrivono ed evita di mettere il testo sopra altre linee.
+
+Lavora a partire da riferimenti significativi. Misure prese da lati diversi possono sommarsi male quando la tolleranza conta. In una semplice serie di fori, scegli un lato di riferimento e indica ogni centro rispetto a quello. Il disegno di un pezzo può richiedere tolleranze di lavorazione oltre alla geometria. Concorda questi valori con il responsabile del progetto prima di usare il disegno come istruzione di produzione.
+
+## Imposta la precisione senza arrotondare la geometria
+
+Lo stile stabilisce come appaiono i valori sulla tavola: decimali, altezza del testo, dimensione delle frecce e distanza delle linee di estensione. La precisione visualizzata e la coordinata reale sono cose diverse. Se una linea è lunga 99,98 unità, una visualizzazione senza decimali può comunque mostrare 100. Cambia la precisione o controlla la geometria se il valore ti sembra sospetto. Sostituire il testo a mano nasconde la misura e può renderla fuorviante quando l’oggetto si sposta.
+
+Se una sola misura sembra sbagliata, selezionala e controlla da dove partono le linee di estensione. Uno snap a un’intersezione, a un estremo vicino o a una linea di riferimento sovrapposta può dare un risultato plausibile ma errato. Ricreala con snap chiari sui lati giusti. Se tutte le annotazioni sembrano troppo grandi o troppo piccole, controlla lo stile di quota e la scala di stampa prima di modificare ogni oggetto.
+
+Gli stili possono cambiare la posizione del testo, l’arrotondamento e la leggibilità su carta. Per questo esercizio parti da un unico stile coerente. Riserva le sostituzioni particolari ai casi in cui il progetto le richiede. Altezze del testo diverse creano confusione visiva e rendono difficile distinguere una vera tolleranza da un’impostazione estetica locale.
+
+## Verifica modifiche e scambi di file
+
+Le quote associative possono seguire la geometria quando sono collegate agli oggetti che le definiscono. Le quote importate o esplose possono comportarsi in modo diverso, quindi usa una copia di prova. Stira la linea o sposta un elemento di riferimento di una quantità nota, poi controlla l’annotazione. Uno spostamento previsto di 10 unità deve dare una nuova misura prevedibile. Annulla la prova prima di tornare al disegno definitivo.
+
+Salva con un nuovo nome DXF e riapri il file prima di condividerlo. Confronta valori, posizioni e frecce con l’originale, soprattutto se hai scambiato il file con un’altra applicazione CAD o hai scelto una versione DXF più vecchia. Esporta un breve PDF di prova e guardalo alla normale dimensione di pagina. Verifica che nessun testo si sovrapponga al contorno e che resti spazio sufficiente tra annotazioni vicine.
+
+Controlla prima la misura, poi l’annotazione e infine la tavola stampata. Se uno di questi passaggi non torna, isola quel passaggio invece di modificare il testo per far tornare i numeri. Vai alla <Link href="/tutorials/plot-to-pdf">stampa in PDF</Link> per il controllo finale dell’output.
+
+Se una lunghezza misurata e la sua quota non coincidono, salva un piccolo esempio con il problema isolato. In quella copia elimina la geometria non pertinente, poi riapri il file e controlla la quota prima di cambiare qualsiasi testo. Condividere l’esempio con un collega di progetto gli dà un modo concreto per riprodurre il problema e confrontare il risultato nel suo editor.

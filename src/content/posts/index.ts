@@ -153,9 +153,13 @@ export function mergePosts(
 }
 
 export function formatPostDate(dateIso: string, locale: string): string {
+  // Post dates are calendar dates stored as UTC midnight. Format them in UTC
+  // so every visitor (and the UTC Worker during SSR) sees the authored day,
+  // not the previous day in time zones west of UTC.
   return new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
     year: 'numeric',
     month: locale === 'zh' ? 'long' : 'short',
     day: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(dateIso));
 }

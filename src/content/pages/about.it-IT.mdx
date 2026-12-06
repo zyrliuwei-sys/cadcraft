@@ -1,0 +1,24 @@
+import { BUILD_DATE } from '@/config/build-date';
+import { SiteAuthorIntroduction } from '@/blocks/site-author-introduction';
+import aboutReview from '@/content/about-review.json';
+
+export const meta = {
+  title: 'Chi siamo: cadcraft.org',
+  description:
+    'Una guida indipendente della community su CADCraft: flussi di lavoro, versioni e uso pratico del CAD.',
+  updated_at: BUILD_DATE,
+  reviewed_at: aboutReview.date,
+  reviewed_version: aboutReview.version,
+};
+
+<SiteAuthorIntroduction locale="it-IT" />
+
+## Una guida indipendente per il lavoro CAD di tutti i giorni
+
+cadcraft.org è una guida indipendente della community per chi vuole scaricare, provare, capire e automatizzare CADCraft. Raccolgo in un unico posto le informazioni utili: link alle versioni, note di installazione, uso nel browser, tutorial sui comandi, confronti con AutoCAD ed esempi pratici per chi lavora dal terminale o con agenti di intelligenza artificiale.
+
+CADCraft è un software CAD open source sviluppato dal team ArtCraft. Questo sito non è il progetto ufficiale di CADCraft, non è un rivenditore di software e non è un servizio di assistenza per alcun prodotto CAD commerciale. Non è nemmeno affiliato con Autodesk, Inc. o con il team ArtCraft. CADCraft, ArtCraft e AutoCAD appartengono ai rispettivi proprietari; questa guida non parla a nome di queste organizzazioni, non le rappresenta e non riceve assistenza da loro. AutoCAD è un marchio registrato di Autodesk, Inc.
+
+Il sito è gestito in modo indipendente. Le fonti sono le versioni ufficiali su GitHub, il codice sorgente contrassegnato da tag e la documentazione del progetto; gli articoli distinguono le descrizioni basate sul codice dai test registrati. Cerco di annotare cosa ha funzionato, cosa no e dove una funzione è ancora sperimentale, invece di presentare ogni comando come pronto per la produzione. I download rimandano, quando possibile, alle fonti ufficiali del progetto, ma prima di installare un software è comunque bene verificare versioni e somme di controllo.
+
+Se hai una domanda, trovi un link non funzionante, noti un comando sbagliato o vuoi proporre un argomento, scrivi a [support@cadcraft.org](mailto:support@cadcraft.org). Posso migliorare questa guida e indicarti la fonte ufficiale giusta, ma non posso parlare a nome del progetto CADCraft, di Autodesk, Inc. o del team ArtCraft, né fornire la loro assistenza ufficiale.

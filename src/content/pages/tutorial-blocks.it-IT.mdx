@@ -1,0 +1,45 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Tutorial CADCraft: i blocchi',
+  description:
+    'Crea un blocco CAD riutilizzabile con un punto di inserimento utile, poi controlla le istanze e il DXF esportato.',
+  updated_at: '2026-12-06',
+};
+
+<Link href="/tutorials">Torna ai tutorial di CADCraft</Link>
+
+Un blocco memorizza una definizione con un nome e ti permette di inserirla in più punti. Usalo per dettagli ripetuti come il simbolo di un elemento di fissaggio, un arredo o una freccia di riferimento. Un punto base scelto con cura e una convenzione chiara sui livelli rendono il simbolo utile anche in altri disegni. In questa lezione crei un piccolo simbolo di riferimento e provi la definizione prima di passarla ad altri.
+
+## Prepara il simbolo
+
+Apri un nuovo disegno e crea un simbolo semplice con un cerchio e due brevi linee incrociate. Usa unità di disegno reali. Metti il centro in una posizione che puoi selezionare con lo snap al centro o all’intersezione. Il punto base sarà la parte del simbolo che si allinea alla geometria di destinazione. Per questo simbolo è il centro; per una porta può essere la cerniera, per un cartiglio l’angolo in basso a sinistra.
+
+Rendi la geometria facile da selezionare tenendola lontana dal resto del disegno. Lascia fuori dalla definizione note, quote e linee di costruzione vicine, a meno che tu non voglia che accompagnino ogni copia. Se il simbolo deve cambiare colore in base all’inserimento, prova le proprietà di livello e colore. Un colore fisso o un livello interno dedicato può essere utile per alcuni simboli e sorprendere in altri.
+
+## Definisci e inserisci il blocco
+
+Avvia il comando per i blocchi, dai alla definizione un nome descrittivo come REFERENCE-MARK, scegli il punto base e seleziona solo la geometria del simbolo. Usa le opzioni della tua versione per confermare cosa succede agli oggetti originali. Un nome significativo ti aiuta in seguito a distinguere un simbolo di riferimento da un simbolo elettrico o da un elemento del cartiglio.
+
+<CodeBlock code="BLOCK" />
+
+Avvia `INSERT`, scegli la nuova definizione e posizionala su un punto di riferimento chiaro. Per il primo inserimento usa scala 1 e angolo 0. Inserisci una seconda copia in un punto con coordinate note e prova una rotazione. Un cerchio simmetrico è difficile da valutare a occhio, quindi allunga una delle linee nella definizione del simbolo oppure scegli di proposito un riferimento sfalsato. Confronta l’orientamento visibile con l’angolo che hai inserito.
+
+Se il blocco compare lontano dal punto in cui hai fatto clic, controlla il punto base. Il clic posiziona quel punto, e il resto della geometria mantiene le distanze memorizzate nella definizione. Un blocco creato da geometria lontana da un punto base scelto a caso riprodurrà ogni volta lo stesso spostamento. Correggi la definizione o ricrea il simbolo attorno a un riferimento noto prima di inserire altre istanze.
+
+## Gestisci proprietà comuni e di singola istanza
+
+La definizione descrive la geometria comune. Un inserimento registra a quale blocco fa riferimento e come è posizionato, scalato e ruotato. Modificare una definizione può aggiornare insieme più oggetti dello stesso disegno. Prima di sostituire la definizione, controlla quante istanze la usano e se devono cambiare tutte. Per una vera variante crea una definizione con un nome diverso, così chi legge può riconoscerla.
+
+Gli attributi gestiscono le informazioni che cambiano a ogni inserimento, come il numero di un locale o la sigla di un’apparecchiatura. Mantieni stabile il nome dell’attributo e dagli un valore predefinito chiaro quando usi gli strumenti di CADCraft corrispondenti. Salva una copia DXF e verifica che, dopo la riapertura, i valori restino associati alle istanze giuste. Un simbolo che contiene testo fisso nella definizione comune ripete sempre lo stesso testo.
+
+L’annidamento è utile per assiemi e simboli che si ripetono dentro altri simboli. Usalo quando un’unità interna appartiene davvero a più definizioni più grandi. Una struttura poco profonda è più facile da controllare durante uno scambio. Se non sai spiegare quale definizione controlla la parte che vuoi cambiare, fermati e controlla selezione e nomi dei blocchi prima di modificare.
+
+## Controlla i blocchi importati ed esportati
+
+Un blocco preso da un altro file può risultare troppo grande o troppo piccolo se i due disegni usano unità diverse. Misura una dimensione nota nel file di origine e in quello di destinazione invece di giudicare a occhio. Una buona prova sul campo è una larghezza nota di 100 unità o un elemento con un diametro specificato. Correggi la convenzione delle unità o la scala di inserimento, poi verifica un secondo elemento prima di accettare l’intera libreria di simboli.
+
+Conserva il DXF originale quando scambi i file. Riapri una copia esportata, verifica che il simbolo abbia ancora il punto di inserimento e la rotazione previsti e confronta un’istanza con l’originale. Controlla attributi e geometria annidata se sono importanti per il disegno. Alcune funzioni possono essere interpretate in modo diverso da un altro editor. Un PDF di prova mostra com’era il disegno al momento della consegna, mentre il DXF conserva la geometria modificabile.
+
+Se devi modificare separatamente le parti di un solo inserimento, lavora su una copia prima di esploderlo. Esplodere un blocco può eliminare il vantaggio principale di tenere il simbolo come unità riutilizzabile. Se una sola istanza richiede un orientamento o una scala diversi, modifica direttamente quell’inserimento. Se prevedi modifiche ripetute a un simbolo, mantieni una definizione con un nome chiaro e un punto base documentato, così chi lavora dopo di te può riutilizzarla con sicurezza.

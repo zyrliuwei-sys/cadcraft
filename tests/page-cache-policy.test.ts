@@ -101,7 +101,7 @@ test('asset caching and unrelated page policies are preserved', () => {
     ['/assets/app.js', 'text/javascript'],
     ['/de/assets/app.js', 'text/javascript'],
     ['/pt/download.json', 'application/json'],
-    ['/about', 'text/html'],
+    ['/privacy-policy', 'text/html'],
     ['/desktop', 'text/html'],
   ]) {
     const original = new Response('asset or other page', {

@@ -61,6 +61,20 @@ function xmlEscape(value: string): string {
   );
 }
 
+// Italian pages added after the first staged release (2026-12-01).
+const italianPagesUpdated: Record<string, string> = Object.fromEntries(
+  [
+    '/tutorials/layers',
+    '/tutorials/dimensions',
+    '/tutorials/blocks',
+    '/tutorials/hatch',
+    '/tutorials/plot-to-pdf',
+    '/tutorials/dxf-open',
+    '/about',
+    '/contact',
+  ].map((path) => [path, '2026-12-06'])
+);
+
 // One <url> per language version, each listing every alternate (Google's
 // recommended hreflang form). English-only pages emit en and x-default.
 function entryXml(e: Entry): string {
@@ -78,6 +92,8 @@ function entryXml(e: Entry): string {
       let lastModified = e.lastModified;
       if (loc === 'it-IT') {
         if (e.path === '') lastModified = '2026-12-02';
+        else if (italianPagesUpdated[e.path])
+          lastModified = italianPagesUpdated[e.path];
         else if (localizedPages.staged['it-IT'].includes(e.path))
           lastModified = '2026-12-01';
       }
