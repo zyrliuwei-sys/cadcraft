@@ -1,0 +1,77 @@
+{
+  "extName": {
+    "message": "CADCraft Guide: CAD Shortcuts & Commands (Unofficial)"
+  },
+  "extDescription": {
+    "message": "Unofficial cadcraft.org guide: open CADCraft online, get the download, look up CAD shortcuts and tutorials."
+  },
+  "actionTitle": {
+    "message": "CADCraft Guide (unofficial)"
+  },
+  "tagline": {
+    "message": "Independent guide by cadcraft.org"
+  },
+  "tabStart": {
+    "message": "Start"
+  },
+  "tabShortcuts": {
+    "message": "Shortcuts"
+  },
+  "tabGuides": {
+    "message": "Guides"
+  },
+  "openOnline": {
+    "message": "Open CADCraft online"
+  },
+  "openOnlineSub": {
+    "message": "Draw and edit DWG/DXF in your browser"
+  },
+  "download": {
+    "message": "Download CADCraft"
+  },
+  "downloadSub": {
+    "message": "Free desktop app for Windows, macOS, Linux"
+  },
+  "dwgViewer": {
+    "message": "DWG viewer"
+  },
+  "dxfViewer": {
+    "message": "DXF viewer"
+  },
+  "dwgToPdf": {
+    "message": "DWG to PDF"
+  },
+  "tutorials": {
+    "message": "Tutorials"
+  },
+  "vsAutocad": {
+    "message": "CADCraft vs AutoCAD"
+  },
+  "blog": {
+    "message": "Blog"
+  },
+  "searchShortcuts": {
+    "message": "Search: trim, layer, F8…"
+  },
+  "shortcutsHint": {
+    "message": "Type the alias at the command line, then press Enter or Space."
+  },
+  "fullCheatSheet": {
+    "message": "Full cheat sheet with notes →"
+  },
+  "searchGuides": {
+    "message": "Search guides: hatch, DWG, PDF…"
+  },
+  "disclaimer": {
+    "message": "Unofficial. Not affiliated with the ArtCraft team or Autodesk."
+  },
+  "noResults": {
+    "message": "No matches. Try another word."
+  },
+  "kindTutorial": {
+    "message": "Tutorial"
+  },
+  "kindArticle": {
+    "message": "Article"
+  }
+}

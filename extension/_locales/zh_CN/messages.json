@@ -1,0 +1,77 @@
+{
+  "extName": {
+    "message": "CADCraft 指南：CAD 快捷键与命令速查（非官方）"
+  },
+  "extDescription": {
+    "message": "cadcraft.org 非官方指南：在线打开 CADCraft、获取下载，速查 CAD 快捷键与教程。"
+  },
+  "actionTitle": {
+    "message": "CADCraft 指南（非官方）"
+  },
+  "tagline": {
+    "message": "cadcraft.org 独立指南"
+  },
+  "tabStart": {
+    "message": "开始"
+  },
+  "tabShortcuts": {
+    "message": "快捷键"
+  },
+  "tabGuides": {
+    "message": "教程"
+  },
+  "openOnline": {
+    "message": "在线打开 CADCraft"
+  },
+  "openOnlineSub": {
+    "message": "在浏览器里绘制和编辑 DWG/DXF"
+  },
+  "download": {
+    "message": "下载 CADCraft"
+  },
+  "downloadSub": {
+    "message": "免费桌面版：Windows、macOS、Linux"
+  },
+  "dwgViewer": {
+    "message": "DWG 查看器"
+  },
+  "dxfViewer": {
+    "message": "DXF 查看器"
+  },
+  "dwgToPdf": {
+    "message": "DWG 转 PDF"
+  },
+  "tutorials": {
+    "message": "教程"
+  },
+  "vsAutocad": {
+    "message": "CADCraft 对比 AutoCAD"
+  },
+  "blog": {
+    "message": "博客"
+  },
+  "searchShortcuts": {
+    "message": "搜索：trim、layer、F8…"
+  },
+  "shortcutsHint": {
+    "message": "在命令行输入别名，再按 Enter 或空格。"
+  },
+  "fullCheatSheet": {
+    "message": "完整速查表与说明 →"
+  },
+  "searchGuides": {
+    "message": "搜索教程：hatch、DWG、PDF…"
+  },
+  "disclaimer": {
+    "message": "非官方。与 ArtCraft 团队及 Autodesk 无关联。"
+  },
+  "noResults": {
+    "message": "没有匹配结果，换个词试试。"
+  },
+  "kindTutorial": {
+    "message": "教程"
+  },
+  "kindArticle": {
+    "message": "文章"
+  }
+}

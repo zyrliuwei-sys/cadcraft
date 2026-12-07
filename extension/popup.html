@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CADCraft Guide</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="icons/icon32.png" width="24" height="24" alt="" />
+      <div class="brand">
+        <strong>CADCraft Guide</strong>
+        <span data-i18n="tagline">Independent guide by cadcraft.org</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="tab active" data-tab="start" data-i18n="tabStart">Start</button>
+      <button role="tab" class="tab" data-tab="keys" data-i18n="tabShortcuts">Shortcuts</button>
+      <button role="tab" class="tab" data-tab="guides" data-i18n="tabGuides">Guides</button>
+    </nav>
+
+    <main>
+      <section class="panel active" id="panel-start">
+        <a class="cta primary" data-link="online" target="_blank" rel="noopener">
+          <span class="cta-title" data-i18n="openOnline">Open CADCraft online</span>
+          <span class="cta-sub" data-i18n="openOnlineSub">Draw and edit DWG/DXF in your browser</span>
+        </a>
+        <a class="cta" data-link="download" target="_blank" rel="noopener">
+          <span class="cta-title" data-i18n="download">Download CADCraft</span>
+          <span class="cta-sub" data-i18n="downloadSub">Free desktop app for Windows, macOS, Linux</span>
+        </a>
+        <div class="grid">
+          <a class="chip" data-link="dwgViewer" target="_blank" rel="noopener" data-i18n="dwgViewer">DWG viewer</a>
+          <a class="chip" data-link="dxfViewer" target="_blank" rel="noopener" data-i18n="dxfViewer">DXF viewer</a>
+          <a class="chip" data-link="dwgToPdf" target="_blank" rel="noopener" data-i18n="dwgToPdf">DWG to PDF</a>
+          <a class="chip" data-link="tutorials" target="_blank" rel="noopener" data-i18n="tutorials">Tutorials</a>
+          <a class="chip" data-link="vsAutocad" target="_blank" rel="noopener" data-i18n="vsAutocad">CADCraft vs AutoCAD</a>
+          <a class="chip" data-link="blog" target="_blank" rel="noopener" data-i18n="blog">Blog</a>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-keys">
+        <input id="key-search" class="search" type="search" autocomplete="off" placeholder="Search: trim, layer, F8…" data-i18n-placeholder="searchShortcuts" />
+        <p class="hint" data-i18n="shortcutsHint">Type the alias at the command line, then press Enter or Space.</p>
+        <div id="key-list" class="list"></div>
+        <a class="more" data-link="shortcutsPost" target="_blank" rel="noopener" data-i18n="fullCheatSheet">Full cheat sheet with notes →</a>
+      </section>
+
+      <section class="panel" id="panel-guides">
+        <input id="guide-search" class="search" type="search" autocomplete="off" placeholder="Search guides: hatch, DWG, PDF…" data-i18n-placeholder="searchGuides" />
+        <div id="guide-list" class="list"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span data-i18n="disclaimer">Unofficial. Not affiliated with the ArtCraft team or Autodesk.</span>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

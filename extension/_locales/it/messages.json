@@ -1,0 +1,77 @@
+{
+  "extName": {
+    "message": "Guida CADCraft: scorciatoie e comandi CAD (non ufficiale)"
+  },
+  "extDescription": {
+    "message": "Guida non ufficiale di cadcraft.org: CADCraft online, download, scorciatoie CAD e tutorial."
+  },
+  "actionTitle": {
+    "message": "Guida CADCraft (non ufficiale)"
+  },
+  "tagline": {
+    "message": "Guida indipendente di cadcraft.org"
+  },
+  "tabStart": {
+    "message": "Inizio"
+  },
+  "tabShortcuts": {
+    "message": "Scorciatoie"
+  },
+  "tabGuides": {
+    "message": "Guide"
+  },
+  "openOnline": {
+    "message": "Apri CADCraft online"
+  },
+  "openOnlineSub": {
+    "message": "Disegna e modifica DWG/DXF nel browser"
+  },
+  "download": {
+    "message": "Scarica CADCraft"
+  },
+  "downloadSub": {
+    "message": "App desktop gratuita per Windows, macOS, Linux"
+  },
+  "dwgViewer": {
+    "message": "Visualizzatore DWG"
+  },
+  "dxfViewer": {
+    "message": "Visualizzatore DXF"
+  },
+  "dwgToPdf": {
+    "message": "Da DWG a PDF"
+  },
+  "tutorials": {
+    "message": "Tutorial"
+  },
+  "vsAutocad": {
+    "message": "CADCraft vs AutoCAD"
+  },
+  "blog": {
+    "message": "Blog"
+  },
+  "searchShortcuts": {
+    "message": "Cerca: trim, layer, F8…"
+  },
+  "shortcutsHint": {
+    "message": "Digita l'alias nella riga di comando, poi premi Invio o Spazio."
+  },
+  "fullCheatSheet": {
+    "message": "Tabella completa con note →"
+  },
+  "searchGuides": {
+    "message": "Cerca guide: hatch, DWG, PDF…"
+  },
+  "disclaimer": {
+    "message": "Non ufficiale. Non affiliata al team ArtCraft né ad Autodesk."
+  },
+  "noResults": {
+    "message": "Nessun risultato. Prova un'altra parola."
+  },
+  "kindTutorial": {
+    "message": "Tutorial"
+  },
+  "kindArticle": {
+    "message": "Articolo"
+  }
+}

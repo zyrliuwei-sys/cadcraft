@@ -1,0 +1,77 @@
+{
+  "extName": {
+    "message": "CADCraft-Guide: CAD-Shortcuts & Befehle (inoffiziell)"
+  },
+  "extDescription": {
+    "message": "Inoffizieller cadcraft.org-Guide: CADCraft online, Download, CAD-Shortcuts und Tutorials."
+  },
+  "actionTitle": {
+    "message": "CADCraft-Guide (inoffiziell)"
+  },
+  "tagline": {
+    "message": "Unabhängiger Guide von cadcraft.org"
+  },
+  "tabStart": {
+    "message": "Start"
+  },
+  "tabShortcuts": {
+    "message": "Shortcuts"
+  },
+  "tabGuides": {
+    "message": "Anleitungen"
+  },
+  "openOnline": {
+    "message": "CADCraft online öffnen"
+  },
+  "openOnlineSub": {
+    "message": "DWG/DXF im Browser zeichnen und bearbeiten"
+  },
+  "download": {
+    "message": "CADCraft herunterladen"
+  },
+  "downloadSub": {
+    "message": "Kostenlose Desktop-App für Windows, macOS, Linux"
+  },
+  "dwgViewer": {
+    "message": "DWG-Viewer"
+  },
+  "dxfViewer": {
+    "message": "DXF-Viewer"
+  },
+  "dwgToPdf": {
+    "message": "DWG zu PDF"
+  },
+  "tutorials": {
+    "message": "Tutorials"
+  },
+  "vsAutocad": {
+    "message": "CADCraft vs. AutoCAD"
+  },
+  "blog": {
+    "message": "Blog"
+  },
+  "searchShortcuts": {
+    "message": "Suchen: trim, layer, F8…"
+  },
+  "shortcutsHint": {
+    "message": "Alias in die Befehlszeile tippen, dann Enter oder Leertaste."
+  },
+  "fullCheatSheet": {
+    "message": "Vollständige Liste mit Hinweisen →"
+  },
+  "searchGuides": {
+    "message": "Anleitungen suchen: hatch, DWG, PDF…"
+  },
+  "disclaimer": {
+    "message": "Inoffiziell. Nicht mit dem ArtCraft-Team oder Autodesk verbunden."
+  },
+  "noResults": {
+    "message": "Keine Treffer. Anderes Wort versuchen."
+  },
+  "kindTutorial": {
+    "message": "Tutorial"
+  },
+  "kindArticle": {
+    "message": "Artikel"
+  }
+}
