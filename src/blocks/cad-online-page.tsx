@@ -35,6 +35,8 @@ const PHONE_FULLSCREEN_MIN_HEIGHT = 480;
 const BOTTOM_ANCHOR = 'ins.adsbygoogle[data-anchor-status]';
 const ANCHOR_HANDLE_HEIGHT = 30;
 const RECENT_FILES_CLEARANCE = 64;
+// After checkout, re-check Pro every 3s for up to 30s.
+const WELCOME_PRO_CHECKS = 10;
 
 function useFitScale() {
   const ref = useRef<HTMLDivElement>(null);
@@ -124,6 +126,8 @@ function useFitScale() {
 
 export function CadOnlinePage() {
   const [renderer, setRenderer] = useState<Renderer>('');
+  // Bumped by "Reload editor" to remount the iframe.
+  const [frameRun, setFrameRun] = useState(0);
   const [uiZoom, setUiZoom] = useState(1);
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const files = useEditorFiles();
@@ -135,11 +139,24 @@ export function CadOnlinePage() {
   const [cloudOpen, setCloudOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [cloudPromptDismissed, setCloudPromptDismissed] = useState(false);
+  const [welcome, setWelcome] = useState(false);
   const { openFile } = files;
   const showCloudLoadWarning = files.signedIn && files.cloudLoadFailed;
   const showCloudPrompt =
     files.hasDrawing && files.cloudReady && !files.pro && !cloudPromptDismissed;
+  // Loader stages from public/cadcraft-app/index.html: init/runtime mean the
+  // app itself couldn't start (usually graphics), the rest are network.
+  const graphicsFailure =
+    files.editorError === 'init' || files.editorError === 'runtime';
+  const editorFailure = !files.editorError
+    ? null
+    : files.editorError === 'unsupported'
+      ? m['cad.online.editor_failed_browser']()
+      : graphicsFailure
+        ? m['cad.online.editor_failed_graphics']()
+        : m['cad.online.editor_failed_network']();
   const showEditorStatus =
+    !!editorFailure ||
     showCloudLoadWarning ||
     showCloudPrompt ||
     files.importPhase ||
@@ -168,7 +185,15 @@ export function CadOnlinePage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('pro') === 'welcome') {
       track('pro_welcome');
-      toast.success(m['cad.cloud.welcome']());
+      setWelcome(true);
+      // A refresh shouldn't replay the welcome.
+      params.delete('pro');
+      const qs = params.toString();
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`
+      );
     }
     const token = params.get('share');
     if (!token) return;
@@ -178,6 +203,41 @@ export function CadOnlinePage() {
       .then((ok) => ok && toast.success(m['cad.cloud.shared_opened']()))
       .catch((e) => toast.error(e.message));
   }, [openFile]);
+
+  // Back from checkout: the payment webhook may land a moment after the
+  // redirect, so re-check entitlement for a while before giving up.
+  const { pro, cloudReady, retryCloud, migration } = files;
+  const [welcomeChecks, setWelcomeChecks] = useState(0);
+  useEffect(() => {
+    if (!welcome || !cloudReady || pro) return;
+    if (welcomeChecks >= WELCOME_PRO_CHECKS) {
+      toast.info(m['cad.cloud.welcome_pending']());
+      setWelcome(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setWelcomeChecks((n) => n + 1);
+      void retryCloud();
+    }, 3_000);
+    return () => clearTimeout(timer);
+  }, [welcome, cloudReady, pro, welcomeChecks, retryCloud]);
+
+  // Pro is active and local drawings are uploaded: say what happened and
+  // show where the drawings now live.
+  useEffect(() => {
+    if (!welcome || !pro || !migration) return;
+    setWelcome(false);
+    if (migration.uploaded)
+      toast.success(
+        m['cad.cloud.welcome_migrated']({ count: migration.uploaded })
+      );
+    else toast.success(m['cad.cloud.welcome']());
+    if (migration.failed)
+      toast.error(
+        m['cad.cloud.welcome_migrate_failed']({ count: migration.failed })
+      );
+    if (migration.uploaded) setCloudOpen(true);
+  }, [welcome, pro, migration]);
 
   const saveToCloud = async () => {
     if (!files.pro) {
@@ -457,6 +517,47 @@ export function CadOnlinePage() {
                 )}
               </div>
             )}
+            {editorFailure && (
+              <p
+                role="alert"
+                className="text-destructive flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span>{editorFailure}</span>
+                <button
+                  type="button"
+                  className="font-semibold underline underline-offset-4"
+                  onClick={() => {
+                    track('online_editor_reload', {
+                      reason: files.editorError ?? '',
+                    });
+                    setFrameRun((n) => n + 1);
+                  }}
+                >
+                  {m['cad.online.editor_reload']()}
+                </button>
+                {graphicsFailure && renderer !== '?cpu' && (
+                  <button
+                    type="button"
+                    className="font-semibold underline underline-offset-4"
+                    onClick={() => {
+                      track('online_editor_reload', {
+                        reason: files.editorError ?? '',
+                        renderer: 'cpu',
+                      });
+                      setRenderer('?cpu');
+                    }}
+                  >
+                    {m['cad.online.render_cpu']()}
+                  </button>
+                )}
+                <Link
+                  href="/download"
+                  className="font-semibold underline underline-offset-4"
+                >
+                  {m['cad.online.import_desktop']()}
+                </Link>
+              </p>
+            )}
             {files.importError && (
               <p role="alert" className="text-destructive">
                 {importErrors[files.importError]}{' '}
@@ -534,7 +635,7 @@ export function CadOnlinePage() {
                   }}
                 >
                   <iframe
-                    key={src}
+                    key={`${src}#${frameRun}`}
                     src={src}
                     data-fit="1"
                     title="CADCraft"

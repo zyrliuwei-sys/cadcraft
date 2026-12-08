@@ -4,25 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CADCraft</title>
-  
+<script>
+// Load state the host page (src/lib/cad-editor.ts) reads to tell a slow
+// download from a real failure: stage, bytes so far, and the error if any.
+window.__cadcraftLoad = { stage: 'start', loaded: 0, total: 11163234, error: null };
+window.__cadcraftFail = function (stage, err) {
+  var s = window.__cadcraftLoad;
+  if (s.error) return;
+  // Errors after the editor removed its loading screen are not load failures.
+  if (s.stage === 'started' && !document.getElementById('cadcraft_loading')) return;
+  var message = String((err && (err.message || err.reason)) || err || 'Unknown error').slice(0, 200);
+  s.error = { stage: stage, message: message };
+  var el = document.getElementById('cadcraft_loading');
+  if (el) el.textContent = 'CADCraft could not start.';
+};
+// The app may fail inside init (e.g. no usable WebGPU/WebGL) via a panic or
+// a rejected promise rather than a throw we can catch.
+addEventListener('error', function (e) { window.__cadcraftFail('runtime', e.error || e.message); });
+addEventListener('unhandledrejection', function (e) { window.__cadcraftFail('runtime', e.reason); });
+</script>
 <script type="module">
-import init, * as bindings from './cadcraft-web-d875c3c223026021.js';
+const state = window.__cadcraftLoad;
+const fail = window.__cadcraftFail;
+const label = document.getElementById('cadcraft_loading');
+const showProgress = () => {
+  if (!label || state.error) return;
+  const pct = Math.min(99, Math.floor((state.loaded / state.total) * 100));
+  label.textContent = `Loading CADCraft… ${pct}%`;
+};
+
 // The uncompressed upstream WASM exceeds the host's 25 MiB asset limit.
 // Decode the lossless gzip locally; no modified executable is served.
-const parts = await Promise.all(["./cadcraft-web-d875c3c223026021_bg.wasm.gz.1", "./cadcraft-web-d875c3c223026021_bg.wasm.gz.2", "./cadcraft-web-d875c3c223026021_bg.wasm.gz.3"].map(async (url) => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Could not load the CADCraft editor');
-  return response.arrayBuffer();
-}));
-const moduleBytes = await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-const wasm = await init({ module_or_path: moduleBytes });
+// state.total above is the sum of these parts' sizes.
+const PARTS = [
+  './cadcraft-web-d875c3c223026021_bg.wasm.gz.1',
+  './cadcraft-web-d875c3c223026021_bg.wasm.gz.2',
+  './cadcraft-web-d875c3c223026021_bg.wasm.gz.3',
+];
 
+// One part, streamed for progress, retried on network errors: ~11 MB on a
+// slow mobile connection drops often enough to matter.
+async function fetchPart(url) {
+  for (let attempt = 0; ; attempt++) {
+    let got = 0;
+    try {
+      const response = await fetch(url, attempt ? { cache: 'reload' } : {});
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.body) return await response.arrayBuffer();
+      const reader = response.body.getReader();
+      const chunks = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.byteLength;
+        state.loaded += value.byteLength;
+        showProgress();
+      }
+      return await new Blob(chunks).arrayBuffer();
+    } catch (error) {
+      state.loaded -= got;
+      if (attempt >= 2) throw error;
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+  }
+}
 
-window.wasmBindings = bindings;
+try {
+  if (typeof DecompressionStream === 'undefined' || typeof WebAssembly === 'undefined') {
+    state.stage = 'unsupported';
+    throw new Error('Browser too old (no DecompressionStream/WebAssembly)');
+  }
+  const tag = (stage) => (error) => { throw Object.assign(error instanceof Error ? error : new Error(String(error)), { stage }); };
+  state.stage = 'download';
+  const [bindings, parts] = await Promise.all([
+    import('./cadcraft-web-d875c3c223026021.js').catch(tag('script')),
+    Promise.all(PARTS.map(fetchPart)).catch(tag('download')),
+  ]);
+  state.stage = 'decompress';
+  const moduleBytes = await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  state.stage = 'init';
+  if (label) label.textContent = 'Starting CADCraft…';
+  const wasm = await bindings.default({ module_or_path: moduleBytes });
 
-
-dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
-
+  window.wasmBindings = bindings;
+  state.stage = 'started';
+  dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+} catch (error) {
+  fail((error && error.stage) || state.stage, error);
+}
 </script>
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #22282f; }

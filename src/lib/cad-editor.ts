@@ -20,8 +20,18 @@ export interface EditorHandlers {
   onInput?: () => void;
 }
 
+/** What public/cadcraft-app/index.html reports while it loads. */
+export interface EditorLoadState {
+  stage: string;
+  loaded: number;
+  total: number;
+  error: { stage: string; message: string } | null;
+}
+
 export interface EditorBridge {
   ready: () => boolean;
+  /** Loader progress/error; null if the page predates the reporting loader. */
+  loadState: () => EditorLoadState | null;
   /** Snapshot of the active drawing as DXF, without downloading anything. */
   snapshot: () => Promise<File | null>;
   /** Open a file in a new editor tab. */
@@ -151,6 +161,9 @@ export function attachEditor(
 
     const bridge: EditorBridge = {
       ready,
+      loadState: () =>
+        (win as unknown as { __cadcraftLoad?: EditorLoadState })
+          .__cadcraftLoad ?? null,
       snapshot: () =>
         new Promise((resolve) => {
           if (!ready() || pendingSave) return resolve(null);

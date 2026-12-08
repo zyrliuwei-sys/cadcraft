@@ -31,7 +31,9 @@ import { track } from '@/lib/track';
 // Snapshot at most this often, and only after the user has paused.
 const AUTOSAVE_EVERY = 15_000;
 const IDLE_BEFORE_SAVE = 3_000;
-const READY_WAIT = 30_000;
+// Editor load: report "slow" after READY_SLOW, give up after READY_GIVE_UP.
+const READY_SLOW = 30_000;
+const READY_GIVE_UP = 180_000;
 
 /**
  * Where an editor file saves to: its row in this browser and, for Pro, its
@@ -81,6 +83,8 @@ export function useEditorFiles() {
   >(null);
   const [importError, setImportError] = useState<ImportErrorCode | null>(null);
   const [importedDwg, setImportedDwg] = useState<string | null>(null);
+  /** Why the editor failed to load (loader stage or 'timeout'), else null. */
+  const [editorError, setEditorError] = useState<string | null>(null);
   const importController = useRef<AbortController | null>(null);
   const readyTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -111,6 +115,47 @@ export function useEditorFiles() {
   useEffect(() => {
     listDrawings().then(setRecent);
   }, []);
+
+  // Pro: drawings auto-saved in this browser before upgrading (or on a
+  // device where Pro wasn't active yet) were never uploaded, because cloud
+  // sync only runs on new edits. Upload every non-empty one without a
+  // cloudId once per page load, as a new cloud drawing.
+  const [migration, setMigration] = useState<{
+    uploaded: number;
+    failed: number;
+  } | null>(null);
+  const migrationStarted = useRef(false);
+  useEffect(() => {
+    if (!pro || migrationStarted.current) return;
+    migrationStarted.current = true;
+    void (async () => {
+      let uploaded = 0;
+      let failed = 0;
+      for (const row of await listDrawings()) {
+        if (row.cloudId) continue;
+        try {
+          const file = new File([row.data], row.name);
+          if (await isEmptyDxf(file)) continue;
+          const saved = await uploadCloudDrawing(file, { checkpoint: true });
+          await setDrawingCloudId(row.id, saved.id);
+          // A slot already open on this row keeps saving into the same
+          // cloud drawing instead of creating a second one.
+          for (const s of slots.current.values())
+            if (s.localId === row.id && !s.cloudId) s.cloudId = saved.id;
+          uploaded++;
+        } catch (e) {
+          console.error('[cloud] local migration failed', e);
+          failed++;
+        }
+      }
+      if (uploaded || failed) {
+        track('cloud_migrate_local', { uploaded, failed });
+        setRecent(await listDrawings());
+        void queryClient.invalidateQueries({ queryKey: CLOUD_QUERY_KEY });
+      }
+      setMigration({ uploaded, failed });
+    })();
+  }, [pro, queryClient]);
 
   const slot = useCallback((name: string) => {
     let s = slots.current.get(name);
@@ -263,11 +308,12 @@ export function useEditorFiles() {
             : file;
         setImportPhase('opening');
         let b: EditorBridge | null = null;
-        for (let waited = 0; waited < READY_WAIT; waited += 250) {
+        // Wait as long as the editor itself may still finish loading.
+        for (let waited = 0; waited < READY_GIVE_UP; waited += 250) {
           if (controller.signal.aborted)
             throw new DrawingImportError('cancelled');
           b = bridge.current;
-          if (b?.ready()) break;
+          if (b?.ready() || b?.loadState()?.error) break;
           await new Promise((r) => setTimeout(r, 250));
         }
         if (!b?.ready()) throw new DrawingImportError('not_ready');
@@ -327,14 +373,53 @@ export function useEditorFiles() {
           lastInput.current = Date.now();
         },
       });
+      setEditorError(null);
       const started = Date.now();
-      const checkReady = () => {
-        if (bridge.current?.ready()) {
-          track('online_editor_ready', { duration_ms: Date.now() - started });
-        } else if (Date.now() - started < READY_WAIT) return;
-        else track('online_editor_failed', { reason: 'timeout' });
+      let reportedSlow = false;
+      let wasHidden = document.visibilityState === 'hidden';
+      const stop = () => {
         if (readyTimer.current) clearInterval(readyTimer.current);
         readyTimer.current = null;
+      };
+      // The editor is ~11 MB: on slow connections it takes well over 30s,
+      // which used to be reported as a failure. Now: a real loader error is
+      // reported at once, a slow load is noted at READY_SLOW and keeps
+      // going, and only READY_GIVE_UP without progress to ready is a timeout.
+      const checkReady = () => {
+        const b = bridge.current;
+        const elapsed = Date.now() - started;
+        if (document.visibilityState === 'hidden') wasHidden = true;
+        if (b?.ready()) {
+          track('online_editor_ready', {
+            duration_ms: elapsed,
+            ...(reportedSlow && { slow: 1 }),
+          });
+          return stop();
+        }
+        const load = b?.loadState() ?? null;
+        const detail = {
+          stage: load?.stage ?? 'unknown',
+          pct: load ? Math.round((100 * load.loaded) / load.total) : -1,
+          hidden: wasHidden ? 1 : 0,
+        };
+        if (load?.error) {
+          track('online_editor_failed', {
+            ...detail,
+            reason: load.error.stage,
+            message: load.error.message,
+          });
+          setEditorError(load.error.stage);
+          return stop();
+        }
+        if (!reportedSlow && elapsed >= READY_SLOW) {
+          reportedSlow = true;
+          track('online_editor_slow', detail);
+        }
+        if (elapsed >= READY_GIVE_UP) {
+          track('online_editor_failed', { ...detail, reason: 'timeout' });
+          setEditorError('timeout');
+          stop();
+        }
       };
       readyTimer.current = setInterval(checkReady, 250);
       checkReady();
@@ -414,6 +499,7 @@ export function useEditorFiles() {
     importPhase,
     importError,
     importedDwg,
+    editorError,
     cancelImport: () => importController.current?.abort(),
     onFrameLoad,
     recent,
@@ -427,6 +513,7 @@ export function useEditorFiles() {
     cloudLoadFailed: signedIn && cloudQuery.isError,
     retryCloud: cloudQuery.refetch,
     pro,
+    migration,
     hasDrawing,
     cloud: cloudQuery.data?.items ?? [],
     cloudSavedAt,
