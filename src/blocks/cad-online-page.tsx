@@ -24,6 +24,7 @@ import { getLocale } from '@/paraglide/runtime.js';
 import { useEditorFiles } from '@/hooks/use-editor-files';
 import { CloudDrawingsDialog } from '@/blocks/cloud-drawings-dialog';
 import { CloudActions, EditorFilesBar } from '@/blocks/editor-files-bar';
+import { OnlineOnboarding } from '@/blocks/online-onboarding';
 import { ProUpsellDialog } from '@/blocks/pro-upsell-dialog';
 import { CodeBlock } from '@/components/code-block';
 
@@ -35,6 +36,10 @@ const PHONE_FULLSCREEN_MIN_HEIGHT = 480;
 const BOTTOM_ANCHOR = 'ins.adsbygoogle[data-anchor-status]';
 const ANCHOR_HANDLE_HEIGHT = 30;
 const RECENT_FILES_CLEARANCE = 64;
+// First-run guide: seen flag, and the drawing "Open a sample" loads.
+const ONBOARDING_KEY = 'cadcraft.online_onboarding_done';
+const SAMPLE_DRAWING = '/examples/solidcraft-vs-cadcraft/mounting-plate.dxf';
+const SAMPLE_NAME = 'sample-mounting-plate.dxf';
 // After checkout, re-check Pro every 3s for up to 30s.
 const WELCOME_PRO_CHECKS = 10;
 
@@ -155,7 +160,53 @@ export function CadOnlinePage() {
       : graphicsFailure
         ? m['cad.online.editor_failed_graphics']()
         : m['cad.online.editor_failed_network']();
+  // First-run guide: assume seen until the client checks, so returning
+  // users (and SSR) never get a flash of it.
+  const [onboardingDone, setOnboardingDone] = useState(true);
+  const [openingSample, setOpeningSample] = useState(false);
+  useEffect(() => {
+    try {
+      setOnboardingDone(!!localStorage.getItem(ONBOARDING_KEY));
+    } catch {
+      setOnboardingDone(false);
+    }
+  }, []);
+  const showOnboarding =
+    !onboardingDone &&
+    files.editorReady &&
+    files.recentLoaded &&
+    files.recent.length === 0 &&
+    !files.hasDrawing &&
+    !files.importPhase &&
+    !files.editorError;
+  useEffect(() => {
+    if (showOnboarding) track('online_onboarding_view');
+  }, [showOnboarding]);
+  const finishOnboarding = (action: string) => {
+    track('online_onboarding_action', { action });
+    setOnboardingDone(true);
+    try {
+      localStorage.setItem(ONBOARDING_KEY, '1');
+    } catch {}
+  };
+  const openSample = async () => {
+    setOpeningSample(true);
+    try {
+      const res = await fetch(SAMPLE_DRAWING);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const file = new File([await res.blob()], SAMPLE_NAME);
+      // Don't pitch cloud saving for a drawing that isn't theirs.
+      setCloudPromptDismissed(true);
+      if (await openFile(file)) finishOnboarding('sample');
+    } catch (e) {
+      console.error('[onboarding] sample failed', e);
+      track('online_onboarding_action', { action: 'sample_failed' });
+    } finally {
+      setOpeningSample(false);
+    }
+  };
   const showEditorStatus =
+    showOnboarding ||
     !!editorFailure ||
     showCloudLoadWarning ||
     showCloudPrompt ||
@@ -197,6 +248,7 @@ export function CadOnlinePage() {
     }
     const token = params.get('share');
     if (!token) return;
+    setOnboardingDone(true); // they came to see a specific drawing
     track('cloud_share_open');
     downloadSharedDrawing(token)
       .then(openFile)
@@ -516,6 +568,18 @@ export function CadOnlinePage() {
                   </button>
                 )}
               </div>
+            )}
+            {showOnboarding && (
+              <OnlineOnboarding
+                opening={openingSample}
+                onOpenSample={() => void openSample()}
+                onOpenFile={() => {
+                  finishOnboarding('open_file');
+                  importInput.current?.click();
+                }}
+                onTutorials={() => finishOnboarding('tutorials')}
+                onDismiss={() => finishOnboarding('dismiss')}
+              />
             )}
             {editorFailure && (
               <p

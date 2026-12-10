@@ -3,6 +3,9 @@ import { useRouterState } from '@tanstack/react-router';
 
 import { track, trackPageView } from '@/lib/track';
 
+/** Window event fired on every desktop download click: `{ platform }`. */
+export const DOWNLOAD_EVENT = 'cadcraft:download';
+
 const PLATFORMS: [RegExp, string][] = [
   [/\.msi$|windows/i, 'windows'],
   [/\.dmg$|macos/i, 'macos'],
@@ -51,7 +54,12 @@ export function PageViewTracker() {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href]');
       const event = a && linkEvent(a.getAttribute('href') || '');
-      if (event) track(...event);
+      if (!event) return;
+      track(...event);
+      if (event[0] === 'download_click')
+        window.dispatchEvent(
+          new CustomEvent(DOWNLOAD_EVENT, { detail: event[1] })
+        );
     };
     // Capture phase so links that navigate away are still counted.
     document.addEventListener('click', onClick, true);

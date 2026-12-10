@@ -26,6 +26,7 @@ import { siteLanguages } from '@/lib/site-languages';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
+import { DownloadNextSteps } from '@/blocks/download-next-steps';
 import { Ads } from '@/components/analytics/ads';
 import { Clarity } from '@/components/analytics/clarity';
 import { GoogleAnalytics } from '@/components/analytics/google-analytics';
@@ -135,6 +136,7 @@ function RootComponent() {
         <GoogleOneTap />
         <PurchaseTracker />
         <PageViewTracker />
+        <DownloadNextSteps />
         {analytics?.gaId ? (
           <GoogleAnalytics measurementId={analytics.gaId} />
         ) : null}

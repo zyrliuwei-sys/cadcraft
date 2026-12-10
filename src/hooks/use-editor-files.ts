@@ -85,6 +85,9 @@ export function useEditorFiles() {
   const [importedDwg, setImportedDwg] = useState<string | null>(null);
   /** Why the editor failed to load (loader stage or 'timeout'), else null. */
   const [editorError, setEditorError] = useState<string | null>(null);
+  const [editorReady, setEditorReady] = useState(false);
+  // False until this browser's stored drawings have been read once.
+  const [recentLoaded, setRecentLoaded] = useState(false);
   const importController = useRef<AbortController | null>(null);
   const readyTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -113,7 +116,10 @@ export function useEditorFiles() {
   proRef.current = pro;
 
   useEffect(() => {
-    listDrawings().then(setRecent);
+    listDrawings().then((rows) => {
+      setRecent(rows);
+      setRecentLoaded(true);
+    });
   }, []);
 
   // Pro: drawings auto-saved in this browser before upgrading (or on a
@@ -374,6 +380,7 @@ export function useEditorFiles() {
         },
       });
       setEditorError(null);
+      setEditorReady(false);
       const started = Date.now();
       let reportedSlow = false;
       let wasHidden = document.visibilityState === 'hidden';
@@ -394,6 +401,7 @@ export function useEditorFiles() {
             duration_ms: elapsed,
             ...(reportedSlow && { slow: 1 }),
           });
+          setEditorReady(true);
           return stop();
         }
         const load = b?.loadState() ?? null;
@@ -500,6 +508,8 @@ export function useEditorFiles() {
     importError,
     importedDwg,
     editorError,
+    editorReady,
+    recentLoaded,
     cancelImport: () => importController.current?.abort(),
     onFrameLoad,
     recent,
