@@ -28,9 +28,11 @@ export const italianLanguageGroups = [
   '/contact',
 ];
 const allGroups = [...languageGroups, ...italianLanguageGroups];
+// Deep pages ship in Italian and Brazilian Portuguese; German has core pages only.
+const deepLanguages = ['en', 'it-IT', 'pt-BR'];
 const groupTargets = (group) =>
   italianLanguageGroups.includes(group)
-    ? languageTargets.slice(0, 2)
+    ? languageTargets.filter(([lang]) => deepLanguages.includes(lang))
     : languageTargets;
 const urlPath = (prefix, page) => prefix + (page === '/' ? '/' : page);
 function attributes(tag) {
@@ -146,8 +148,8 @@ export function checkLanguagePage(html, path) {
     for (const [target, fallback] of [
       [prefix + '/online', '/online'],
       [prefix + '/download', '/download'],
-      locale === 'it-IT'
-        ? ['/it/tutorials', '/tutorials']
+      deepLanguages.includes(locale)
+        ? [prefix + '/tutorials', '/tutorials']
         : ['/tutorials', prefix + '/tutorials'],
     ]) {
       if (!hrefs.includes(target) || hrefs.includes(fallback))
@@ -215,7 +217,7 @@ export function checkLanguageSitemap(xml) {
   );
   const expectedTranslated =
     languageGroups.length * (languageTargets.length - 1) +
-    italianLanguageGroups.length;
+    italianLanguageGroups.length * (deepLanguages.length - 1);
   if (translated.length !== expectedTranslated)
     errors.push(
       `sitemap: expected exactly ${expectedTranslated} translated URLs, found ${translated.length}`

@@ -1,0 +1,51 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Tutorial CADCraft: layers (camadas)',
+  description:
+    'Configure layers, atribua as propriedades do desenho e controle o que aparece na tela e no PDF.',
+  updated_at: '2026-12-11',
+};
+
+<Link href="/tutorials">Voltar aos tutoriais do CADCraft</Link>
+
+Um layer (camada) diz a quem lê para que serve cada linha. Em uma planta, um contorno, um eixo, uma cota e uma nota podem ser feitos com geometria parecida. Com layers separados, você mostra as informações certas em cada vista do desenho e muda de uma vez a aparência de muitos objetos. Nesta lição você monta o desenho de uma peça simples com layers que pode conferir, editar e imprimir. Comece com um desenho novo ou com uma cópia de um DXF existente.
+
+## Abra os controles de layers
+
+Cole o comando na linha de comando do CADCraft e pressione Enter. Você também pode abrir os controles de layers pela interface do app desktop.
+
+<CodeBlock code="LAYER" />
+
+Leia a tabela de layers existente antes de adicionar algo. Todo desenho já tem o layer 0. Arquivos importados podem ter nomes escolhidos pelo autor ou pelo programa que os exportou. O layer atual define onde os novos objetos são criados. Selecionar uma linha da lista serve para conferi-la: verifique se ela também está definida como atual quando quiser desenhar naquele layer.
+
+## Configure o desenho de uma peça pequena
+
+Crie quatro layers chamados OUTLINE, CENTER, DIM e NOTES. Use nomes que expliquem a função para quem abre o desenho pela primeira vez. Torne OUTLINE o layer atual e desenhe uma placa retangular. Dê ao CENTER uma cor ou um tipo de linha fácil de reconhecer e desenhe um eixo horizontal de referência no meio da placa. Coloque as cotas no DIM e o texto no NOTES.
+
+Desenhe o eixo de referência como uma linha de verdade, para que o exercício separe o layer dele do layer do contorno. Você pode atribuir uma cor a uma única linha, mas neste exercício deixe cor e espessura de linha como ByLayer. Assim, ao mudar a cor de um layer, todos os objetos dele mudam de uma vez. A cor ajuda a reconhecer os grupos na tela. Confira o PDF exportado separadamente, porque estilos de impressão e configurações monocromáticas podem mudar o resultado impresso.
+
+Não escolha layers só pela cor. Dois layers diferentes podem ter a mesma cor, e uma impressão pode deixar preto todo layer visível. Para saber em qual layer está uma linha existente, selecione-a e confira as propriedades. Se o contorno da placa foi parar no CENTER por engano, mova-o para OUTLINE nas propriedades do objeto. Tornar OUTLINE o layer atual só afeta o que você desenhar depois e deixa a linha existente onde está.
+
+## Teste visibilidade e proteção contra edição
+
+Desligue o NOTES para ver se a placa e as cotas ainda fazem sentido sem anotações. Ligue de novo antes de salvar. Repita o teste com cada categoria para descobrir um eixo que caiu por engano no layer do contorno. Se sumir um objeto que você não esperava, normalmente o layer dele não é o que você imaginava.
+
+Bloquear um layer serve para outra coisa. Mantenha o contorno visível enquanto edita notas ou cotas e bloqueie o layer do contorno para protegê-lo de alterações acidentais. Desbloqueie quando precisar mudar a placa. Se um objeto está visível mas não aceita edição, confira o bloqueio do layer antes de tentar outro comando.
+
+Congelar é outro controle de visibilidade. Modelos de desenho existentes podem usá-lo quando há muitos layers de referência, e os layouts podem ter visibilidade própria em cada viewport. Neste exercício, comece pelo simples ligar/desligar, para saber o que estará presente no espaço modelo. Se o desenho aparecer diferente em um layout, confira a viewport e as substituições dela antes de mudar as configurações globais dos layers.
+
+## Confira as linhas no tamanho de impressão
+
+Quando a norma de desenho permitir, use um contorno mais grosso e linhas mais finas para cotas e eixos. Na tela, o desenho ocupa o espaço da vista atual. Um eixo tracejado que parece certo com zoom pode virar uma fileira de pontinhos na escala da prancha. Confira o tipo de linha e a escala em um PDF de teste, no formato que o leitor vai usar.
+
+Se uma linha tem cor ou espessura fixa, mudar o layer pode parecer não ter efeito. Confira as propriedades dela, volte para ByLayer as que interessam e repita o teste. Diferenças entre materiais também podem sumir se o PDF for impresso com uma única substituição. Exporte um teste pequeno antes de configurar todas as pranchas.
+
+Ao passar o arquivo para outra pessoa, diga quais layers ela precisa e deixe o desenho com uma visibilidade legível. Se enviar só um PDF, inclua os layers de referência ou de anotação úteis para quem recebe. Para um DXF, salve uma cópia nova e reabra para confirmar que o layer atual, a geometria visível e as cores continuam como o esperado.
+
+## Confira o resultado
+
+Selecione um objeto de cada categoria e confira o nome do layer. Oculte NOTES e CENTER um de cada vez e depois restaure a visibilidade prevista. Bloqueie e desbloqueie OUTLINE uma vez e confirme que, depois de desbloquear, o desenho continua editável. Salve o resultado como DXF e compare o desenho reaberto com a cópia de trabalho. Essa conferência rápida encontra objetos fora do lugar e ajuda a criar modelos que outras pessoas também entendem.
+
+Continue com as <Link href="/tutorials/dimensions">cotas</Link> e a <Link href="/tutorials/plot-to-pdf">impressão em PDF</Link> para confirmar que as escolhas de layers funcionam em uma prancha pronta.

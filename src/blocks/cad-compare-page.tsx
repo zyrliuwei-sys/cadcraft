@@ -20,6 +20,7 @@ import { Reveal } from '@/components/reveal';
 export function CadComparePage() {
   const locale = getLocale();
   const italian = locale === 'it-IT';
+  const portuguese = locale === 'pt-BR';
   const cadcraftPriceText = cadcraftPriceTextFor(locale);
   const rows = [
     {
@@ -194,6 +195,37 @@ export function CadComparePage() {
               . Prima di scegliere, apri la stessa tavola in ciascun programma e
               controlla quote, tratteggi e spessori su un PDF A3 alla scala di
               consegna.
+            </p>
+          </div>
+        )}
+        {portuguese && (
+          <div className="mt-5 space-y-2 text-sm">
+            <h3 className="font-display text-lg font-semibold">
+              Alternativas para desenho técnico no Brasil
+            </h3>
+            <p>
+              Para um escritório que trabalha principalmente em 2D e troca DWG
+              com clientes, compare também o AutoCAD LT. O preço em reais, os
+              impostos e a renovação aparecem na{' '}
+              <a
+                href="https://www.autodesk.com/br/products/autocad/compare"
+                className="text-signal-ink underline"
+              >
+                comparação da Autodesk Brasil
+              </a>
+              .
+            </p>
+            <p>
+              Se você só precisa de DXF 2D, também pode avaliar o{' '}
+              <a
+                href="https://librecad.org/"
+                className="text-signal-ink underline"
+              >
+                LibreCAD
+              </a>
+              . Antes de escolher, abra a mesma prancha em cada programa e
+              confira cotas, hachuras e espessuras em um PDF A3 na escala de
+              entrega.
             </p>
           </div>
         )}

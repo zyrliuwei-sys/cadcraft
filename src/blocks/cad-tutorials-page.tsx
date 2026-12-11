@@ -25,8 +25,44 @@ function Note({ children }: { children: ReactNode }) {
   );
 }
 
+const commandTutorials = {
+  en: {
+    title: 'Command tutorials',
+    englishOnly: '',
+    layers: 'Layers',
+    dimensions: 'Dimensions',
+    blocks: 'Blocks',
+    hatch: 'Hatch',
+    plot: 'Plot to PDF',
+    dxf: 'Open a DXF file',
+  },
+  'it-IT': {
+    title: 'Esercizi per comando',
+    englishOnly: 'Le guide ai singoli comandi sono disponibili in inglese.',
+    layers: 'Gestire i livelli',
+    dimensions: 'Inserire le quote',
+    blocks: 'Creare e inserire blocchi',
+    hatch: 'Applicare un tratteggio',
+    plot: 'Stampare in PDF',
+    dxf: 'Aprire un file DXF',
+  },
+  'pt-BR': {
+    title: 'Exercícios por comando',
+    englishOnly: 'Os guias de cada comando estão disponíveis em inglês.',
+    layers: 'Organizar layers',
+    dimensions: 'Inserir cotas',
+    blocks: 'Criar e inserir blocos',
+    hatch: 'Aplicar hachuras',
+    plot: 'Imprimir em PDF',
+    dxf: 'Abrir um arquivo DXF',
+  },
+};
+
 export function CadTutorialsPage() {
-  const italian = getLocale() === 'it-IT';
+  const locale = getLocale();
+  const cmd =
+    commandTutorials[locale as keyof typeof commandTutorials] ??
+    commandTutorials.en;
   const lessons: { title: string; body: ReactNode }[] = [
     {
       title: m['cad.tut.l1_title'](),
@@ -193,45 +229,28 @@ export function CadTutorialsPage() {
             </DocSection>
           </Fragment>
         ))}
-        <DocSection
-          id="command-tutorials"
-          title={italian ? 'Esercizi per comando' : 'Command tutorials'}
-        >
-          {italian &&
-            pageLanguagePath('/tutorials/layers', 'it-IT') ===
-              '/tutorials/layers' && (
-              <p>Le guide ai singoli comandi sono disponibili in inglese.</p>
-            )}
+        <DocSection id="command-tutorials" title={cmd.title}>
+          {cmd.englishOnly &&
+            pageLanguagePath('/tutorials/layers', locale) ===
+              '/tutorials/layers' && <p>{cmd.englishOnly}</p>}
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <Link href="/tutorials/layers">
-                {italian ? 'Gestire i livelli' : 'Layers'}
-              </Link>
+              <Link href="/tutorials/layers">{cmd.layers}</Link>
             </li>
             <li>
-              <Link href="/tutorials/dimensions">
-                {italian ? 'Inserire le quote' : 'Dimensions'}
-              </Link>
+              <Link href="/tutorials/dimensions">{cmd.dimensions}</Link>
             </li>
             <li>
-              <Link href="/tutorials/blocks">
-                {italian ? 'Creare e inserire blocchi' : 'Blocks'}
-              </Link>
+              <Link href="/tutorials/blocks">{cmd.blocks}</Link>
             </li>
             <li>
-              <Link href="/tutorials/hatch">
-                {italian ? 'Applicare un tratteggio' : 'Hatch'}
-              </Link>
+              <Link href="/tutorials/hatch">{cmd.hatch}</Link>
             </li>
             <li>
-              <Link href="/tutorials/plot-to-pdf">
-                {italian ? 'Stampare in PDF' : 'Plot to PDF'}
-              </Link>
+              <Link href="/tutorials/plot-to-pdf">{cmd.plot}</Link>
             </li>
             <li>
-              <Link href="/tutorials/dxf-open">
-                {italian ? 'Aprire un file DXF' : 'Open a DXF file'}
-              </Link>
+              <Link href="/tutorials/dxf-open">{cmd.dxf}</Link>
             </li>
           </ul>
         </DocSection>

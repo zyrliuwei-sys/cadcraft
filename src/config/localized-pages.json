@@ -15,6 +15,21 @@
       "/tutorials/dxf-open",
       "/about",
       "/contact"
+    ],
+    "pt-BR": [
+      "/dwg-to-pdf",
+      "/vs-autocad",
+      "/cadcraft-cli",
+      "/pricing",
+      "/tutorials",
+      "/tutorials/layers",
+      "/tutorials/dimensions",
+      "/tutorials/blocks",
+      "/tutorials/hatch",
+      "/tutorials/plot-to-pdf",
+      "/tutorials/dxf-open",
+      "/about",
+      "/contact"
     ]
   }
 }

@@ -15,11 +15,9 @@ import {
 import { Link } from '@/core/i18n/navigation';
 import { CADCRAFT_VERSION, cadcraftLinks } from '@/config/cadcraft';
 import { cadcraftPriceText } from '@/config/cadcraft-pricing';
-import { siteAuthor } from '@/config/site-author';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
-import { getLocale } from '@/paraglide/runtime.js';
 import { HomeBannerAd } from '@/blocks/home-ads';
 import { HomeHeroActions } from '@/blocks/home-hero-actions';
 import { CodeBlock } from '@/components/code-block';
@@ -381,9 +379,9 @@ export function CadMarquee() {
   );
 }
 
-/* --------------------------------------------------------------- ArtCraft */
+/* ------------------------------------------------------------ Open source */
 
-export function CadArtCraft() {
+export function CadOpenSource() {
   const rows: { k: string; v: string; href?: string }[] = [
     {
       k: m['home.artcraft.k_developer'](),
@@ -397,17 +395,8 @@ export function CadArtCraft() {
     {
       k: m['home.artcraft.k_installer'](),
       v: m['home.artcraft.v_installer'](),
-      href: cadcraftLinks.launcher,
+      href: cadcraftLinks.releases,
     },
-    ...(getLocale() === 'it-IT'
-      ? []
-      : [
-          {
-            k: m['home.artcraft.k_official'](),
-            v: 'getartcraft.com/apps/cadcraft',
-            href: cadcraftLinks.official,
-          },
-        ]),
   ];
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
@@ -872,7 +861,7 @@ export function faqItems(): [string, string][] {
     [m['cad.faq.q5'](), m['cad.faq.a5']()],
     [m['home.faq.q9'](), m['home.faq.a9']()],
     [m['cad.faq.q6'](), m['cad.faq.a6']()],
-    [m['cad.faq.q7'](), m['cad.faq.a7']({ author: siteAuthor.name })],
+    [m['cad.faq.q7'](), m['cad.faq.a7']()],
   ];
 }
 

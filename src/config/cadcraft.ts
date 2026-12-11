@@ -9,7 +9,6 @@ export const cadcraftLinks = {
   repo: REPO,
   wiki: `${REPO}/wiki`,
   releases: `${REPO}/releases/tag/v${CADCRAFT_VERSION}`,
-  official: 'https://getartcraft.com/apps/cadcraft',
   launcher: 'https://github.com/storytold/craft-launcher/releases/latest',
   checksums: `${RELEASE}/SHA256SUMS.txt`,
   windows: `${RELEASE}/cadcraft-${CADCRAFT_VERSION}-windows-x64.msi`,

@@ -10,7 +10,6 @@ import { getLocale } from '@/paraglide/runtime.js';
 import { Blog } from '@/blocks/blog';
 import {
   CadAgents,
-  CadArtCraft,
   CadCompareTeaser,
   CadCta,
   CadDownload,
@@ -19,6 +18,7 @@ import {
   CadHero,
   CadLearn,
   CadMarquee,
+  CadOpenSource,
   CadTitleBlock,
   CadWhatIs,
   faqItems,
@@ -143,7 +143,7 @@ function HomePage() {
         <HomeNativeAd />
         <CadFeatures />
         <CadMarquee />
-        <CadArtCraft />
+        <CadOpenSource />
         <CadAgents />
         <CadCompareTeaser />
         <CadDownload />

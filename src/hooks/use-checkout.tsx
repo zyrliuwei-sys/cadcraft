@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 
 import { useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
-import { formatItalianUsd } from '@/config/cadcraft-pricing';
+import { localUsdFormatter } from '@/config/cadcraft-pricing';
 import { getPricingProduct } from '@/config/pricing';
 import { apiPost } from '@/lib/api-client';
 import {
@@ -41,19 +41,20 @@ type Context = { source: string; returnTo: string };
 
 function catalogPlan(productId: string): PricingPlan | null {
   const p = getPricingProduct(productId);
-  const italianCadPro =
-    getLocale() === 'it-IT' &&
+  const localFormat = localUsdFormatter(getLocale());
+  const localCadPro =
+    localFormat &&
     (productId === 'cad_pro_monthly' || productId === 'cad_pro_yearly');
   return p
     ? {
         id: p.productId,
         productId: p.productId,
-        name: italianCadPro
+        name: localCadPro
           ? `Pro · ${p.plan?.interval === 'year' ? m['cad.pricing.yearly']() : m['cad.pricing.monthly']()}`
           : p.planName,
         productName: p.productName,
-        price: italianCadPro
-          ? formatItalianUsd(p.priceInCents)
+        price: localCadPro
+          ? localFormat(p.priceInCents)
           : new Intl.NumberFormat('en-US', {
               style: 'currency',
               currency: p.currency,

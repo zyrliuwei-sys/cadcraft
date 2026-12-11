@@ -90,22 +90,29 @@ test('only the five shipped page groups get four reciprocal variants, preserving
   }
 });
 
-test('staged Italian routes have three alternates and other switcher targets fall back', () => {
+test('staged Italian and Portuguese routes have three alternates and German falls back', () => {
   for (const path of italianLanguageGroups) {
     const localized = '/it' + path;
-    assert.equal(
-      localizeUrl(new URL(path, SITE_URL), { locale: 'it-IT' }).pathname,
-      localized
-    );
-    assert.equal(deLocalizeUrl(new URL(localized, SITE_URL)).pathname, path);
-    for (const locale of ['pt-BR', 'de-DE'] as const) {
+    const portuguese = '/pt' + path;
+    for (const [locale, url] of [
+      ['it-IT', localized],
+      ['pt-BR', portuguese],
+    ] as const) {
+      assert.equal(
+        localizeUrl(new URL(path, SITE_URL), { locale }).pathname,
+        url
+      );
+      assert.equal(deLocalizeUrl(new URL(url, SITE_URL)).pathname, path);
+      assert.equal(pageLanguagePath(path, locale), url);
+    }
+    for (const locale of ['de-DE'] as const) {
       assert.equal(pageLanguagePath(path, locale), path);
       assert.equal(
         localizeUrl(new URL(path, SITE_URL), { locale }).pathname,
         path
       );
     }
-    for (const locale of ['it-IT', 'en'] as const) {
+    for (const locale of ['it-IT', 'pt-BR', 'en'] as const) {
       assert.deepEqual(
         pageHead({ path, locale, title: 'T', description: 'D' })
           .links.filter((link) => 'hrefLang' in link)
@@ -113,6 +120,7 @@ test('staged Italian routes have three alternates and other switcher targets fal
         [
           ['en', SITE_URL + path],
           ['it-IT', SITE_URL + localized],
+          ['pt-BR', SITE_URL + portuguese],
           ['x-default', SITE_URL + path],
         ]
       );
@@ -125,12 +133,8 @@ test('staged Italian routes have three alternates and other switcher targets fal
 
 test('checkout cancellation returns to the available pricing page in the original language', () => {
   assert.equal(checkoutCancelPath('/it/online?pro=welcome'), '/it/pricing');
-  for (const path of [
-    '/online',
-    '/pt/online',
-    '/de/online',
-    '/settings/billing',
-  ]) {
+  assert.equal(checkoutCancelPath('/pt/online?pro=welcome'), '/pt/pricing');
+  for (const path of ['/online', '/de/online', '/settings/billing']) {
     assert.equal(checkoutCancelPath(path), '/pricing');
   }
 });
@@ -225,8 +229,11 @@ test('translated messages cover the full shared templates and preserve numeric f
         assert.ok(dict[m[1]], locale + ' ' + m[1]);
     }
     for (const [key, value] of Object.entries(dict) as [string, string][]) {
-      // The Italian AutoCAD comparison uses the published EUR list price.
-      if (locale !== 'it-IT' || key !== 'cad.cmp.row_price_ac')
+      // Italian uses the EUR list price; Portuguese writes 2.000 for 2,000.
+      if (
+        !['it-IT', 'pt-BR'].includes(locale) ||
+        key !== 'cad.cmp.row_price_ac'
+      )
         assert.deepEqual(numbers(value), numbers(en[key]), locale + ' ' + key);
       assert.deepEqual(fields(value), fields(en[key]), locale + ' ' + key);
       if (
@@ -264,7 +271,7 @@ test('translated messages cover the full shared templates and preserve numeric f
   }
   assert.equal(
     en['common.metadata.title'],
-    'CADCraft: Free Open-Source AutoCAD Alternative | ArtCraft CADCraft'
+    'CADCraft: Free Open-Source AutoCAD Alternative | Online & Desktop'
   );
   assert.equal(
     en['home.hero.title'],

@@ -96,6 +96,12 @@ function entryXml(e: Entry): string {
           lastModified = italianPagesUpdated[e.path];
         else if (localizedPages.staged['it-IT'].includes(e.path))
           lastModified = '2026-12-01';
+      } else if (
+        loc === 'pt-BR' &&
+        localizedPages.staged['pt-BR'].includes(e.path)
+      ) {
+        // Portuguese deep pages shipped 2026-12-11.
+        lastModified = '2026-12-11';
       }
       return [
         '  <url>',

@@ -1,0 +1,47 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Tutorial CADCraft: hachuras',
+  description:
+    'Preencha áreas fechadas, controle a detecção de ilhas e resolva problemas de contorno e de escala do padrão de hachura.',
+  updated_at: '2026-12-11',
+};
+
+<Link href="/tutorials">Voltar aos tutoriais do CADCraft</Link>
+
+Uma hachura separa uma área do que está em volta. Ela pode indicar o material em um corte, destacar um ambiente em uma planta ou ressaltar a parte de um detalhe que precisa de revisão. Comece com um contorno fechado e deixe a hachura fácil de conferir no tamanho de impressão previsto. Neste exercício você usa uma placa retangular com um único furo circular, para conferir o resultado sem precisar adivinhar onde a hachura deve terminar.
+
+## Prepare o contorno
+
+Em um desenho novo, crie um retângulo e posicione um círculo bem dentro dele. Escolha medidas que deixem o círculo interno claramente separado do retângulo na tela. Trabalhe com geometria plana no espaço modelo. Se usar um arquivo existente, trabalhe em uma cópia e isole a parte que interessa antes de testar a hachura. Um desenho grande pode ter muitos contornos possíveis, inclusive objetos em layers que você costuma ignorar.
+
+Confirme que o retângulo forma um laço fechado. Uma polilinha retangular é um bom ponto de partida. Quatro linhas separadas podem definir a mesma forma, desde que as extremidades coincidam. Uma pequena abertura pode parecer fechada em certo nível de zoom e impedir que a busca encontre a área esperada. Aproxime os cantos e use o snap de extremidade para consertar os lados. Evite segmentos sobrepostos no perímetro e mantenha o círculo longe do contorno externo.
+
+## Escolha um ponto e confira a ilha
+
+Inicie o comando de hachura. Escolha a opção de selecionar um ponto interno, defina um preenchimento sólido para ter um primeiro teste claro e clique dentro do retângulo e fora do círculo. Confira a prévia ou a hachura obtida antes de seguir.
+
+<CodeBlock code="HATCH" />
+
+O círculo é uma ilha dentro da área selecionada. O resultado esperado preenche o retângulo em volta do círculo e deixa o furo vazio. Se você clicar dentro do círculo, descreve outra área. Se as duas áreas forem preenchidas ou a hachura sair muito do retângulo, desfaça e confira o contorno selecionado e o comportamento atual das ilhas. Teste primeiro com a forma simples, mesmo que o desenho real tenha uma abertura mais complexa.
+
+Se uma hachura cobrir linhas importantes, coloque as hachuras em um layer próprio e use, quando disponíveis, os controles de ordem de exibição e de impressão do desenho. Assim você pode ocultar o preenchimento temporariamente enquanto confere a geometria ou as cotas. Não oculte geometria essencial para fugir de uma sobreposição acidental. Confira a página exportada para ver quais informações continuam legíveis.
+
+## Escolha o padrão na escala de impressão
+
+Quando o preenchimento sólido estiver certo, passe para um padrão adequado ao documento. Linhas diagonais muito juntas podem fazer um detalhe pequeno parecer sólido, enquanto linhas espaçadas podem quase sumir em uma área estreita. Comece com uma escala que mostre várias linhas visíveis atravessando a área. Compare o resultado com outras hachuras próximas na mesma escala do desenho. Se a direção cobrir os contornos ou lembrar outro material, ajuste o ângulo.
+
+Em cortes, dê ao contorno externo uma espessura de linha suficiente para se destacar da hachura. As normas do projeto podem definir um padrão, incluindo ângulo e espaçamento: nesse caso, siga-as. Em um esquema informal, você pode usar preenchimento sólido ou um padrão mais simples para deixar clara a relação entre as partes. Confira o PDF no formato de página previsto, porque o zoom no espaço modelo pode fazer o espaçamento parecer bem diferente.
+
+Mantenha a origem do padrão consistente se áreas separadas precisam se alinhar visualmente. A fase do padrão importa quando uma superfície contínua é interrompida por uma abertura ou dividida em um detalhe. Se não houver norma para os padrões, confira a coerência entre partes vizinhas, para que a hachura continue reconhecível de uma prancha para outra. Confira tanto uma área pequena típica quanto a maior.
+
+## Resolva os problemas mais comuns
+
+Uma área que não preenche pode vir de uma abertura no contorno, de um lado sobreposto, do ponto interno errado ou de uma densidade que deixa o padrão praticamente invisível. Troque temporariamente para preenchimento sólido para conferir o contorno. Se o sólido funcionar, ajuste as configurações do padrão. Se não funcionar, isole o contorno e confira as interseções. Em um desenho importado, confira também a elevação (coordenada Z) e o plano dos objetos selecionados antes de redesenhá-los.
+
+Teste a edição de um contorno em uma versão do desenho que você possa descartar e veja se a hachura acompanha a mudança. A associatividade depende de como a hachura foi criada ou importada. Se contorno e hachura se separarem, recrie o preenchimento no contorno correto e confira de novo. Reabra o DXF salvo ao trocar o resultado com outro programa CAD, porque definições de padrões e recursos não suportados podem aparecer de outro jeito.
+
+Na conferência final, oculte e mostre uma vez o layer da hachura, compare o contorno visível com a área preenchida e exporte um PDF de teste. Procure furos que faltam e preenchimentos que invadem o texto. Use a lição sobre <Link href="/tutorials/layers">layers</Link> para controlar esses elementos de forma independente e a de <Link href="/tutorials/plot-to-pdf">impressão em PDF</Link> para conferir o resultado impresso.
+
+Anote padrão, ângulo e escala se precisar repetir o resultado em outro desenho. Um layer com nome claro facilita achar a hachura quando outra pessoa abre o arquivo. Em um detalhe com várias partes, confira cada contorno de hachura com os contornos vizinhos visíveis, para que uma hachura não dê a impressão errada de que partes vizinhas são do mesmo material.

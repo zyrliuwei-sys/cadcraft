@@ -38,3 +38,8 @@ export function pageLanguagePath(path: string, locale: string) {
     pageLanguageVariants(path).find((v) => v.locale === locale)?.path ?? path
   );
 }
+
+/** Locales whose deeper pages (tutorials, pricing, compare, about…) are translated. */
+export function hasDeepPages(locale: string) {
+  return Boolean(staged[locale as SiteLanguage]?.length);
+}

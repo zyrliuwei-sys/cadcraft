@@ -1,0 +1,47 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Imprimir um desenho do CADCraft em PDF',
+  description:
+    'Escolha a área de impressão, o formato da folha e a escala e confira o PDF do CADCraft no tamanho de impressão previsto.',
+  updated_at: '2026-12-11',
+};
+
+<Link href="/tutorials">Voltar aos tutoriais do CADCraft</Link>
+
+A impressão gera uma página que outras pessoas podem conferir, imprimir ou anotar. Um desenho correto é só uma parte de um PDF correto: área, escala, visibilidade dos layers e configuração da página decidem o que o leitor vê. Nesta lição você usa um desenho pequeno com uma dimensão conhecida, para ter uma conferência independente do resultado. Abra uma cópia local do desenho no CADCraft desktop para usar os controles de impressão descritos aqui.
+
+## Prepare um teste
+
+Desenhe ou escolha um elemento que meça exatamente 100 unidades de desenho. Dê a ele uma cota legível e mantenha-o longe das bordas da folha. Coloque linhas de construção e notas internas em <Link href="/tutorials/layers">layers</Link> separados, para decidir o que imprimir. Se usar um documento existente, confira as unidades antes de definir uma escala no papel. Um desenho em que as unidades representam milímetros exige suposições diferentes de um em que representam polegadas.
+
+Abra a janela de impressão do modelo ou do layout atual e escolha um dispositivo de saída PDF entre os oferecidos pela sua versão.
+
+<CodeBlock code="PLOT" />
+
+Em um primeiro teste a partir do espaço modelo, escolha uma área de impressão que inclua a peça e as cotas. A extensão do desenho pode servir para um desenho organizado, mas se houver geometria isolada muito longe o desenho pode ficar bem menor. Use uma janela específica quando quiser um recorte controlado do espaço modelo. Use a área do layout para uma prancha montada e confira se ela contém a viewport e o carimbo certos.
+
+## Escolha uma escala que você possa conferir
+
+Escolha primeiro o formato e a orientação da folha. Uma folha na horizontal dá mais espaço a uma planta larga, mas um resultado centralizado ainda será cortado se as margens forem insuficientes. Neste ponto, a área a imprimir e a parte legível da folha precisam estar claras. Veja a prévia e confirme que as notas do perímetro ficam dentro da saída.
+
+Use o ajuste à página quando quem recebe precisa de uma visão geral legível. Para uma entrega em escala, defina a escala real de propósito. Por exemplo, um elemento de 100 mm impresso em 1:2 deve medir 50 mm em uma folha impressa corretamente. Uma opção de ajuste ou a janela da impressora podem redimensioná-lo depois da exportação. Confira o formato da página do PDF e imprima em tamanho real quando for medir com escalímetro. Adicione uma cota de referência se o leitor for interpretar medidas impressas.
+
+Tanto a viewport de um layout quanto a folha têm configurações de escala. Em um layout montado, defina a viewport na escala em que ela deve mostrar a geometria do modelo. Confirme que a própria folha é impressa no tamanho previsto. Depois de definir a escala da viewport, bloqueie-a se ela deve ficar fixa: um zoom posterior dentro de uma viewport desbloqueada pode mudar o modelo visível mesmo que a prancha ainda pareça bem montada.
+
+## Ajuste espessuras de linha e texto
+
+Espessuras de linha e cores de impressão decidem se um contorno se destaca de um eixo ou de uma hachura. Nas configurações de impressão, confira a opção de espessuras de linha e a tabela de estilos de impressão escolhida, se o desenho usar uma. Em uma impressão monocromática, confirme que as linhas que você distingue pela cor na tela continuam distinguíveis no papel pela espessura ou pelo padrão. Quando a norma pedir, deixe eixos e hachuras mais leves que os contornos principais.
+
+Veja o texto e os valores das cotas no tamanho normal de leitura. Fontes ausentes ou caracteres sem suporte podem mudar a impressão de um desenho importado. Faça um teste com as fontes que realmente existem no seu computador. Se o arquivo foi criado em outro editor, compare quando possível a exportação do CADCraft com um PDF do remetente. Isso é especialmente útil quando importam várias pranchas, tipos de linha especiais ou anotações muito próximas.
+
+Salve o PDF com um nome novo e abra-o em um leitor de PDF separado. Confira cantos, margens e moldura do desenho. Confirme que todas as pranchas ou áreas previstas estão lá. Em um desenho que será medido fisicamente, confira os valores com um escalímetro em uma impressão de teste em vez de confiar na porcentagem mostrada na tela.
+
+## Escolha o caminho de saída certo
+
+A ferramenta <Link href="/dwg-to-pdf">DWG para PDF</Link> é útil para converter rapidamente no navegador um DWG compatível. A saída é uma prova do espaço modelo, com os limites descritos na página da ferramenta. Use a impressão do app desktop quando o trabalho depende da configuração dos layouts, de escalas personalizadas ou de ajustes por prancha. Use o <Link href="/cadcraft-cli">guia da CLI</Link> para conversões repetíveis pela linha de comando. Uma prévia da CLI ajustada à extensão do modelo tem um objetivo diferente de uma prancha de layout preparada.
+
+Antes de compartilhar, confira o formato das páginas do PDF, a escala prevista, a legibilidade do texto e a presença das vistas necessárias. Guarde separadamente o desenho editável. Se a origem for um DXF, a lição sobre como <Link href="/tutorials/dxf-open">abrir um arquivo DXF</Link> ajuda a conferir o arquivo antes de gastar tempo com as configurações de impressão.
+
+Em um documento com vários layouts, anote a ordem e o formato previstos das pranchas antes de imprimir. Confira o número de páginas do PDF e verifique por amostragem um detalhe de cada layout. Uma página presente mas vazia normalmente indica uma área de impressão errada ou uma viewport vazia. Um desenho que preenche corretamente uma página ainda pode ser cortado em outra se as configurações de página forem diferentes.

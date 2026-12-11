@@ -1,0 +1,49 @@
+import { Link } from '@/core/i18n/navigation';
+import { CodeBlock } from '@/components/code-block';
+
+export const meta = {
+  title: 'Tutorial CADCraft: cotas',
+  description:
+    'Insira cotas lineares, alinhadas, angulares e radiais e confira o que o desenho realmente mede.',
+  updated_at: '2026-12-11',
+};
+
+<Link href="/tutorials">Voltar aos tutoriais do CADCraft</Link>
+
+Uma cota une uma medida real a uma anotação legível. O teste mais limpo é uma placa desenhada no tamanho real, com uma largura conhecida e um furo circular. Esta lição mostra como inserir cotas, reconhecer a geometria a que elas se referem e manter o significado delas quando o desenho muda. Faça uma cópia de trabalho do desenho antes de mudar estilos ou testar como as anotações se atualizam.
+
+## Insira uma cota linear
+
+Desenhe uma linha horizontal de 0,0 a 100,0 em um desenho em que uma unidade representa um milímetro. Se o documento usa outra convenção, o valor calculado continua sendo 100 unidades de desenho. Defina as unidades e a precisão do desenho conforme o projeto antes de fixar a medida final. Ative o snap de extremidade para selecionar com precisão as pontas da linha.
+
+Inicie o comando e responda aos pedidos. Selecione as duas extremidades e posicione a linha de cota abaixo da peça. Um bom primeiro resultado mostra 100, com as linhas de chamada ligadas aos elementos certos.
+
+<CodeBlock code="DIMLINEAR" />
+
+Use um layer de anotação separado se o documento tiver um. Você pode <Link href="/tutorials/layers">configurar os layers</Link> antes de adicionar as cotas: assim fica mais fácil ver o contorno sem anotações e depois restaurar as informações da prancha. Deixe espaço livre entre o elemento e a cota. Texto e setas precisam continuar legíveis depois da impressão na escala prevista.
+
+## Escolha a medida que responde à pergunta
+
+Uma cota linear projeta a medida na horizontal ou na vertical. Serve para largura e altura totais, distância entre centros de furos ao longo de um eixo e outras medidas ligadas a uma direção. A medida horizontal de um lado inclinado é menor que o comprimento desse lado. Use o comando `DIMALIGNED` para colocar a medida paralela a um lado inclinado. Mesmo assim, vale conferir os pontos de origem das linhas de chamada com bastante zoom.
+
+Use `DIMANGULAR` quando o elemento for um ângulo entre dois lados. Confira qual arco a ferramenta descreve antes de posicionar o valor. Para elementos circulares, use `DIMDIAMETER` ou `DIMRADIUS` conforme o caso. Um furo normalmente é indicado pelo diâmetro; um canto externo arredondado, pelo raio. Mantenha as cotas perto dos elementos que descrevem e evite colocar texto sobre outras linhas.
+
+Trabalhe a partir de referências que façam sentido. Medidas tomadas de lados diferentes podem se somar mal quando a tolerância importa. Em uma série simples de furos, escolha um lado de referência e cote cada centro a partir dele. O desenho de uma peça pode exigir tolerâncias de fabricação além da geometria. Combine esses valores com o responsável pelo projeto antes de usar o desenho como instrução de produção.
+
+## Defina a precisão sem arredondar a geometria
+
+O estilo define como os valores aparecem na prancha: casas decimais, altura do texto, tamanho das setas e afastamento das linhas de chamada. A precisão exibida e a coordenada real são coisas diferentes. Se uma linha mede 99,98 unidades, uma exibição sem decimais ainda pode mostrar 100. Mude a precisão ou confira a geometria se o valor parecer suspeito. Substituir o texto à mão esconde a medida e pode torná-la enganosa quando o objeto se move.
+
+Se uma única medida parecer errada, selecione-a e confira de onde saem as linhas de chamada. Um snap em uma interseção, em uma extremidade próxima ou em uma linha de referência sobreposta pode dar um resultado plausível, mas errado. Refaça a cota com snaps claros nos lados certos. Se todas as anotações parecerem grandes ou pequenas demais, confira o estilo de cota e a escala de impressão antes de editar cada objeto.
+
+Os estilos podem mudar a posição do texto, o arredondamento e a legibilidade no papel. Neste exercício, comece com um único estilo coerente. Deixe as substituições especiais para quando o projeto exigir. Alturas de texto diferentes criam confusão visual e dificultam distinguir uma tolerância real de um ajuste estético local.
+
+## Confira edições e trocas de arquivo
+
+Cotas associativas podem acompanhar a geometria quando estão ligadas aos objetos que as definem. Cotas importadas ou explodidas podem se comportar de outro jeito, então use uma cópia de teste. Estique a linha ou mova um elemento de referência por uma distância conhecida e confira a anotação. Um deslocamento previsto de 10 unidades deve gerar uma nova medida previsível. Desfaça o teste antes de voltar ao desenho final.
+
+Salve com um novo nome em DXF e reabra o arquivo antes de compartilhá-lo. Compare valores, posições e setas com o original, principalmente se o arquivo passou por outro programa CAD ou se você escolheu uma versão DXF mais antiga. Exporte um PDF de teste curto e veja no tamanho normal da página. Confirme que nenhum texto se sobrepõe ao contorno e que há espaço suficiente entre anotações vizinhas.
+
+Confira primeiro a medida, depois a anotação e por fim a prancha impressa. Se uma dessas etapas não bater, isole essa etapa em vez de editar o texto para os números fecharem. Vá para a <Link href="/tutorials/plot-to-pdf">impressão em PDF</Link> para a conferência final da saída.
+
+Se um comprimento medido e a cota não coincidirem, salve um pequeno exemplo com o problema isolado. Nessa cópia, apague a geometria que não interessa, reabra o arquivo e confira a cota antes de mudar qualquer texto. Compartilhar o exemplo com um colega do projeto dá a ele um jeito concreto de reproduzir o problema e comparar o resultado no próprio editor.

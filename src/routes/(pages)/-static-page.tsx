@@ -2,6 +2,7 @@ import { lazy, Suspense, type ComponentType } from 'react';
 import { notFound, useLoaderData } from '@tanstack/react-router';
 
 import { localizedWebPage, pageHead } from '@/lib/page-head';
+import { hasDeepPages } from '@/lib/site-languages';
 import { m } from '@/paraglide/messages.js';
 import { baseLocale, getLocale } from '@/paraglide/runtime.js';
 import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
@@ -68,7 +69,7 @@ export function staticPageRouteOptions(slug: string, path = `/${slug}`) {
       };
       return pageHead({
         ...options,
-        jsonLd: locale === 'it-IT' ? localizedWebPage(options) : undefined,
+        jsonLd: hasDeepPages(locale) ? localizedWebPage(options) : undefined,
       });
     },
     component: StaticPage,
@@ -84,7 +85,7 @@ function StaticPage() {
 
   return (
     <article>
-      {locale === 'it-IT' && <LocalizedBreadcrumb title={meta.title} />}
+      {hasDeepPages(locale) && <LocalizedBreadcrumb title={meta.title} />}
       <header className="border-border mb-6 border-b pb-5">
         <h1 className="text-foreground text-3xl font-semibold tracking-tight md:text-4xl">
           {meta.title}

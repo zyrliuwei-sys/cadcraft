@@ -2,6 +2,7 @@ import { Check, Cloud } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
 import { ctaPrimary } from '@/lib/cta';
+import { hasDeepPages } from '@/lib/site-languages';
 import { track } from '@/lib/track';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
@@ -22,9 +23,10 @@ export function ProUpsellDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  // The new Italian pricing copy is scoped to the pricing page.
-  const options =
-    getLocale() === 'it-IT' ? { locale: 'en' as const } : undefined;
+  // Translated pricing copy is scoped to the pricing page.
+  const options = hasDeepPages(getLocale())
+    ? { locale: 'en' as const }
+    : undefined;
   const features = [
     m['cad.pricing.f_cloud']({}, options),
     m['cad.pricing.f_history']({}, options),

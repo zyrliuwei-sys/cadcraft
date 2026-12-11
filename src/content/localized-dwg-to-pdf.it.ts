@@ -64,6 +64,24 @@ export const italianDwgToPdf = {
       cancelled: 'Elaborazione annullata. Scegli un disegno per riprovare.',
     },
   },
+  schema: {
+    operatingSystem: 'Browser web',
+    browserRequirements: 'Supporto per WebAssembly e WebGL2',
+  },
+  sections: {
+    printing: 'Spessori, scala e formati di carta',
+    workflow: 'Quando passare dal browser all’app desktop',
+  },
+  related: {
+    title: 'Strumenti e guide per il tuo disegno',
+    check: 'Controlla il file con il ',
+    dwgViewer: 'visualizzatore DWG',
+    or: ' o il ',
+    dxfViewer: 'visualizzatore DXF',
+    edit: ' Per le modifiche, apri l’',
+    editor: 'editor online',
+    tutorial: 'Tutorial per stampare in PDF in scala',
+  },
   faqTitle: 'Domande sulla conversione DWG in PDF',
   faq: [
     [

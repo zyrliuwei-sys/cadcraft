@@ -1,0 +1,24 @@
+import { BUILD_DATE } from '@/config/build-date';
+import { SiteAuthorIntroduction } from '@/blocks/site-author-introduction';
+import aboutReview from '@/content/about-review.json';
+
+export const meta = {
+  title: 'Sobre: cadcraft.org',
+  description:
+    'Um guia independente da comunidade sobre o CADCraft: fluxos de trabalho, versões e uso prático do CAD.',
+  updated_at: BUILD_DATE,
+  reviewed_at: aboutReview.date,
+  reviewed_version: aboutReview.version,
+};
+
+<SiteAuthorIntroduction locale="pt-BR" />
+
+## Um guia independente para o trabalho CAD do dia a dia
+
+O cadcraft.org é um guia independente da comunidade para quem quer baixar, testar, entender e automatizar o CADCraft. Reunimos em um só lugar as informações úteis: links para as versões, notas de instalação, uso no navegador, tutoriais de comandos, comparações com o AutoCAD e exemplos práticos para quem trabalha no terminal ou com agentes de inteligência artificial.
+
+O CADCraft é um software CAD de código aberto, com licença MIT ou Apache-2.0, que qualquer pessoa pode usar.
+
+O site é mantido de forma independente. As fontes são as versões oficiais no GitHub, o código-fonte marcado com tags e a documentação do projeto; os artigos separam as descrições baseadas no código dos testes registrados. Procuramos anotar o que funcionou, o que não funcionou e onde um recurso ainda é experimental, em vez de apresentar todo comando como pronto para produção. Sempre que possível, os downloads apontam para as fontes oficiais do projeto, mas antes de instalar um software vale a pena conferir as versões e as somas de verificação.
+
+Se você tiver uma dúvida, encontrar um link quebrado, notar um comando errado ou quiser sugerir um assunto, escreva para [support@cadcraft.org](mailto:support@cadcraft.org). Podemos melhorar este guia e indicar a fonte oficial certa.

@@ -1,7 +1,7 @@
 import { Loader2 } from 'lucide-react';
 
 import { useRouter } from '@/core/i18n/navigation';
-import { formatItalianUsd } from '@/config/cadcraft-pricing';
+import { localUsdFormatter } from '@/config/cadcraft-pricing';
 import { pricingCatalog } from '@/config/pricing';
 import { ctaPrimary } from '@/lib/cta';
 import { pageLanguagePath } from '@/lib/site-languages';
@@ -35,7 +35,7 @@ const FREE_ID = 'free';
 export function CadPricingPage() {
   const router = useRouter();
   const locale = getLocale();
-  const formatPrice = locale === 'it-IT' ? formatItalianUsd : usd;
+  const formatPrice = localUsdFormatter(locale) ?? usd;
   const { checkout, modal, busy, resumePlan, continueCheckout } = useCheckout({
     backTo: pageLanguagePath('/pricing', locale),
     resume: true,

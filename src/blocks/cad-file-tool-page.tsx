@@ -18,7 +18,7 @@ import {
   toolErrors,
   type FileToolKind,
 } from '@/content/file-tools';
-import { italianDwgToPdf } from '@/content/localized-dwg-to-pdf.it';
+import { localizedDwgToPdf } from '@/content/localized-dwg-to-pdf';
 import { getDxfViewerTranslation } from '@/content/localized-dxf-viewer';
 
 const linkStyle = 'text-signal-ink underline underline-offset-4';
@@ -28,8 +28,7 @@ const serialize = (value: unknown) =>
 export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
   const locale = getLocale();
   const dxf = kind === 'dxf' ? getDxfViewerTranslation(locale) : undefined;
-  const pdf =
-    kind === 'pdf' && locale === 'it-IT' ? italianDwgToPdf : undefined;
+  const pdf = kind === 'pdf' ? localizedDwgToPdf(locale) : undefined;
   const translated = dxf ?? pdf;
   const original = fileToolCopy[kind];
   const copy = { ...original, ...translated?.copy };
@@ -42,10 +41,9 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
     inLanguage: locale,
     description: copy.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: pdf ? 'Browser web' : 'Web browser',
-    browserRequirements: pdf
-      ? 'Supporto per WebAssembly e WebGL2'
-      : 'WebAssembly and WebGL2 support',
+    operatingSystem: pdf?.schema.operatingSystem ?? 'Web browser',
+    browserRequirements:
+      pdf?.schema.browserRequirements ?? 'WebAssembly and WebGL2 support',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
@@ -130,16 +128,10 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
           <DxfContent copy={dxf} locale={locale} />
         ) : pdf ? (
           <>
-            <DocSection
-              id="conversion-content"
-              title="Spessori, scala e formati di carta"
-            >
+            <DocSection id="conversion-content" title={pdf.sections.printing}>
               <MarkdownContent content={pdf.printing} />
             </DocSection>
-            <DocSection
-              id="browser-vs-desktop"
-              title="Quando passare dal browser all’app desktop"
-            >
+            <DocSection id="browser-vs-desktop" title={pdf.sections.workflow}>
               <MarkdownContent content={pdf.workflow} />
             </DocSection>
           </>
@@ -156,25 +148,25 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
           <PostFaq items={faq} locale={locale} />
         </DocSection>
         {pdf ? (
-          <DocSection id="related" title="Strumenti e guide per il tuo disegno">
+          <DocSection id="related" title={pdf.related.title}>
             <p>
-              Controlla il file con il{' '}
+              {pdf.related.check}
               <Link href="/dwg-viewer" className={linkStyle}>
-                visualizzatore DWG
+                {pdf.related.dwgViewer}
               </Link>
-              {' o il '}
+              {pdf.related.or}
               <Link href="/dxf-viewer" className={linkStyle}>
-                visualizzatore DXF
+                {pdf.related.dxfViewer}
               </Link>
-              .{' Per le modifiche, apri l’'}
+              .{pdf.related.edit}
               <Link href="/online" className={linkStyle}>
-                editor online
+                {pdf.related.editor}
               </Link>
               .
             </p>
             <p>
               <Link href="/tutorials/plot-to-pdf" className={linkStyle}>
-                Tutorial per stampare in PDF in scala
+                {pdf.related.tutorial}
               </Link>
             </p>
           </DocSection>

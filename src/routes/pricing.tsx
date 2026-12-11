@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { cadcraftPriceTextFor } from '@/config/cadcraft-pricing';
 import { localizedWebPage, pageHead } from '@/lib/page-head';
+import { hasDeepPages } from '@/lib/site-languages';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { CadPricingPage } from '@/blocks/cad-pricing-page';
@@ -30,25 +31,24 @@ export const Route = createFileRoute('/pricing')({
     const page = localizedWebPage(options);
     return pageHead({
       ...options,
-      jsonLd:
-        options.locale === 'it-IT'
-          ? [
-              page,
-              {
-                '@context': 'https://schema.org',
-                '@type': 'FAQPage',
-                url: page.url,
-                inLanguage: options.locale,
-                mainEntity: cadcraftPricingFaq(options.locale).map(
-                  ([name, text]) => ({
-                    '@type': 'Question',
-                    name,
-                    acceptedAnswer: { '@type': 'Answer', text },
-                  })
-                ),
-              },
-            ]
-          : undefined,
+      jsonLd: hasDeepPages(options.locale)
+        ? [
+            page,
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              url: page.url,
+              inLanguage: options.locale,
+              mainEntity: cadcraftPricingFaq(options.locale).map(
+                ([name, text]) => ({
+                  '@type': 'Question',
+                  name,
+                  acceptedAnswer: { '@type': 'Answer', text },
+                })
+              ),
+            },
+          ]
+        : undefined,
     });
   },
   component: Page,
@@ -59,7 +59,7 @@ function Page() {
     <>
       <Header />
       <main>
-        {getLocale() === 'it-IT' && (
+        {hasDeepPages(getLocale()) && (
           <LocalizedBreadcrumb title={m['cad.pricing.eyebrow']()} />
         )}
         <CadPricingPage />

@@ -28,7 +28,7 @@ export const meta = {
 
 **Short answer:** with the free CADCraft command-line tool, `cadcraft-cli convert drawing.dxf drawing.svg` writes a vector SVG and `cadcraft-cli convert drawing.dxf drawing.png` a 2400 × 1600 PNG. Both show model space, fitted to the drawing. The PNG has a **dark background**, like the CADCraft screen. For a white image with black lines and real lineweights, **plot** it instead: `cadcraft-cli run drawing.dxf --cmd 'plot {"device":"CADCraft PNG","paper":"A3","plotStyleTable":"monochrome.ctb","path":"drawing.png"}'`.
 
-_cadcraft.org is an independent guide, not the official site. CADCraft is made by the ArtCraft team: see [getartcraft.com/apps/cadcraft](https://getartcraft.com/apps/cadcraft). Every command and output below was run with cadcraft-cli 0.13.0._
+_cadcraft.org is an independent guide. CADCraft is an open-source project: see [github.com/storytold/cadcraft](https://github.com/storytold/cadcraft). Every command and output below was run with cadcraft-cli 0.13.0._
 
 ## Export or plot: two routes, different pictures
 
