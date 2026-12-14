@@ -8,6 +8,7 @@ import { Link, usePathname } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { NavDropdown } from '@/components/nav-dropdown';
 import { SiteUserMenu } from '@/components/site-user-menu';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { buttonVariants } from '@/components/ui/button';
@@ -18,6 +19,9 @@ export interface NavLink {
   /** Open in a new tab. Off-site (http) hrefs always open in a new tab. */
   external?: boolean;
 }
+
+/** A link, or a labelled menu of links. */
+export type NavItem = NavLink | { label: string; links: NavLink[] };
 
 /** Off-site URLs render as plain <a>; internal paths use the locale-aware Link. */
 const isExternalHref = (href: string) => /^https?:\/\//.test(href);
@@ -30,7 +34,7 @@ export function SiteHeader({
   languageLinks,
   languageLabel,
 }: {
-  navLinks?: NavLink[];
+  navLinks?: NavItem[];
   logoAlt: string;
   /** Primary button for signed-out visitors; defaults to Get Started → /settings. */
   cta?: { href: string; label: string };
@@ -69,9 +73,11 @@ export function SiteHeader({
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-6 xl:mx-auto xl:flex">
+        <nav className="hidden items-center gap-4 whitespace-nowrap xl:mx-auto xl:flex 2xl:gap-6">
           {navLinks?.map((link) =>
-            isExternalHref(link.href) ? (
+            'links' in link ? (
+              <NavDropdown key={link.label} {...link} isActive={isActive} />
+            ) : isExternalHref(link.href) ? (
               <a
                 key={link.href}
                 href={link.href}
@@ -180,30 +186,33 @@ export function SiteHeader({
       {mobileOpen && (
         <div className="border-border phone:max-h-[calc(100dvh-4rem-1px)] phone:overflow-y-auto border-t px-4 pt-2 pb-4 xl:hidden">
           <nav className="flex flex-col gap-2">
-            {navLinks?.map((link) =>
-              isExternalHref(link.href) ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground phone:flex phone:min-h-11 phone:items-center rounded-md px-3 py-2 text-sm transition-colors"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  target={link.external ? '_blank' : undefined}
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground phone:flex phone:min-h-11 phone:items-center rounded-md px-3 py-2 text-sm transition-colors"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              )
-            )}
+            {/* The phone menu has room to list a menu's links directly. */}
+            {navLinks
+              ?.flatMap((item) => ('links' in item ? item.links : [item]))
+              .map((link) =>
+                isExternalHref(link.href) ? (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:bg-accent hover:text-foreground phone:flex phone:min-h-11 phone:items-center rounded-md px-3 py-2 text-sm transition-colors"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    className="text-muted-foreground hover:bg-accent hover:text-foreground phone:flex phone:min-h-11 phone:items-center rounded-md px-3 py-2 text-sm transition-colors"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              )}
           </nav>
           <div className="border-border mt-3 flex items-center gap-2 border-t pt-3">
             <ThemeToggle />

@@ -1,5 +1,6 @@
 import { Link } from '@/core/i18n/navigation';
 import { m } from '@/paraglide/messages.js';
+import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
 import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
 import { DwgViewer } from '@/components/dwg-viewer';
@@ -12,6 +13,7 @@ import {
 
 export function CadDwgViewerPage() {
   const limits = useDrawingLimits();
+  const editOnline = useEditOnline('dwg-viewer');
   return (
     <>
       <section className="bg-sheet-grid border-b">
@@ -26,8 +28,10 @@ export function CadDwgViewerPage() {
             labels={{
               ...dwgViewerCopy,
               limits: m['cad.online.viewer_limits'](limits),
+              edit: m['cad.tools.edit_online'](),
             }}
             sizeError={drawingSizeError}
+            onEdit={editOnline}
           />
         </div>
       </section>

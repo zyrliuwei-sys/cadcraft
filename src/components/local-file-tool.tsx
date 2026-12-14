@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Loader2, Minus, Plus, Scan, Upload } from 'lucide-react';
+import {
+  Download,
+  Loader2,
+  Minus,
+  Pencil,
+  Plus,
+  Scan,
+  Upload,
+} from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
 import {
@@ -16,6 +24,7 @@ export type LocalToolLabels = {
   choose: string;
   drop: string;
   change: string;
+  edit: string;
   phases: Record<ToolPhase, string>;
   cancel: string;
   fit: string;
@@ -35,16 +44,19 @@ export type LocalToolLabels = {
 export function LocalFileTool({
   output,
   labels,
+  onEdit,
 }: {
   output: 'svg' | 'pdf';
   labels: LocalToolLabels;
+  onEdit: (file: File) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const controller = useRef<AbortController | null>(null);
   const urlRef = useRef('');
   const [url, setUrl] = useState('');
-  const [name, setName] = useState('');
+  const [source, setSource] = useState<File | null>(null);
+  const name = source?.name ?? '';
   const [phase, setPhase] = useState<ToolPhase | null>(null);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -88,7 +100,7 @@ export function LocalFileTool({
     urlRef.current = '';
     setUrl('');
     setError('');
-    setName(file.name);
+    setSource(file);
     setPhase('loading');
     setView({ scale: 1, x: 0, y: 0 });
     pointers.current.clear();
@@ -319,19 +331,33 @@ export function LocalFileTool({
           </Link>
         </p>
       )}
-      {url && (
+      {url && source && (
         <div className="space-y-2 border-t px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-muted-foreground text-xs">
               {output === 'svg' ? labels.hint : labels.fidelity}
             </p>
-            <button
-              type="button"
-              onClick={() => input.current?.click()}
-              className={cn(ctaSecondary, 'h-10 px-3 text-xs')}
-            >
-              {labels.change}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => input.current?.click()}
+                className={cn(ctaSecondary, 'h-10 px-3 text-xs')}
+              >
+                {labels.change}
+              </button>
+              {/* On the PDF page the download stays the one primary action. */}
+              <button
+                type="button"
+                onClick={() => onEdit(source)}
+                className={cn(
+                  output === 'pdf' ? ctaSecondary : ctaPrimary,
+                  'h-10 px-3 text-xs'
+                )}
+              >
+                <Pencil className="size-4" aria-hidden="true" />
+                {labels.edit}
+              </button>
+            </div>
           </div>
           {output === 'svg' && (
             <p className="text-muted-foreground text-xs leading-5">

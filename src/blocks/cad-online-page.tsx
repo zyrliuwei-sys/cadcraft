@@ -26,6 +26,7 @@ import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import { templateCopy, type TemplateId } from '@/lib/drawing-templates';
 import { downloadSharedDrawing } from '@/lib/drawings-client';
 import { MIB } from '@/lib/dwg-format';
+import { takeEditorHandoff } from '@/lib/editor-handoff';
 import { track } from '@/lib/track';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
@@ -291,6 +292,16 @@ export function CadOnlinePage() {
     converting: m['cad.online.import_converting'](),
     opening: m['cad.online.import_opening'](),
   };
+
+  // "Edit in the online editor" on a viewer page. The timer lets Strict
+  // Mode's extra mount/unmount pass before the file is taken.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const file = takeEditorHandoff();
+      if (file) void openFile(file);
+    });
+    return () => clearTimeout(timer);
+  }, [openFile]);
 
   // /online?share=<token>: open a copy of someone's shared cloud drawing.
   useEffect(() => {

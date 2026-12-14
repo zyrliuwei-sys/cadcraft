@@ -4,6 +4,7 @@ import {
   File as FileIcon,
   Loader2,
   Minus,
+  Pencil,
   Plus,
   Scan,
   Upload,
@@ -23,6 +24,7 @@ export type DwgViewerLabels = {
   uploadTitle: string;
   choose: string;
   change: string;
+  edit: string;
   limits: string;
   empty: string;
   readOnly: string;
@@ -42,16 +44,19 @@ export type DwgViewerLabels = {
 export function DwgViewer({
   labels,
   sizeError,
+  onEdit,
 }: {
   labels: DwgViewerLabels;
   sizeError: (issue: SizeIssue) => string;
+  onEdit: (file: File) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const preview = useRef<DwgPreview | null>(null);
   const operation = useRef<AbortController | null>(null);
   const [phase, setPhase] = useState<PreviewPhase | null>(null);
-  const [name, setName] = useState('');
+  const [source, setSource] = useState<File | null>(null);
+  const name = source?.name;
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -75,7 +80,7 @@ export function DwgViewer({
     operation.current = controller;
     setError('');
     setReady(false);
-    setName(file.name);
+    setSource(file);
     setPhase('loading');
     try {
       const drawing = await openDwgPreview(
@@ -249,14 +254,22 @@ export function DwgViewer({
           </div>
         )}
       </div>
-      {ready && (
-        <div className="flex justify-end border-t px-4 py-3 text-sm">
+      {ready && source && (
+        <div className="flex flex-wrap justify-end gap-2 border-t px-4 py-3 text-sm">
           <button
             type="button"
             onClick={() => input.current?.click()}
             className={cn(ctaSecondary, 'h-10 px-3 text-xs')}
           >
             {labels.change}
+          </button>
+          <button
+            type="button"
+            onClick={() => onEdit(source)}
+            className={cn(ctaPrimary, 'h-10 px-3 text-xs')}
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            {labels.edit}
           </button>
         </div>
       )}

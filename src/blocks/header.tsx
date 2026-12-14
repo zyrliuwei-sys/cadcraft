@@ -3,7 +3,8 @@ import localizedPages from '@/config/localized-pages.json';
 import { pageLanguageVariants, siteLanguages } from '@/lib/site-languages';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
-import { SiteHeader } from '@/components/site-header';
+import { toolLinks } from '@/blocks/tool-links';
+import { SiteHeader, type NavItem } from '@/components/site-header';
 
 export function Header() {
   const path = usePathname();
@@ -13,9 +14,10 @@ export function Header() {
   const showSwitcher =
     variants.length > 1 &&
     (locale !== 'en' || localizedPages.shared.includes(path));
-  const navLinks = [
+  const navLinks: NavItem[] = [
     { href: '/download', label: m['cad.nav.download']() },
     { href: '/online', label: m['cad.nav.online']() },
+    { label: m['cad.nav.tools'](), links: toolLinks() },
     { href: '/tutorials', label: m['cad.nav.tutorials']() },
     { href: '/blog', label: m['cad.nav.blog']() },
     { href: '/vs-autocad', label: m['cad.nav.compare']() },

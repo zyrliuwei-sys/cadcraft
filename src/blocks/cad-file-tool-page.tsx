@@ -1,7 +1,9 @@
 import { Link } from '@/core/i18n/navigation';
 import { SITE_URL } from '@/config/site-url';
 import { pageLanguagePath } from '@/lib/site-languages';
+import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
+import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
 import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
 import { LocalFileTool } from '@/components/local-file-tool';
@@ -27,6 +29,9 @@ const serialize = (value: unknown) =>
 
 export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
   const locale = getLocale();
+  const editOnline = useEditOnline(
+    kind === 'dxf' ? 'dxf-viewer' : 'dwg-to-pdf'
+  );
   const dxf = kind === 'dxf' ? getDxfViewerTranslation(locale) : undefined;
   const pdf = kind === 'pdf' ? localizedDwgToPdf(locale) : undefined;
   const translated = dxf ?? pdf;
@@ -97,7 +102,9 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
                   : 'Beta model-space export. Check text, lineweights and unsupported objects before sharing; keep your original.',
               desktop: 'Try the desktop app',
               ...translated?.labels,
+              edit: m['cad.tools.edit_online'](),
             }}
+            onEdit={editOnline}
           />
           {kind === 'pdf' && (
             <p className="text-muted-foreground mt-3 text-sm">

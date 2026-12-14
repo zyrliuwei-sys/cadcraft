@@ -1,5 +1,6 @@
 import { cadcraftLinks } from '@/config/cadcraft';
 import { m } from '@/paraglide/messages.js';
+import { toolLinks } from '@/blocks/tool-links';
 import { FooterBadgeList } from '@/components/footer-badge-list';
 import { SiteFooter, type FooterColumn } from '@/components/site-footer';
 
@@ -16,6 +17,7 @@ export function Footer() {
         { label: m['cad.nav.online'](), href: '/online' },
       ],
     },
+    { title: m['cad.nav.tools'](), links: toolLinks() },
     {
       title: m['cad.footer.learn'](),
       links: [

@@ -1,6 +1,7 @@
 import { Link } from '@/core/i18n/navigation';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
+import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
 import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
 import { DwgViewer } from '@/components/dwg-viewer';
@@ -10,6 +11,7 @@ import { localizedDwgContent } from '@/content/localized-dwg-viewer';
 
 export function LocalizedDwgViewerPage() {
   const limits = useDrawingLimits();
+  const editOnline = useEditOnline('dwg-viewer');
   const locale = getLocale();
   const content = localizedDwgContent(locale)!;
   const { copy, body } = content;
@@ -29,8 +31,13 @@ export function LocalizedDwgViewerPage() {
             {copy.lead}
           </p>
           <DwgViewer
-            labels={{ ...copy, limits: m['cad.online.viewer_limits'](limits) }}
+            labels={{
+              ...copy,
+              limits: m['cad.online.viewer_limits'](limits),
+              edit: m['cad.tools.edit_online'](),
+            }}
             sizeError={drawingSizeError}
+            onEdit={editOnline}
           />
         </div>
       </section>
