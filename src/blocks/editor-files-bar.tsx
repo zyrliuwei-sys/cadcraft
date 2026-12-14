@@ -7,6 +7,7 @@ import {
   FileText,
   FolderOpen,
   History,
+  LayoutGrid,
 } from 'lucide-react';
 
 import type { StoredDrawing } from '@/lib/drawing-store';
@@ -40,6 +41,7 @@ export function EditorFilesBar({
   recent,
   savedAt,
   onRestore,
+  onShowTemplates,
   pro,
   cloudSavedAt,
   cloudSaving,
@@ -47,6 +49,7 @@ export function EditorFilesBar({
 }: {
   recent: StoredDrawing[];
   savedAt: number | null;
+  onShowTemplates?: () => void;
   onRestore: (drawing: StoredDrawing) => Promise<boolean>;
   pro: boolean;
   cloudSavedAt: number | null;
@@ -62,15 +65,30 @@ export function EditorFilesBar({
   };
 
   return (
-    <div className="bg-muted/50 hidden flex-wrap items-center gap-x-5 gap-y-2 border-x border-t px-4 py-2.5 text-sm md:flex">
+    <div
+      className={cn(
+        'bg-muted/50 flex flex-wrap items-center gap-x-5 gap-y-2 border-x border-t px-4 py-2 text-sm',
+        !onShowTemplates && 'max-md:hidden'
+      )}
+    >
+      {onShowTemplates && (
+        <button
+          type="button"
+          className={cn(chip, 'phone:h-11 shrink-0 font-semibold')}
+          onClick={onShowTemplates}
+        >
+          <LayoutGrid className="text-signal-ink size-4" aria-hidden />
+          {m['cad.online.templates']()}
+        </button>
+      )}
       {savedAt ? (
-        <span className="text-muted-foreground flex items-center gap-1.5">
+        <span className="text-muted-foreground hidden items-center gap-1.5 md:flex">
           <Check className="size-4" />
           {m['cad.online.files_saved']({ time: clock(savedAt) })}
         </span>
       ) : (
         !recent.length && (
-          <span className="text-muted-foreground flex items-center gap-1.5">
+          <span className="text-muted-foreground hidden items-center gap-1.5 md:flex">
             <Check className="size-4" />
             {m['cad.online.files_autosave_on']()}
           </span>
@@ -78,7 +96,7 @@ export function EditorFilesBar({
       )}
 
       {recent.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden flex-wrap items-center gap-2 md:flex">
           <span className="text-muted-foreground flex items-center gap-1.5">
             <History className="size-4" />
             {m['cad.online.files_recent']()}
@@ -100,7 +118,7 @@ export function EditorFilesBar({
         </div>
       )}
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto hidden items-center gap-2 md:flex">
         {pro && cloudFailed && !cloudSaving && (
           <span className="text-destructive flex items-center gap-1.5 font-medium">
             <CloudOff className="size-4" />

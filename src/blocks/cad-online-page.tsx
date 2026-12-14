@@ -17,6 +17,7 @@ import { Link } from '@/core/i18n/navigation';
 import { CADCRAFT_VERSION, cadcraftLinks } from '@/config/cadcraft';
 import { MAX_DRAWING_BYTES } from '@/config/drawing-limits';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
+import { templateCopy, type TemplateId } from '@/lib/drawing-templates';
 import { downloadSharedDrawing } from '@/lib/drawings-client';
 import { MIB } from '@/lib/dwg-format';
 import { track } from '@/lib/track';
@@ -39,10 +40,8 @@ const PHONE_FULLSCREEN_MIN_HEIGHT = 480;
 const BOTTOM_ANCHOR = 'ins.adsbygoogle[data-anchor-status]';
 const ANCHOR_HANDLE_HEIGHT = 30;
 const RECENT_FILES_CLEARANCE = 64;
-// First-run guide: seen flag, and the drawing "Open a sample" loads.
+// Only show the gallery automatically on the first empty visit.
 const ONBOARDING_KEY = 'cadcraft.online_onboarding_done';
-const SAMPLE_DRAWING = '/examples/solidcraft-vs-cadcraft/mounting-plate.dxf';
-const SAMPLE_NAME = 'sample-mounting-plate.dxf';
 // After checkout, re-check Pro every 3s for up to 30s.
 const WELCOME_PRO_CHECKS = 10;
 
@@ -185,7 +184,11 @@ export function CadOnlinePage() {
   // First-run guide: assume seen until the client checks, so returning
   // users (and SSR) never get a flash of it.
   const [onboardingDone, setOnboardingDone] = useState(true);
-  const [openingSample, setOpeningSample] = useState(false);
+  const [galleryRequested, setGalleryRequested] = useState(false);
+  const focusTemplate = useRef(false);
+  const [openingTemplate, setOpeningTemplate] = useState<TemplateId | null>(
+    null
+  );
   useEffect(() => {
     try {
       setOnboardingDone(!!localStorage.getItem(ONBOARDING_KEY));
@@ -193,41 +196,52 @@ export function CadOnlinePage() {
       setOnboardingDone(false);
     }
   }, []);
-  const showOnboarding =
+  const firstVisit =
     !onboardingDone &&
-    files.editorReady &&
     files.recentLoaded &&
-    files.recent.length === 0 &&
+    !files.recent.length &&
     !files.hasDrawing &&
-    !files.importedDwg &&
-    !files.importPhase &&
+    !files.importedDwg;
+  const showOnboarding =
+    (galleryRequested || firstVisit || !!openingTemplate) &&
+    (!files.importPhase || !!openingTemplate) &&
     !files.editorError;
   useEffect(() => {
-    if (showOnboarding) track('online_onboarding_view');
-  }, [showOnboarding]);
+    if (showOnboarding) {
+      track('online_templates_view');
+      if (firstVisit) track('online_onboarding_view');
+    }
+  }, [showOnboarding, firstVisit]);
+  useEffect(() => {
+    if (files.importPhase && !openingTemplate) setGalleryRequested(false);
+  }, [files.importPhase, openingTemplate]);
   const finishOnboarding = (action: string) => {
-    track('online_onboarding_action', { action });
+    if (firstVisit) track('online_onboarding_action', { action });
+    setGalleryRequested(false);
     setOnboardingDone(true);
     try {
       localStorage.setItem(ONBOARDING_KEY, '1');
     } catch {}
   };
-  const openSample = async () => {
-    setOpeningSample(true);
+  const openTemplate = async (id: TemplateId) => {
+    if (openingTemplate || files.importPhase) return;
+    setOpeningTemplate(id);
+    track('online_template_click', { template: id });
     try {
-      const res = await fetch(SAMPLE_DRAWING);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const file = new File([await res.blob()], SAMPLE_NAME);
-      // Don't pitch cloud saving for a drawing that isn't theirs.
-      setCloudPromptDismissed(true);
-      if (await openFile(file)) finishOnboarding('sample');
-    } catch (e) {
-      console.error('[onboarding] sample failed', e);
-      track('online_onboarding_action', { action: 'sample_failed' });
+      const file = await templateCopy(id);
+      if (await openFile(file, id)) {
+        focusTemplate.current = true;
+        finishOnboarding('template');
+      }
+    } catch {
+      toast.error(m['cad.online.import_error_open']());
+      track('online_template_failed', { template: id, reason: 'prepare' });
     } finally {
-      setOpeningSample(false);
+      setOpeningTemplate(null);
     }
   };
+  const canShowTemplates =
+    !files.editorError && !files.importPhase && !showOnboarding;
   const showEditorStatus =
     (files.pro && files.cloudTooLarge) ||
     showOnboarding ||
@@ -339,6 +353,17 @@ export function CadOnlinePage() {
   // v= busts a cached index.html that still points at the previous build's files
   const src = `${cadcraftLinks.app}${renderer}${renderer ? '&' : '?'}ui=2&v=${CADCRAFT_VERSION}`;
   const { ref: frameBoxRef, box } = useFitScale();
+  // Wait for React to remove the gallery before measuring the canvas position.
+  useEffect(() => {
+    if (showOnboarding || !focusTemplate.current) return;
+    focusTemplate.current = false;
+    const frame = frameBoxRef.current;
+    frame?.scrollIntoView({ block: 'start' });
+    frame
+      ?.querySelector('iframe')
+      ?.contentDocument?.getElementById('cadcraft_canvas')
+      ?.focus({ preventScroll: true });
+  }, [showOnboarding, frameBoxRef]);
   const displayScale = box ? box.scale * (box.fullscreen ? 1 : uiZoom) : 1;
 
   useEffect(() => {
@@ -410,9 +435,9 @@ export function CadOnlinePage() {
         <section className="bg-sheet-grid shrink-0 border-b">
           <div
             google-side-rail-overlap="false"
-            className="phone:gap-2 phone:py-3 mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-5 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-8"
+            className="phone:gap-2 phone:py-3 mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-5 sm:px-6 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between xl:gap-x-8"
           >
-            <div className="min-w-0">
+            <div className="min-w-0 xl:flex-[1_0_22rem]">
               <h1 className="font-display text-2xl font-semibold sm:text-3xl">
                 {m['cad.online.h1']()}
               </h1>
@@ -420,7 +445,7 @@ export function CadOnlinePage() {
                 {m['cad.online.lead']()}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:flex-nowrap">
+            <div className="flex max-w-full flex-wrap items-center gap-2">
               <input
                 ref={importInput}
                 type="file"
@@ -616,8 +641,9 @@ export function CadOnlinePage() {
             )}
             {showOnboarding && (
               <OnlineOnboarding
-                opening={openingSample}
-                onOpenSample={() => void openSample()}
+                requested={galleryRequested}
+                opening={openingTemplate}
+                onOpenTemplate={openTemplate}
                 onOpenFile={() => {
                   finishOnboarding('open_file');
                   importInput.current?.click();
@@ -692,6 +718,9 @@ export function CadOnlinePage() {
             )}
           </div>
           <EditorFilesBar
+            onShowTemplates={
+              canShowTemplates ? () => setGalleryRequested(true) : undefined
+            }
             recent={files.recent}
             savedAt={files.savedAt}
             onRestore={files.restore}
@@ -724,14 +753,14 @@ export function CadOnlinePage() {
                 for (const file of Array.from(event.dataTransfer.files))
                   void openFile(file);
               }}
-              className="group-fullscreen/editor:aspect-auto group-fullscreen/editor:max-w-none group-fullscreen/editor:min-h-0 group-fullscreen/editor:flex-1 group-fullscreen/editor:overflow-hidden phone:h-[clamp(16rem,55svh,30rem)] phone:max-w-none phone:[--editor-virtual-width:900] phone:group-data-[expanded=true]/viewport:h-[calc(100dvh-7rem)] phone:group-fullscreen/viewport:h-auto phone:group-fullscreen/viewport:min-h-0 phone:group-fullscreen/viewport:flex-1 relative mx-auto aspect-(--editor-aspect) w-full overflow-auto border-y bg-[#22282f] sm:border md:max-w-(--editor-fit-width)"
+              className="group-fullscreen/editor:aspect-auto group-fullscreen/editor:max-w-none group-fullscreen/editor:min-h-0 group-fullscreen/editor:flex-1 group-fullscreen/editor:overflow-hidden phone:h-[clamp(16rem,55svh,30rem)] phone:max-w-none phone:[--editor-virtual-width:900] phone:group-data-[expanded=true]/viewport:h-[calc(100dvh-7rem)] phone:group-fullscreen/viewport:h-auto phone:group-fullscreen/viewport:min-h-0 phone:group-fullscreen/viewport:flex-1 phone:scroll-mt-32 relative mx-auto aspect-(--editor-aspect) w-full scroll-mt-[calc(4rem+1px+3.3125rem)] overflow-auto border-y bg-[#22282f] sm:border md:max-w-(--editor-fit-width)"
               style={
                 {
                   '--editor-aspect': VIRTUAL_WIDTH / VIRTUAL_HEIGHT,
-                  // The sticky header is 4rem + its border. Leave room for
-                  // the collapsed anchor tab even before its padding is set.
+                  // Keep the template switcher, sticky header and bottom ad
+                  // handle clear of the drawing after opening a copy.
                   '--editor-fit-width':
-                    'calc(max(20rem, 100dvh - 4rem - 1px - max(2rem, var(--editor-bottom-inset, 0px))) * var(--editor-aspect))',
+                    'calc(max(20rem, 100dvh - 4rem - 1px - 3.3125rem - max(2rem, var(--editor-bottom-inset, 0px))) * var(--editor-aspect))',
                 } as CSSProperties
               }
             >

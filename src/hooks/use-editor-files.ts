@@ -15,6 +15,7 @@ import {
   setDrawingCloudId,
   type StoredDrawing,
 } from '@/lib/drawing-store';
+import type { TemplateId } from '@/lib/drawing-templates';
 import {
   listCloudDrawings,
   uploadCloudDrawing,
@@ -77,6 +78,12 @@ export function useEditorFiles() {
   const trackedAutosave = useRef(false);
   const trackedFirstDrawing = useRef(false);
   const geometryByName = useRef(new Map<string, string>());
+  // A preview must not evict any of the three recent drawings, or create
+  // an unrequested Pro upload. Compare the editor's own small, canonical
+  // export byte-for-byte on autosave. An explicit save always wins.
+  const templateCopies = useRef(
+    new Map<string, { id: TemplateId; original: File }>()
+  );
   const slots = useRef(new Map<string, Slot>());
   const [recent, setRecent] = useState<StoredDrawing[]>([]);
   const [savedAt, setSavedAt] = useState<number | null>(null);
@@ -240,6 +247,22 @@ export function useEditorFiles() {
       setCloudTooLarge(file.size > MAX_DRAWING_BYTES);
       const geometry = await dxfGeometryKey(file);
       if (!geometry) return;
+      const copy = templateCopies.current.get(file.name);
+      if (copy) {
+        if (
+          !checkpoint &&
+          !imported &&
+          copy.original.size === file.size &&
+          (await copy.original.text()) === (await file.text())
+        )
+          return;
+        templateCopies.current.delete(file.name);
+        if (!imported)
+          track('online_template_save', {
+            template: copy.id,
+            mode: checkpoint ? 'manual' : 'auto',
+          });
+      }
       setHasDrawing(true);
       if (
         !imported &&
@@ -309,13 +332,17 @@ export function useEditorFiles() {
 
   /** Convert locally, open, and confirm through an export from the editor. */
   const openFile = useCallback(
-    async (file: File) => {
+    async (file: File, template?: TemplateId) => {
       if (importController.current) {
         setImportError('busy');
         return false;
       }
       const ext = fileExt(file.name);
-      track('online_file_open', { ext, size_kb: Math.round(file.size / 1024) });
+      if (!template)
+        track('online_file_open', {
+          ext,
+          size_kb: Math.round(file.size / 1024),
+        });
       const controller = new AbortController();
       importController.current = controller;
       setImportError(null);
@@ -365,8 +392,27 @@ export function useEditorFiles() {
         }
         if (controller.signal.aborted)
           throw new DrawingImportError('cancelled');
-        // Keep the editor's decoded DXF in the existing recent-drawings store.
         setThumbnail(null);
+        if (template) {
+          const geometry = await dxfGeometryKey(confirmed);
+          if (!geometry) throw new DrawingImportError('open_failed');
+          geometryByName.current.set(confirmed.name, geometry);
+          templateCopies.current.set(confirmed.name, {
+            id: template,
+            original: confirmed,
+          });
+          setCloudTooLarge(false);
+          setSavedAt(null);
+          setCloudSavedAt(null);
+          // Like a blank drawing, a clean copy isn't a user drawing yet.
+          setHasDrawing(false);
+          track('online_template_open', {
+            template,
+            duration_ms: Date.now() - started,
+          });
+          return true;
+        }
+        // Keep imported files in the existing recent-drawings store.
         void store(confirmed, false, true).catch(() => {});
         track('online_import_success', {
           ext,
@@ -383,7 +429,8 @@ export function useEditorFiles() {
         setSizeIssue(issue ?? null);
         if (code === 'cancelled') setThumbnail(null);
         setImportError(code);
-        track('online_import_failed', {
+        track(template ? 'online_template_failed' : 'online_import_failed', {
+          ...(template && { template }),
           ext,
           reason: code,
           ...(issue && {
