@@ -7,6 +7,7 @@ import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import {
   desktopDownloadPlatform,
   HOME_CTA_EXPERIMENT,
+  HOME_CTA_EXPERIMENT_ENABLED,
   homeCtaVariant,
   type DesktopPlatform,
   type HomeCtaVariant,
@@ -22,6 +23,7 @@ export function HomeHeroActions() {
     platform: DesktopPlatform;
   } | null>(null);
   useEffect(() => {
+    if (!HOME_CTA_EXPERIMENT_ENABLED) return;
     const platform = desktopDownloadPlatform(
       navigator.userAgent,
       navigator.platform,

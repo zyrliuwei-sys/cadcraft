@@ -26,6 +26,7 @@ export function SiteHeader({
   navLinks,
   logoAlt,
   cta,
+  showDesktopCta = true,
   languageLinks,
   languageLabel,
 }: {
@@ -33,6 +34,7 @@ export function SiteHeader({
   logoAlt: string;
   /** Primary button for signed-out visitors; defaults to Get Started → /settings. */
   cta?: { href: string; label: string };
+  showDesktopCta?: boolean;
   languageLinks?: {
     href: string;
     label: string;
@@ -51,7 +53,7 @@ export function SiteHeader({
 
   return (
     <header className="bg-background/90 border-border sticky top-0 z-50 w-full border-b backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 xl:gap-3">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5">
           <img
@@ -67,7 +69,7 @@ export function SiteHeader({
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-6 xl:flex">
+        <nav className="hidden items-center gap-6 xl:mx-auto xl:flex">
           {navLinks?.map((link) =>
             isExternalHref(link.href) ? (
               <a
@@ -98,40 +100,6 @@ export function SiteHeader({
           )}
         </nav>
 
-        {/* Desktop actions */}
-        <div className="hidden items-center gap-3 xl:flex">
-          <ThemeToggle />
-          {user ? (
-            <SiteUserMenu
-              name={user.name || 'User'}
-              email={user.email}
-              image={user.image}
-            />
-          ) : (
-            <>
-              <Link
-                href="/sign-in"
-                className={cn(
-                  buttonVariants({ variant: 'ghost' }),
-                  'h-9 rounded-none px-4 text-[13px] font-semibold'
-                )}
-              >
-                {m['common.sign.sign_in_title']()}
-              </Link>
-              <Link
-                href={cta?.href ?? '/settings'}
-                className={cn(
-                  buttonVariants(),
-                  'h-9 gap-1.5 rounded-none px-4 text-[13px] font-semibold'
-                )}
-              >
-                {cta?.label ?? m['common.nav.get_started']()}
-                <ArrowRight className="size-4" />
-              </Link>
-            </>
-          )}
-        </div>
-
         {!!languageLinks?.length && (
           <details className="relative text-sm" data-language-switcher>
             <summary className="cursor-pointer px-2 py-2 font-medium">
@@ -155,6 +123,43 @@ export function SiteHeader({
             </nav>
           </details>
         )}
+
+        {/* Desktop actions */}
+        <div className="hidden items-center gap-3 xl:flex">
+          <ThemeToggle />
+          {user ? (
+            <SiteUserMenu
+              name={user.name || 'User'}
+              email={user.email}
+              image={user.image}
+            />
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className={cn(
+                  buttonVariants({ variant: 'ghost' }),
+                  'h-9 rounded-none px-4 text-[13px] font-semibold'
+                )}
+              >
+                {m['common.sign.sign_in_title']()}
+              </Link>
+              {showDesktopCta && (
+                <Link
+                  href={cta?.href ?? '/settings'}
+                  className={cn(
+                    buttonVariants(),
+                    'h-9 gap-1.5 rounded-none px-4 text-[13px] font-semibold'
+                  )}
+                >
+                  {cta?.label ?? m['common.nav.get_started']()}
+                  <ArrowRight className="size-4" />
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+
         {/* Mobile toggle */}
         <button
           type="button"

@@ -68,7 +68,10 @@ export type CloudSaveResult =
  * and size only), auto-saves the active drawing into this browser — and,
  * for Pro, into cloud drawings — and opens files in the editor on request.
  */
-export function useEditorFiles() {
+export function useEditorFiles(
+  onImportSuccess: () => void,
+  onEditorCrash: () => void
+) {
   const queryClient = useQueryClient();
   const { data: session, isPending: sessionPending } = useSession();
   const signedIn = !!session?.user;
@@ -413,6 +416,7 @@ export function useEditorFiles() {
           return true;
         }
         // Keep imported files in the existing recent-drawings store.
+        onImportSuccess();
         void store(confirmed, false, true).catch(() => {});
         track('online_import_success', {
           ext,
@@ -427,12 +431,15 @@ export function useEditorFiles() {
         const issue =
           error instanceof DrawingImportError ? error.sizeIssue : undefined;
         setSizeIssue(issue ?? null);
-        if (code === 'cancelled') setThumbnail(null);
+        if (code === 'cancelled' || code === 'too_large') setThumbnail(null);
         setImportError(code);
+        // A crashed editor can't open anything else until it's reloaded.
+        const crashed = !!bridge.current?.crashed();
+        if (crashed) onEditorCrash();
         track(template ? 'online_template_failed' : 'online_import_failed', {
           ...(template && { template }),
           ext,
-          reason: code,
+          reason: crashed ? 'editor_crashed' : code,
           ...(issue && {
             stage: issue.stage,
             size_kb: Math.round(issue.bytes / 1024),
@@ -445,7 +452,7 @@ export function useEditorFiles() {
         setImportPhase(null);
       }
     },
-    [store]
+    [onEditorCrash, onImportSuccess, store]
   );
 
   const onFrameLoad = useCallback(

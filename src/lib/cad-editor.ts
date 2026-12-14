@@ -40,6 +40,8 @@ export interface EditorBridge {
   open: (file: File) => boolean;
   /** Confirm the editor can export the imported drawing under its new name. */
   confirmOpen: (name: string, signal: AbortSignal) => Promise<File | null>;
+  /** The editor hit a fatal WASM error (usually out of memory). */
+  crashed: () => boolean;
   dispose: () => void;
 }
 
@@ -57,6 +59,15 @@ export function attachEditor(
     let pendingSave: ((file: File | null) => void) | null = null;
     let pendingOpen: File | null = null;
     let largeDrawing = false;
+    let crashed = false;
+
+    const onError = (event: ErrorEvent) => {
+      if (event.error?.name !== 'RuntimeError') return;
+      crashed = true;
+      pendingSave?.(null);
+      pendingSave = null;
+    };
+    win.addEventListener('error', onError);
 
     const press = (key: string, keyCode: number) => {
       const canvas = doc.getElementById('cadcraft_canvas');
@@ -203,16 +214,18 @@ export function attachEditor(
         // A file-picker event alone isn't success. Wait for the active drawing
         // to export under the imported name, proving the editor decoded it.
         const deadline = Date.now() + (largeDrawing ? 90_000 : 10_000);
-        while (!signal.aborted && Date.now() < deadline) {
+        while (!signal.aborted && !crashed && Date.now() < deadline) {
           await new Promise((r) => setTimeout(r, largeDrawing ? 1_000 : 250));
-          if (signal.aborted) return null;
+          if (signal.aborted || crashed) return null;
           if (pendingOpen) continue;
           const file = await bridge.snapshot();
           if (file?.name === name) return file;
         }
         return null;
       },
+      crashed: () => crashed,
       dispose: () => {
+        win.removeEventListener('error', onError);
         if (anchor.click !== anchorClick) anchor.click = anchorClick;
         if (input.click !== inputClick) input.click = inputClick;
         doc.removeEventListener('change', onChange, true);

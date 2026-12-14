@@ -1,15 +1,7 @@
 import { useEffect, useRef } from 'react';
-import {
-  ArrowUpRight,
-  BookOpen,
-  LayoutGrid,
-  Loader2,
-  Upload,
-  X,
-} from 'lucide-react';
+import { ArrowUpRight, BookOpen, LayoutGrid, Loader2, X } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
-import { ctaSecondary } from '@/lib/cta';
 import { drawings, type TemplateId } from '@/lib/drawing-templates';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
@@ -19,14 +11,12 @@ export function OnlineOnboarding({
   requested,
   opening,
   onOpenTemplate,
-  onOpenFile,
   onTutorials,
   onDismiss,
 }: {
   requested: boolean;
   opening: TemplateId | null;
   onOpenTemplate: (id: TemplateId) => void;
-  onOpenFile: () => void;
   onTutorials: () => void;
   onDismiss: () => void;
 }) {
@@ -55,20 +45,20 @@ export function OnlineOnboarding({
   const edit = (name: string) => m['cad.online.template_open']({ name });
 
   return (
-    <section
-      ref={gallery}
-      aria-label={title}
-      className="scroll-mt-[4.5rem] py-1"
-    >
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="font-display flex items-center gap-2 text-lg font-semibold">
+    <section ref={gallery} aria-label={title} className="scroll-mt-[4.5rem]">
+      <div className="mb-2 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[1fr_auto_auto]">
+        <div className="flex items-center gap-2">
           <LayoutGrid className="text-signal size-5" aria-hidden />
-          {title}
-        </h2>
-        <span className="text-muted-foreground hidden text-sm lg:block">
-          {m['cad.online.template_hint']()}
-        </span>
-        <div className="ml-auto flex items-center gap-4 max-sm:order-last max-sm:ml-0">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 className="font-display text-base leading-tight font-semibold sm:text-lg">
+              {title}
+            </h2>
+            <span className="text-muted-foreground text-xs sm:text-sm">
+              {m['cad.online.template_hint']()}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-4 max-sm:order-last max-sm:col-span-2 max-sm:justify-between">
           <Link
             href="/tutorials"
             onClick={onTutorials}
@@ -77,15 +67,6 @@ export function OnlineOnboarding({
             <BookOpen className="size-4" aria-hidden />
             {m['cad.online.onboard_tutorials']()}
           </Link>
-          <button
-            type="button"
-            onClick={onOpenFile}
-            disabled={!!opening}
-            className={cn(ctaSecondary, 'h-9 px-3 text-sm disabled:opacity-60')}
-          >
-            <Upload className="size-4" aria-hidden />
-            {m['cad.online.onboard_open']()}
-          </button>
         </div>
         <button
           type="button"
@@ -106,10 +87,10 @@ export function OnlineOnboarding({
               key={id}
               className="group bg-sheet hover:border-signal focus-within:border-signal relative flex flex-col border transition-colors"
             >
-              <div className="flex aspect-[1.75] w-full items-center justify-center overflow-hidden bg-[#172e44] bg-[linear-gradient(#89bcdf13_1px,transparent_1px),linear-gradient(90deg,#89bcdf13_1px,transparent_1px)] bg-size-[15px_15px] p-[6%]">
+              <div className="flex aspect-[2.22] w-full items-center justify-center overflow-hidden bg-[#172e44] bg-[linear-gradient(#89bcdf13_1px,transparent_1px),linear-gradient(90deg,#89bcdf13_1px,transparent_1px)] bg-size-[15px_15px] p-[3%]">
                 <DrawingThumbnail drawing={drawings[id]()} />
               </div>
-              <div className="flex flex-1 flex-col justify-between gap-1.5 p-2.5">
+              <div className="flex flex-1 flex-col justify-between gap-0.5 px-2.5 py-1.5">
                 <button
                   type="button"
                   aria-label={edit(sheet ? name + ' A3' : name)}

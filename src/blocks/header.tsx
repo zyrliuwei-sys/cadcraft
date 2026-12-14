@@ -27,6 +27,7 @@ export function Header() {
       navLinks={navLinks}
       logoAlt={m['cad.logo_alt']()}
       cta={{ href: '/online', label: m['cad.nav.cta']() }}
+      showDesktopCta={path !== '/' && path !== '/online'}
       languageLinks={
         showSwitcher
           ? siteLanguages.map((language) => {

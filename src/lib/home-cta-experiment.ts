@@ -1,5 +1,5 @@
 export const HOME_CTA_EXPERIMENT = 'home_cta_v1';
-export const HOME_CTA_EXPERIMENT_ENABLED = true;
+export const HOME_CTA_EXPERIMENT_ENABLED = false;
 export type HomeCtaVariant = 'control' | 'download_first';
 export type DesktopPlatform = 'windows' | 'macos';
 const STORAGE_KEY = 'cc_home_cta_v1';

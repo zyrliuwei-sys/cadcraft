@@ -3,7 +3,9 @@ export const MIB = 1024 * 1024;
 export const MAX_DWG_BYTES = 20 * MIB;
 export const MAX_DXF_BYTES = 64 * MIB;
 export const STANDARD_LIMITS = { dwg: MAX_DWG_BYTES, dxf: MAX_DXF_BYTES };
-export const LARGE_LIMITS = { dwg: 64 * MIB, dxf: 128 * MIB };
+// The editor is 32-bit WASM (4 GiB at most) and needs about 20 times the DXF
+// size: 190 MiB barely opened and 250 MiB crashed it. Leave room to edit.
+export const LARGE_LIMITS = { dwg: 128 * MIB, dxf: 160 * MIB };
 export type DrawingLimits = typeof STANDARD_LIMITS;
 
 type Device = {

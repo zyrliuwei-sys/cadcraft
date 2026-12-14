@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   CheckCircle2,
   Info,
@@ -26,7 +32,7 @@ import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { useEditorFiles } from '@/hooks/use-editor-files';
 import { CloudDrawingsDialog } from '@/blocks/cloud-drawings-dialog';
-import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
+import { drawingSizeError } from '@/blocks/drawing-limits';
 import { CloudActions, EditorFilesBar } from '@/blocks/editor-files-bar';
 import { OnlineOnboarding } from '@/blocks/online-onboarding';
 import { ProUpsellDialog } from '@/blocks/pro-upsell-dialog';
@@ -40,8 +46,9 @@ const PHONE_FULLSCREEN_MIN_HEIGHT = 480;
 const BOTTOM_ANCHOR = 'ins.adsbygoogle[data-anchor-status]';
 const ANCHOR_HANDLE_HEIGHT = 30;
 const RECENT_FILES_CLEARANCE = 64;
-// Only show the gallery automatically on the first empty visit.
-const ONBOARDING_KEY = 'cadcraft.online_onboarding_done';
+// The old onboarding flag also meant "tried a sample" or "read a tutorial".
+// Only an explicit close should suppress templates on future empty visits.
+const TEMPLATES_DISMISSED_KEY = 'cadcraft.templates_dismissed';
 // After checkout, re-check Pro every 3s for up to 30s.
 const WELCOME_PRO_CHECKS = 10;
 
@@ -137,9 +144,12 @@ export function CadOnlinePage() {
   const [frameRun, setFrameRun] = useState(0);
   const [uiZoom, setUiZoom] = useState(1);
   const [mobileExpanded, setMobileExpanded] = useState(false);
-  const files = useEditorFiles();
-  const limits = useDrawingLimits();
-  const importNote = m['cad.online.import_note'](limits);
+  const [galleryMode, setGalleryMode] = useState<'auto' | 'open' | 'closed'>(
+    'closed'
+  );
+  const collapseGallery = useCallback(() => setGalleryMode('closed'), []);
+  const reloadEditor = useCallback(() => setFrameRun((n) => n + 1), []);
+  const files = useEditorFiles(collapseGallery, reloadEditor);
   const cloudLimit = m['cad.online.import_cloud_limit']({
     limit: MAX_DRAWING_BYTES / MIB,
   });
@@ -162,7 +172,18 @@ export function CadOnlinePage() {
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [cloudPromptDismissed, setCloudPromptDismissed] = useState(false);
   const [welcome, setWelcome] = useState(false);
-  const { openFile } = files;
+  const { openFile, sizeIssue } = files;
+  // A new issue object per attempt, so picking the same file again re-notifies.
+  useEffect(() => {
+    if (!sizeIssue) return;
+    toast.error(m['cad.online.import_too_large'](), {
+      id: 'drawing-too-large',
+      description: drawingSizeError(sizeIssue),
+      duration: 10_000,
+    });
+  }, [sizeIssue]);
+  // Toasts render outside the editor, so native full screen hides them.
+  const tooLarge = files.importError === 'too_large';
   const showCloudLoadWarning = files.signedIn && files.cloudLoadFailed;
   const showCloudPrompt =
     files.hasDrawing &&
@@ -181,46 +202,45 @@ export function CadOnlinePage() {
       : graphicsFailure
         ? m['cad.online.editor_failed_graphics']()
         : m['cad.online.editor_failed_network']();
-  // First-run guide: assume seen until the client checks, so returning
-  // users (and SSR) never get a flash of it.
-  const [onboardingDone, setOnboardingDone] = useState(true);
-  const [galleryRequested, setGalleryRequested] = useState(false);
   const focusTemplate = useRef(false);
   const [openingTemplate, setOpeningTemplate] = useState<TemplateId | null>(
     null
   );
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('share')) return;
     try {
-      setOnboardingDone(!!localStorage.getItem(ONBOARDING_KEY));
-    } catch {
-      setOnboardingDone(false);
-    }
+      if (localStorage.getItem(TEMPLATES_DISMISSED_KEY) === '1') return;
+    } catch {}
+    setGalleryMode('auto');
   }, []);
-  const firstVisit =
-    !onboardingDone &&
+  const autoShowTemplates =
+    galleryMode === 'auto' &&
     files.recentLoaded &&
     !files.recent.length &&
+    (files.cloudReady || files.cloudLoadFailed) &&
+    !files.cloud.length &&
     !files.hasDrawing &&
     !files.importedDwg;
   const showOnboarding =
-    (galleryRequested || firstVisit || !!openingTemplate) &&
+    (galleryMode === 'open' || autoShowTemplates || !!openingTemplate) &&
     (!files.importPhase || !!openingTemplate) &&
     !files.editorError;
   useEffect(() => {
     if (showOnboarding) {
-      track('online_templates_view');
-      if (firstVisit) track('online_onboarding_view');
+      track('online_templates_view', {
+        source: galleryMode === 'open' ? 'manual' : 'auto',
+      });
+      if (galleryMode === 'auto') track('online_onboarding_view');
     }
-  }, [showOnboarding, firstVisit]);
-  useEffect(() => {
-    if (files.importPhase && !openingTemplate) setGalleryRequested(false);
-  }, [files.importPhase, openingTemplate]);
-  const finishOnboarding = (action: string) => {
-    if (firstVisit) track('online_onboarding_action', { action });
-    setGalleryRequested(false);
-    setOnboardingDone(true);
+  }, [showOnboarding, galleryMode]);
+  const trackGalleryAction = (action: string) => {
+    if (autoShowTemplates) track('online_onboarding_action', { action });
+  };
+  const dismissTemplates = () => {
+    trackGalleryAction('dismiss');
+    collapseGallery();
     try {
-      localStorage.setItem(ONBOARDING_KEY, '1');
+      localStorage.setItem(TEMPLATES_DISMISSED_KEY, '1');
     } catch {}
   };
   const openTemplate = async (id: TemplateId) => {
@@ -231,7 +251,8 @@ export function CadOnlinePage() {
       const file = await templateCopy(id);
       if (await openFile(file, id)) {
         focusTemplate.current = true;
-        finishOnboarding('template');
+        trackGalleryAction('template');
+        collapseGallery();
       }
     } catch {
       toast.error(m['cad.online.import_error_open']());
@@ -249,7 +270,7 @@ export function CadOnlinePage() {
     showCloudLoadWarning ||
     showCloudPrompt ||
     files.importPhase ||
-    files.importError ||
+    (files.importError && !tooLarge) ||
     files.importedDwg;
   const importErrors = {
     too_large: files.sizeIssue
@@ -288,7 +309,6 @@ export function CadOnlinePage() {
     }
     const token = params.get('share');
     if (!token) return;
-    setOnboardingDone(true); // they came to see a specific drawing
     track('cloud_share_open');
     downloadSharedDrawing(token)
       .then(openFile)
@@ -461,10 +481,10 @@ export function CadOnlinePage() {
               <button
                 type="button"
                 onClick={() => importInput.current?.click()}
-                disabled={!!files.importPhase}
+                disabled={!!files.importPhase || !!openingTemplate}
                 className={cn(
-                  ctaSecondary,
-                  'phone:h-11 h-10 px-4 text-sm disabled:cursor-wait disabled:opacity-50'
+                  ctaPrimary,
+                  'phone:h-11 bg-signal-ink text-background hover:bg-signal-ink/90 h-10 px-4 text-sm disabled:cursor-wait disabled:opacity-50'
                 )}
               >
                 <Upload className="size-4" />
@@ -558,7 +578,8 @@ export function CadOnlinePage() {
           <div
             className={cn(
               'shrink-0 space-y-2 border-x border-t px-4 py-3 text-sm',
-              !showEditorStatus && 'phone:hidden'
+              !showEditorStatus && 'hidden',
+              !showEditorStatus && tooLarge && 'group-fullscreen/editor:block'
             )}
           >
             {showCloudLoadWarning && (
@@ -607,7 +628,6 @@ export function CadOnlinePage() {
                 </button>
               </div>
             )}
-            <p className="text-muted-foreground phone:hidden">{importNote}</p>
             {files.pro && files.cloudTooLarge && (
               <p role="status">{cloudLimit}</p>
             )}
@@ -639,19 +659,6 @@ export function CadOnlinePage() {
                 )}
               </div>
             )}
-            {showOnboarding && (
-              <OnlineOnboarding
-                requested={galleryRequested}
-                opening={openingTemplate}
-                onOpenTemplate={openTemplate}
-                onOpenFile={() => {
-                  finishOnboarding('open_file');
-                  importInput.current?.click();
-                }}
-                onTutorials={() => finishOnboarding('tutorials')}
-                onDismiss={() => finishOnboarding('dismiss')}
-              />
-            )}
             {editorFailure && (
               <p
                 role="alert"
@@ -665,7 +672,7 @@ export function CadOnlinePage() {
                     track('online_editor_reload', {
                       reason: files.editorError ?? '',
                     });
-                    setFrameRun((n) => n + 1);
+                    reloadEditor();
                   }}
                 >
                   {m['cad.online.editor_reload']()}
@@ -694,7 +701,13 @@ export function CadOnlinePage() {
               </p>
             )}
             {files.importError && (
-              <p role="alert" className="text-destructive">
+              <p
+                role="alert"
+                className={cn(
+                  'text-destructive',
+                  tooLarge && 'group-fullscreen/editor:block hidden'
+                )}
+              >
                 {importErrors[files.importError]}{' '}
                 {files.importError !== 'cancelled' &&
                   files.importError !== 'busy' && (
@@ -706,6 +719,15 @@ export function CadOnlinePage() {
                     </Link>
                   )}
               </p>
+            )}
+            {showOnboarding && (
+              <OnlineOnboarding
+                requested={galleryMode === 'open'}
+                opening={openingTemplate}
+                onOpenTemplate={openTemplate}
+                onTutorials={() => trackGalleryAction('tutorials')}
+                onDismiss={dismissTemplates}
+              />
             )}
             {files.importedDwg && (
               <p role="status" className="flex items-start gap-2">
@@ -719,7 +741,7 @@ export function CadOnlinePage() {
           </div>
           <EditorFilesBar
             onShowTemplates={
-              canShowTemplates ? () => setGalleryRequested(true) : undefined
+              canShowTemplates ? () => setGalleryMode('open') : undefined
             }
             recent={files.recent}
             savedAt={files.savedAt}
@@ -797,7 +819,6 @@ export function CadOnlinePage() {
           </div>
           <div className="text-muted-foreground phone:block hidden space-y-2 px-4 pt-3 text-sm">
             <p>{m['cad.online.lead']()}</p>
-            <p>{importNote}</p>
             <p className="flex items-center gap-2">
               <Smartphone aria-hidden="true" className="size-4 shrink-0" />
               {m['cad.online.mobile_note']()}

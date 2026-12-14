@@ -67,7 +67,7 @@ export function EditorFilesBar({
   return (
     <div
       className={cn(
-        'bg-muted/50 flex flex-wrap items-center gap-x-5 gap-y-2 border-x border-t px-4 py-2 text-sm',
+        'bg-muted/50 flex flex-wrap items-center gap-2 border-x border-t px-4 py-2 text-sm md:gap-x-5',
         !onShowTemplates && 'max-md:hidden'
       )}
     >
@@ -96,23 +96,30 @@ export function EditorFilesBar({
       )}
 
       {recent.length > 0 && (
-        <div className="hidden flex-wrap items-center gap-2 md:flex">
-          <span className="text-muted-foreground flex items-center gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 max-md:flex-1">
+          <span className="text-muted-foreground hidden items-center gap-1.5 md:flex">
             <History className="size-4" />
             {m['cad.online.files_recent']()}
           </span>
-          {recent.map((d) => (
+          {recent.map((d, index) => (
             <button
               key={d.id}
               type="button"
               onClick={() => open(d)}
               disabled={opening !== null}
               title={m['cad.online.files_open']()}
-              className={cn(chip, opening === d.name && 'animate-pulse')}
+              className={cn(
+                chip,
+                'phone:h-11 min-w-0 max-md:max-w-full',
+                index > 0 && 'max-md:hidden',
+                opening === d.name && 'animate-pulse'
+              )}
             >
-              <FileText className="size-4" />
+              <FileText className="size-4 shrink-0" />
               <span className="max-w-40 truncate font-medium">{d.name}</span>
-              <span className="text-muted-foreground">{ago(d.savedAt)}</span>
+              <span className="text-muted-foreground max-md:hidden">
+                {ago(d.savedAt)}
+              </span>
             </button>
           ))}
         </div>

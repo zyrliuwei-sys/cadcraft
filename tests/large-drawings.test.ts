@@ -35,7 +35,7 @@ test('large budgets are restricted to capable desktop browsers', () => {
     STANDARD_LIMITS
   );
   assert.deepEqual(STANDARD_LIMITS, { dwg: 20 * MIB, dxf: 64 * MIB });
-  assert.deepEqual(LARGE_LIMITS, { dwg: 64 * MIB, dxf: 128 * MIB });
+  assert.deepEqual(LARGE_LIMITS, { dwg: 128 * MIB, dxf: 160 * MIB });
 });
 
 test('DWG input, DXF input and converted DXF have separate inclusive limits', async () => {
