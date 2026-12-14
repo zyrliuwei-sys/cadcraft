@@ -1,6 +1,55 @@
-export const MAX_DWG_BYTES = 20 * 1024 * 1024;
-export const MAX_DXF_BYTES = 64 * 1024 * 1024;
+export const MIB = 1024 * 1024;
+// Standard limits also apply to the separate PDF/SVG export engines.
+export const MAX_DWG_BYTES = 20 * MIB;
+export const MAX_DXF_BYTES = 64 * MIB;
+export const STANDARD_LIMITS = { dwg: MAX_DWG_BYTES, dxf: MAX_DXF_BYTES };
+export const LARGE_LIMITS = { dwg: 64 * MIB, dxf: 128 * MIB };
+export type DrawingLimits = typeof STANDARD_LIMITS;
+
+type Device = {
+  deviceMemory?: number;
+  hardwareConcurrency?: number;
+  userAgent: string;
+  maxTouchPoints?: number;
+};
+
+/** Hints, not a measurement of free RAM. Keep mobile and small machines on
+ * the original budget. Desktop Safari/Firefox may omit deviceMemory. */
+export function drawingLimits(
+  device: Device | undefined = typeof window === 'undefined'
+    ? undefined
+    : navigator
+): DrawingLimits {
+  if (
+    !device ||
+    /android|iphone|ipad|ipod|mobile/i.test(device.userAgent) ||
+    (/macintosh/i.test(device.userAgent) && (device.maxTouchPoints ?? 0) > 1)
+  )
+    return STANDARD_LIMITS;
+  const capable =
+    device.deviceMemory !== undefined
+      ? device.deviceMemory >= 8
+      : (device.hardwareConcurrency ?? 0) >= 4;
+  return capable ? LARGE_LIMITS : STANDARD_LIMITS;
+}
+
+export type SizeIssue = {
+  stage: 'dwg' | 'dxf' | 'converted';
+  bytes: number;
+  limit: number;
+};
+
+export function checkDrawingSize(
+  stage: SizeIssue['stage'],
+  bytes: number,
+  limit: number
+) {
+  if (bytes > limit)
+    throw new DrawingImportError('too_large', { stage, bytes, limit });
+}
+
 export const DWG_TIMEOUT_MS = 45_000;
+export const LARGE_TIMEOUT_MS = 120_000;
 export const DWG_WASM_PATH = '/dwg-converter/2.0.1';
 
 const VERSIONS = new Set([
@@ -27,14 +76,21 @@ export type ImportErrorCode =
   | 'busy';
 
 export class DrawingImportError extends Error {
-  constructor(public readonly code: ImportErrorCode) {
+  constructor(
+    public readonly code: ImportErrorCode,
+    public readonly sizeIssue?: SizeIssue
+  ) {
     super(code);
     this.name = 'DrawingImportError';
   }
 }
 
-export function validateDwgHeader(header: Uint8Array, size: number) {
-  if (size > MAX_DWG_BYTES) throw new DrawingImportError('too_large');
+export function validateDwgHeader(
+  header: Uint8Array,
+  size: number,
+  maxBytes = MAX_DWG_BYTES
+) {
+  checkDrawingSize('dwg', size, maxBytes);
   const version = new TextDecoder().decode(header.subarray(0, 6));
   if (size < 128 || !/^AC10\d{2}$/.test(version))
     throw new DrawingImportError('invalid');

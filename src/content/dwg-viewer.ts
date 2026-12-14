@@ -73,7 +73,7 @@ export const dwgViewerFaq: [string, string][] = [
   ],
   [
     'Will my drawing be uploaded to a server?',
-    `No. Your DWG is converted and previewed on this device; the file is not uploaded or saved to an account. The browser downloads the reader, viewer and font assets. This uses the same ${limit} MB DWG input limit as the online editor.`,
+    `No. Your DWG is converted and previewed on this device; the file is not uploaded or saved to an account. The browser downloads the reader, viewer and font assets. The DWG and converted DXF limits depend on your device, as in the online editor.`,
   ],
   [
     'Can I use the DWG viewer on a phone?',

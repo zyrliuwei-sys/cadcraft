@@ -51,7 +51,7 @@ export const guideCopy: Record<GuidePage, GuideCopy | null> = {
     paragraphs: [
       'CADCraft Online lets you try a CAD drawing workflow without installing a desktop package. Click the canvas, type a command, or open a DXF file to inspect and edit geometry. This site hosts the upstream WebAssembly editor and adds its own browser file handling, local autosave and optional Pro cloud storage. CADCraft is free and open source under MIT OR Apache-2.0. The source code and releases are on GitHub, so anyone can run, fork or self-host it.',
       'Use a current desktop browser with WebAssembly and a working WebGPU or WebGL2 renderer. If graphics initialization fails, try CPU mode. The interface is designed around a mouse and keyboard; a phone-sized viewport is useful for a quick inspection but is not equivalent to a native Android application or a comfortable desktop drafting workspace. There is no APK download attached to this page.',
-      'DXF is the editor’s working exchange format. This host also offers beta DWG import through a separate converter running on your device, limited to 20 MiB of DWG input. The converted drawing is edited and saved as DXF; this is not browser-native DWG editing or a promise of lossless conversion. Export PDF, SVG or PNG when you need a viewable result, and check dimensions, text and unsupported objects before sharing it. Free local autosave remains in this browser and can be lost when browser data is cleared. Save important work as files, follow a short tutorial with a sample, and compare the workflow’s limits with AutoCAD before relying on it for production.',
+      'DXF is the editor’s working exchange format. This host also offers beta DWG import through a separate converter running on your device with device-dependent file limits. The converted drawing is edited and saved as DXF; this is not browser-native DWG editing or a promise of lossless conversion. Export PDF, SVG or PNG when you need a viewable result, and check dimensions, text and unsupported objects before sharing it. Free local autosave remains in this browser and can be lost when browser data is cleared. Save important work as files, follow a short tutorial with a sample, and compare the workflow’s limits with AutoCAD before relying on it for production.',
     ],
     faq: [
       [
@@ -60,7 +60,7 @@ export const guideCopy: Record<GuidePage, GuideCopy | null> = {
       ],
       [
         'Are my DWG files uploaded for conversion?',
-        'The beta DWG converter runs on your device. DWG input is limited to 20 MiB; converted DXF is separately bounded. A Pro cloud save is a separate action and does upload a drawing when you choose that feature.',
+        'The beta DWG converter runs on your device. Check the limits shown above the editor for both DWG input and converted DXF. A Pro cloud save is a separate action and does upload a drawing when you choose that feature.',
       ],
       [
         'Does the browser save edited drawings as DWG?',

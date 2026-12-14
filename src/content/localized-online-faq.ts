@@ -6,7 +6,7 @@ export const localizedOnlineFaq: Record<string, [string, string][]> = {
     ],
     [
       'I miei file DWG vengono inviati a un server per la conversione?',
-      'Il convertitore DWG in beta funziona sul tuo dispositivo. Il limite per il DWG in ingresso è di 20 MiB e il DXF convertito ha un limite separato. Il salvataggio su cloud con Pro è un’operazione distinta che invia il disegno solo quando scegli quella funzione.',
+      'Il convertitore DWG in beta funziona sul tuo dispositivo. I limiti per il DWG di partenza e il DXF convertito sono indicati sopra l’editor. Il salvataggio su cloud con Pro è un’operazione distinta che invia il disegno solo quando scegli quella funzione.',
     ],
     [
       'Il browser salva i disegni modificati in DWG?',
@@ -36,7 +36,7 @@ export const localizedOnlineFaq: Record<string, [string, string][]> = {
     ],
     [
       'Meus arquivos DWG são enviados a um servidor para conversão?',
-      'O conversor DWG em beta roda no seu dispositivo. O limite de entrada é de 20 MiB para DWG, e o DXF convertido tem um limite próprio. O salvamento na nuvem com o Pro é uma ação separada que envia o desenho quando você escolhe esse recurso.',
+      'O conversor DWG em beta roda no seu dispositivo. Os limites do DWG de entrada e do DXF convertido aparecem acima do editor. O salvamento na nuvem com o Pro é uma ação separada que envia o desenho quando você escolhe esse recurso.',
     ],
     [
       'O navegador salva os desenhos editados em DWG?',
@@ -66,7 +66,7 @@ export const localizedOnlineFaq: Record<string, [string, string][]> = {
     ],
     [
       'Werden meine DWG-Dateien zur Konvertierung hochgeladen?',
-      'Der DWG-Konverter (Beta) läuft auf Ihrem Gerät. DWG-Eingabedateien dürfen bis zu 20 MiB groß sein. Für die konvertierte DXF gilt ein eigenes Limit. Beim freiwilligen Speichern in der Pro-Cloud wird die Zeichnung separat hochgeladen.',
+      'Der DWG-Konverter (Beta) läuft auf Ihrem Gerät. Die Grenzen für DWG-Dateien und umgewandelte DXF-Dateien finden Sie über dem Editor. Beim freiwilligen Speichern in der Pro-Cloud wird die Zeichnung separat hochgeladen.',
     ],
     [
       'Speichert der Browser bearbeitete Zeichnungen als DWG?',

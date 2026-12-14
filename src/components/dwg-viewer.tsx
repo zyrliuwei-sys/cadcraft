@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
-import { DrawingImportError } from '@/lib/dwg-format';
+import { DrawingImportError, type SizeIssue } from '@/lib/dwg-format';
 import {
   openDwgPreview,
   PreviewError,
@@ -39,7 +39,13 @@ export type DwgViewerLabels = {
   errors: Record<string, string>;
 };
 
-export function DwgViewer({ labels }: { labels: DwgViewerLabels }) {
+export function DwgViewer({
+  labels,
+  sizeError,
+}: {
+  labels: DwgViewerLabels;
+  sizeError: (issue: SizeIssue) => string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const preview = useRef<DwgPreview | null>(null);
@@ -93,9 +99,11 @@ export function DwgViewer({ labels }: { labels: DwgViewerLabels }) {
           ? cause.code
           : 'preview';
       setError(
-        code === 'cancelled'
-          ? labels.cancelled
-          : (labels.errors[code] ?? labels.errors.preview)
+        cause instanceof DrawingImportError && cause.sizeIssue
+          ? sizeError(cause.sizeIssue)
+          : code === 'cancelled'
+            ? labels.cancelled
+            : (labels.errors[code] ?? labels.errors.preview)
       );
     } finally {
       if (operation.current === controller) {

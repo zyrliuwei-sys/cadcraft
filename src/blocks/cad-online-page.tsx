@@ -15,14 +15,17 @@ import { toast } from 'sonner';
 
 import { Link } from '@/core/i18n/navigation';
 import { CADCRAFT_VERSION, cadcraftLinks } from '@/config/cadcraft';
+import { MAX_DRAWING_BYTES } from '@/config/drawing-limits';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import { downloadSharedDrawing } from '@/lib/drawings-client';
+import { MIB } from '@/lib/dwg-format';
 import { track } from '@/lib/track';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { useEditorFiles } from '@/hooks/use-editor-files';
 import { CloudDrawingsDialog } from '@/blocks/cloud-drawings-dialog';
+import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
 import { CloudActions, EditorFilesBar } from '@/blocks/editor-files-bar';
 import { OnlineOnboarding } from '@/blocks/online-onboarding';
 import { ProUpsellDialog } from '@/blocks/pro-upsell-dialog';
@@ -136,6 +139,21 @@ export function CadOnlinePage() {
   const [uiZoom, setUiZoom] = useState(1);
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const files = useEditorFiles();
+  const limits = useDrawingLimits();
+  const importNote = m['cad.online.import_note'](limits);
+  const cloudLimit = m['cad.online.import_cloud_limit']({
+    limit: MAX_DRAWING_BYTES / MIB,
+  });
+  const [previewUrl, setPreviewUrl] = useState('');
+  useEffect(() => {
+    if (!files.thumbnail) {
+      setPreviewUrl('');
+      return;
+    }
+    const url = URL.createObjectURL(files.thumbnail);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [files.thumbnail]);
   const importInput = useRef<HTMLInputElement>(null);
   const editorShell = useRef<HTMLDivElement>(null);
   const editorViewport = useRef<HTMLDivElement>(null);
@@ -148,7 +166,11 @@ export function CadOnlinePage() {
   const { openFile } = files;
   const showCloudLoadWarning = files.signedIn && files.cloudLoadFailed;
   const showCloudPrompt =
-    files.hasDrawing && files.cloudReady && !files.pro && !cloudPromptDismissed;
+    files.hasDrawing &&
+    !files.cloudTooLarge &&
+    files.cloudReady &&
+    !files.pro &&
+    !cloudPromptDismissed;
   // Loader stages from public/cadcraft-app/index.html: init/runtime mean the
   // app itself couldn't start (usually graphics), the rest are network.
   const graphicsFailure =
@@ -177,6 +199,7 @@ export function CadOnlinePage() {
     files.recentLoaded &&
     files.recent.length === 0 &&
     !files.hasDrawing &&
+    !files.importedDwg &&
     !files.importPhase &&
     !files.editorError;
   useEffect(() => {
@@ -206,6 +229,7 @@ export function CadOnlinePage() {
     }
   };
   const showEditorStatus =
+    (files.pro && files.cloudTooLarge) ||
     showOnboarding ||
     !!editorFailure ||
     showCloudLoadWarning ||
@@ -214,7 +238,9 @@ export function CadOnlinePage() {
     files.importError ||
     files.importedDwg;
   const importErrors = {
-    too_large: m['cad.online.import_error_large'](),
+    too_large: files.sizeIssue
+      ? drawingSizeError(files.sizeIssue)
+      : m['cad.online.import_error_open'](),
     invalid: m['cad.online.import_error_invalid'](),
     version: m['cad.online.import_error_version'](),
     conversion: m['cad.online.import_error_conversion'](),
@@ -294,11 +320,16 @@ export function CadOnlinePage() {
   const saveToCloud = async () => {
     if (!files.pro) {
       track('cloud_save_click', { pro: 0 });
+      if (files.cloudTooLarge) {
+        toast.error(cloudLimit);
+        return;
+      }
       setUpsellOpen(true);
       return;
     }
     const result = await files.saveToCloud();
     if (result.ok) toast.success(m['cad.cloud.saved']());
+    else if (result.reason === 'too_large') toast.error(cloudLimit);
     else if (result.reason === 'empty')
       toast.error(m['cad.cloud.save_empty']());
     else if (result.reason === 'not_ready')
@@ -551,9 +582,23 @@ export function CadOnlinePage() {
                 </button>
               </div>
             )}
-            <p className="text-muted-foreground phone:hidden">
-              {m['cad.online.import_note']()}
-            </p>
+            <p className="text-muted-foreground phone:hidden">{importNote}</p>
+            {files.pro && files.cloudTooLarge && (
+              <p role="status">{cloudLimit}</p>
+            )}
+            {files.thumbnail && previewUrl && (
+              <figure
+                data-clarity-mask="true"
+                className="flex items-center gap-3"
+              >
+                <img
+                  src={previewUrl}
+                  alt=""
+                  className="max-h-24 max-w-40 object-contain"
+                />
+                <figcaption>{m['cad.online.import_thumbnail']()}</figcaption>
+              </figure>
+            )}
             {files.importPhase && (
               <div role="status" className="flex flex-wrap items-center gap-3">
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -651,7 +696,7 @@ export function CadOnlinePage() {
             savedAt={files.savedAt}
             onRestore={files.restore}
             pro={files.pro}
-            cloudSavedAt={files.cloudSavedAt}
+            cloudSavedAt={files.cloudTooLarge ? null : files.cloudSavedAt}
             cloudSaving={files.cloudSaving}
             cloudFailed={files.cloudFailed}
           />
@@ -723,7 +768,7 @@ export function CadOnlinePage() {
           </div>
           <div className="text-muted-foreground phone:block hidden space-y-2 px-4 pt-3 text-sm">
             <p>{m['cad.online.lead']()}</p>
-            <p>{m['cad.online.import_note']()}</p>
+            <p>{importNote}</p>
             <p className="flex items-center gap-2">
               <Smartphone aria-hidden="true" className="size-4 shrink-0" />
               {m['cad.online.mobile_note']()}

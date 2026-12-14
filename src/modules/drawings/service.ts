@@ -18,9 +18,10 @@ import {
   subscription,
   type CadDrawing,
 } from '@/config/db/schema';
+import { MAX_DRAWING_BYTES } from '@/config/drawing-limits';
 import { getUuid } from '@/lib/hash';
 
-export const MAX_DRAWING_BYTES = 20 * 1024 * 1024;
+export { MAX_DRAWING_BYTES };
 export const MAX_DRAWINGS = 500;
 const VERSION_DAYS = 30;
 const VERSION_WINDOW = 10 * 60_000;

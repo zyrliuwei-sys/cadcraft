@@ -1,12 +1,15 @@
 import { Link } from '@/core/i18n/navigation';
+import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { DocSection } from '@/blocks/cad-doc';
+import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
 import { DwgViewer } from '@/components/dwg-viewer';
 import { PostFaq } from '@/components/post-faq';
 import { dwgViewerVersions } from '@/content/dwg-viewer';
 import { localizedDwgContent } from '@/content/localized-dwg-viewer';
 
 export function LocalizedDwgViewerPage() {
+  const limits = useDrawingLimits();
   const locale = getLocale();
   const content = localizedDwgContent(locale)!;
   const { copy, body } = content;
@@ -25,7 +28,10 @@ export function LocalizedDwgViewerPage() {
           <p className="text-muted-foreground mt-2 mb-3 leading-7">
             {copy.lead}
           </p>
-          <DwgViewer labels={copy} />
+          <DwgViewer
+            labels={{ ...copy, limits: m['cad.online.viewer_limits'](limits) }}
+            sizeError={drawingSizeError}
+          />
         </div>
       </section>
       <div className="mx-auto max-w-3xl space-y-12 px-6 py-10 sm:py-14">

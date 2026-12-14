@@ -51,7 +51,7 @@ export const localizedViewerBody = {
       ],
       [
         'Preciso enviar o desenho ou criar uma conta?',
-        'Não. A conversão e a visualização acontecem neste dispositivo; o arquivo não é enviado nem salvo em uma conta. O navegador baixa apenas o leitor, o visualizador e as fontes. O limite de entrada é 20 MB por DWG, igual ao editor online.',
+        'Não. A conversão e a visualização acontecem neste dispositivo; o arquivo não é enviado nem salvo em uma conta. O navegador baixa apenas o leitor, o visualizador e as fontes. Os limites para DWG e DXF convertido variam conforme o dispositivo, como no editor online.',
       ],
       [
         'Dá para conferir um DWG no celular?',
@@ -110,7 +110,7 @@ export const localizedViewerBody = {
       ],
       [
         'Il file viene inviato a un server?',
-        'No. DWG viene convertito e visualizzato su questo dispositivo, senza caricamento su server né salvataggio in un account. Il browser scarica il lettore, il visualizzatore e i caratteri. Il limite DWG è 20 MB, come nell’editor online.',
+        'No. DWG viene convertito e visualizzato su questo dispositivo, senza caricamento su server né salvataggio in un account. Il browser scarica il lettore, il visualizzatore e i caratteri. Come nell’editor online, i limiti per DWG e DXF convertito dipendono dal dispositivo.',
       ],
       [
         'Si può usare dal telefono?',
@@ -169,7 +169,7 @@ export const localizedViewerBody = {
       ],
       [
         'Bleibt die Zeichnung auf meinem Rechner?',
-        'Ja. Die DWG wird auf diesem Gerät konvertiert und angezeigt, nicht auf einen Server hochgeladen oder in einem Konto gespeichert. Der Browser lädt Leser, Viewer und Schriftdateien herunter. Wie im Online-Editor gilt ein DWG-Eingabelimit von 20 MB.',
+        'Ja. Die DWG wird auf diesem Gerät konvertiert und angezeigt, nicht auf einen Server hochgeladen oder in einem Konto gespeichert. Der Browser lädt Leser, Viewer und Schriftdateien herunter. Wie im Online-Editor hängen die Grenzen für DWG und umgewandelte DXF vom Gerät ab.',
       ],
       [
         'Kann ich eine DWG auf dem Smartphone ansehen?',

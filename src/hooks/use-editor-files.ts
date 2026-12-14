@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/core/auth/client';
+import { MAX_DRAWING_BYTES } from '@/config/drawing-limits';
 import {
   attachEditor,
   fileExt,
@@ -20,12 +21,16 @@ import {
   type CloudDrawing,
 } from '@/lib/drawings-client';
 import {
+  checkDrawingSize,
   convertDwg,
   DrawingImportError,
-  MAX_DXF_BYTES,
+  drawingLimits,
+  MIB,
   type ImportErrorCode,
+  type SizeIssue,
 } from '@/lib/dwg-import';
-import { dxfGeometry } from '@/lib/dxf-activity';
+import { dwgThumbnail } from '@/lib/dwg-thumbnail';
+import { dxfGeometryKey } from '@/lib/dxf-activity';
 import { track } from '@/lib/track';
 
 // Snapshot at most this often, and only after the user has paused.
@@ -54,6 +59,7 @@ export type CloudSaveResult =
   | { ok: true }
   | { ok: false; reason: 'not_ready' }
   | { ok: false; reason: 'empty' }
+  | { ok: false; reason: 'too_large' }
   | { ok: false; reason: 'error'; message: string };
 
 /**
@@ -82,6 +88,9 @@ export function useEditorFiles() {
     'loading' | 'converting' | 'opening' | null
   >(null);
   const [importError, setImportError] = useState<ImportErrorCode | null>(null);
+  const [sizeIssue, setSizeIssue] = useState<SizeIssue | null>(null);
+  const [thumbnail, setThumbnail] = useState<Blob | null>(null);
+  const [cloudTooLarge, setCloudTooLarge] = useState(false);
   const [importedDwg, setImportedDwg] = useState<string | null>(null);
   /** Why the editor failed to load (loader stage or 'timeout'), else null. */
   const [editorError, setEditorError] = useState<string | null>(null);
@@ -139,6 +148,10 @@ export function useEditorFiles() {
       let failed = 0;
       for (const row of await listDrawings()) {
         if (row.cloudId) continue;
+        if (row.data.size > MAX_DRAWING_BYTES) {
+          failed++;
+          continue;
+        }
         try {
           const file = new File([row.data], row.name);
           if (await isEmptyDxf(file)) continue;
@@ -222,12 +235,14 @@ export function useEditorFiles() {
   );
 
   const store = useCallback(
-    async (file: File, checkpoint = false) => {
+    async (file: File, checkpoint = false, imported = false) => {
       if (fileExt(file.name) !== 'dxf') return;
-      const geometry = dxfGeometry(await file.text());
+      setCloudTooLarge(file.size > MAX_DRAWING_BYTES);
+      const geometry = await dxfGeometryKey(file);
       if (!geometry) return;
       setHasDrawing(true);
       if (
+        !imported &&
         !trackedFirstDrawing.current &&
         lastInput.current > 0 &&
         geometryByName.current.get(file.name) !== geometry
@@ -249,6 +264,12 @@ export function useEditorFiles() {
       if (!trackedAutosave.current) {
         trackedAutosave.current = true;
         track('online_autosave');
+      }
+      // Oversized local drawings cannot sync. Don't upload and retry them
+      // every 15 seconds, or leave a previous cloud "saved" time on screen.
+      if (file.size > MAX_DRAWING_BYTES) {
+        setCloudSavedAt(null);
+        return;
       }
       // Failed sync: stay dirty so the next tick retries.
       if (
@@ -298,18 +319,29 @@ export function useEditorFiles() {
       const controller = new AbortController();
       importController.current = controller;
       setImportError(null);
+      setSizeIssue(null);
+      setThumbnail(null);
       setImportedDwg(null);
       setImportPhase(ext === 'dwg' ? 'loading' : 'opening');
       const started = Date.now();
       try {
         if (ext !== 'dwg' && ext !== 'dxf')
           throw new DrawingImportError('invalid');
-        if (ext === 'dxf' && file.size > MAX_DXF_BYTES)
-          throw new DrawingImportError('too_large');
+        const limits = drawingLimits();
+        if (ext === 'dxf') checkDrawingSize('dxf', file.size, limits.dxf);
+        if (ext === 'dwg' && file.size >= 8 * MIB) {
+          const preview = await dwgThumbnail(file).catch(() => null);
+          if (controller.signal.aborted)
+            throw new DrawingImportError('cancelled');
+          setThumbnail(preview);
+        }
         const drawing =
           ext === 'dwg'
-            ? await convertDwg(file, controller.signal, () =>
-                setImportPhase('converting')
+            ? await convertDwg(
+                file,
+                controller.signal,
+                () => setImportPhase('converting'),
+                limits
               )
             : file;
         setImportPhase('opening');
@@ -334,22 +366,32 @@ export function useEditorFiles() {
         if (controller.signal.aborted)
           throw new DrawingImportError('cancelled');
         // Keep the editor's decoded DXF in the existing recent-drawings store.
-        geometryByName.current.set(
-          confirmed.name,
-          dxfGeometry(await confirmed.text())
-        );
-        void store(confirmed).catch(() => {});
+        setThumbnail(null);
+        void store(confirmed, false, true).catch(() => {});
         track('online_import_success', {
           ext,
           duration_ms: Date.now() - started,
+          dxf_kb: Math.round(drawing.size / 1024),
         });
         if (ext === 'dwg') setImportedDwg(drawing.name);
         return true;
       } catch (error) {
         const code =
           error instanceof DrawingImportError ? error.code : 'conversion';
+        const issue =
+          error instanceof DrawingImportError ? error.sizeIssue : undefined;
+        setSizeIssue(issue ?? null);
+        if (code === 'cancelled') setThumbnail(null);
         setImportError(code);
-        track('online_import_failed', { ext, reason: code });
+        track('online_import_failed', {
+          ext,
+          reason: code,
+          ...(issue && {
+            stage: issue.stage,
+            size_kb: Math.round(issue.bytes / 1024),
+            limit_mib: issue.limit / MIB,
+          }),
+        });
         return false;
       } finally {
         importController.current = null;
@@ -473,6 +515,15 @@ export function useEditorFiles() {
         });
         return { ok: false, reason: 'not_ready' };
       }
+      if (file.size > MAX_DRAWING_BYTES) {
+        setCloudTooLarge(true);
+        track('cloud_save_failed', {
+          mode: 'manual',
+          stage: 'size',
+          reason: 'too_large',
+        });
+        return { ok: false, reason: 'too_large' };
+      }
       if (await isEmptyDxf(file)) {
         track('cloud_save_failed', {
           mode: 'manual',
@@ -506,6 +557,9 @@ export function useEditorFiles() {
   return {
     importPhase,
     importError,
+    sizeIssue,
+    thumbnail,
+    cloudTooLarge,
     importedDwg,
     editorError,
     editorReady,

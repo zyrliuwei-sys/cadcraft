@@ -1,7 +1,10 @@
 import {
   convertDwg,
   DrawingImportError,
+  drawingLimits,
   DWG_TIMEOUT_MS,
+  LARGE_TIMEOUT_MS,
+  MIB,
   type ImportErrorCode,
 } from './dwg-import';
 
@@ -32,7 +35,12 @@ export async function openDwgPreview(
 ): Promise<DwgPreview> {
   if (!/\.dwg$/i.test(file.name)) throw new PreviewError('file_type');
   onPhase('loading');
-  const dxf = await convertDwg(file, signal, () => onPhase('converting'));
+  const dxf = await convertDwg(
+    file,
+    signal,
+    () => onPhase('converting'),
+    drawingLimits()
+  );
   if (signal.aborted) throw new DrawingImportError('cancelled');
   onPhase('rendering');
   // No renderer, parser or GPU context is loaded until a valid DWG is selected.
@@ -70,10 +78,13 @@ export async function openDwgPreview(
       reject(new DrawingImportError('cancelled'));
     };
     signal.addEventListener('abort', cancel, { once: true });
-    timeout = setTimeout(() => {
-      destroy();
-      reject(new DrawingImportError('timeout'));
-    }, DWG_TIMEOUT_MS);
+    timeout = setTimeout(
+      () => {
+        destroy();
+        reject(new DrawingImportError('timeout'));
+      },
+      dxf.size >= 16 * MIB ? LARGE_TIMEOUT_MS : DWG_TIMEOUT_MS
+    );
   });
   try {
     await Promise.race([

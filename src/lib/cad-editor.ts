@@ -8,6 +8,8 @@
  * quietly stops working and the editor itself is untouched.
  */
 
+import { MIB } from './dwg-format';
+
 type EditorWindow = Window & typeof globalThis;
 
 export interface EditorHandlers {
@@ -54,6 +56,7 @@ export function attachEditor(
 
     let pendingSave: ((file: File | null) => void) | null = null;
     let pendingOpen: File | null = null;
+    let largeDrawing = false;
 
     const press = (key: string, keyCode: number) => {
       const canvas = doc.getElementById('cadcraft_canvas');
@@ -168,12 +171,15 @@ export function attachEditor(
         new Promise((resolve) => {
           if (!ready() || pendingSave) return resolve(null);
           pendingSave = resolve;
-          setTimeout(() => {
-            if (pendingSave === resolve) {
-              pendingSave = null;
-              resolve(null);
-            }
-          }, SAVE_TIMEOUT);
+          setTimeout(
+            () => {
+              if (pendingSave === resolve) {
+                pendingSave = null;
+                resolve(null);
+              }
+            },
+            largeDrawing ? 30_000 : SAVE_TIMEOUT
+          );
           if (!press('s', 83)) {
             pendingSave = null;
             resolve(null);
@@ -181,21 +187,26 @@ export function attachEditor(
         }),
       open: (file) => {
         if (!ready()) return false;
+        largeDrawing = file.size >= 16 * MIB;
         pendingOpen = file;
         const ok = press('o', 79);
         // Don't leave a stale file for the user's next Open click.
-        setTimeout(() => {
-          if (pendingOpen === file) pendingOpen = null;
-        }, SAVE_TIMEOUT);
+        setTimeout(
+          () => {
+            if (pendingOpen === file) pendingOpen = null;
+          },
+          largeDrawing ? 30_000 : SAVE_TIMEOUT
+        );
         return ok;
       },
       confirmOpen: async (name, signal) => {
         // A file-picker event alone isn't success. Wait for the active drawing
         // to export under the imported name, proving the editor decoded it.
-        const deadline = Date.now() + 10_000;
+        const deadline = Date.now() + (largeDrawing ? 90_000 : 10_000);
         while (!signal.aborted && Date.now() < deadline) {
-          await new Promise((r) => setTimeout(r, 250));
+          await new Promise((r) => setTimeout(r, largeDrawing ? 1_000 : 250));
           if (signal.aborted) return null;
+          if (pendingOpen) continue;
           const file = await bridge.snapshot();
           if (file?.name === name) return file;
         }
