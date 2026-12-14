@@ -11,18 +11,10 @@ import {
 } from 'lucide-react';
 
 import type { StoredDrawing } from '@/lib/drawing-store';
+import { ago } from '@/lib/relative-time';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
-
-function ago(t: number) {
-  const rtf = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto' });
-  const s = Math.round((t - Date.now()) / 1000);
-  if (s > -60) return rtf.format(0, 'second');
-  if (s > -3600) return rtf.format(Math.round(s / 60), 'minute');
-  if (s > -86400) return rtf.format(Math.round(s / 3600), 'hour');
-  return rtf.format(Math.round(s / 86400), 'day');
-}
 
 const clock = (t: number) =>
   new Date(t).toLocaleTimeString(getLocale(), {

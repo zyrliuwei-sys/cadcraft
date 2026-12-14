@@ -211,6 +211,7 @@
   "home.hero.cta_download": "Scarica gratis",
   "home.hero.cta_macos": "Scarica per macOS",
   "home.hero.cta_online": "Usa online",
+  "home.hero.continue": "Continua l’ultimo disegno",
   "home.hero.cta_windows": "Scarica per Windows",
   "home.hero.image_alt": "CADCraft con una piastra di montaggio quotata, riga di comando, strumenti di disegno e proprietà dei layer visibili",
   "home.hero.subtitle": "L’app di disegno a codice aperto con un flusso in stile AutoCAD, riscritta interamente in Rust. Usala online oppure scaricala gratis.",

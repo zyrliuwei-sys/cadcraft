@@ -1398,6 +1398,7 @@
   "home.hero.title": "CADCraft: free, open-source CAD for people and AI agents",
   "home.hero.subtitle": "The open-source, AutoCAD-style drafting app, rebuilt in pure Rust. Use it online now or download it free.",
   "home.hero.cta_online": "Use online",
+  "home.hero.continue": "Continue your last drawing",
   "home.hero.cta_download": "Download free",
   "home.hero.image_alt": "CADCraft drawing a dimensioned mounting plate, with the command line, drafting tools and layer properties visible",
   "home.spec.license": "License",

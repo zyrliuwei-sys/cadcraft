@@ -173,7 +173,7 @@ export function CadOnlinePage() {
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [cloudPromptDismissed, setCloudPromptDismissed] = useState(false);
   const [welcome, setWelcome] = useState(false);
-  const { openFile, sizeIssue } = files;
+  const { openFile, restore, sizeIssue } = files;
   // A new issue object per attempt, so picking the same file again re-notifies.
   useEffect(() => {
     if (!sizeIssue) return;
@@ -293,15 +293,16 @@ export function CadOnlinePage() {
     opening: m['cad.online.import_opening'](),
   };
 
-  // "Edit in the online editor" on a viewer page. The timer lets Strict
-  // Mode's extra mount/unmount pass before the file is taken.
+  // A drawing handed over by a viewer page or the homepage. The timer lets
+  // Strict Mode's extra mount/unmount pass before it is taken.
   useEffect(() => {
     const timer = setTimeout(() => {
-      const file = takeEditorHandoff();
-      if (file) void openFile(file);
+      const drawing = takeEditorHandoff();
+      if (drawing instanceof File) void openFile(drawing);
+      else if (drawing) void restore(drawing);
     });
     return () => clearTimeout(timer);
-  }, [openFile]);
+  }, [openFile, restore]);
 
   // /online?share=<token>: open a copy of someone's shared cloud drawing.
   useEffect(() => {
