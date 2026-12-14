@@ -14,7 +14,6 @@ import {
 } from '@/lib/home-cta-experiment';
 import { track } from '@/lib/track';
 import { m } from '@/paraglide/messages.js';
-import { ContinueDrawing } from '@/blocks/continue-drawing';
 
 export function HomeHeroActions() {
   const ref = useRef<HTMLDivElement>(null);
@@ -103,7 +102,6 @@ export function HomeHeroActions() {
           {m['home.hero.all_downloads']()}
         </Link>
       )}
-      <ContinueDrawing />
     </div>
   );
 }

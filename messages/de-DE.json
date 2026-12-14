@@ -211,7 +211,6 @@
   "home.hero.cta_download": "Kostenlos herunterladen",
   "home.hero.cta_macos": "Für macOS herunterladen",
   "home.hero.cta_online": "Online nutzen",
-  "home.hero.continue": "Letzte Zeichnung fortsetzen",
   "home.hero.cta_windows": "Für Windows herunterladen",
   "home.hero.image_alt": "CADCraft mit einer bemaßten Montageplatte, sichtbarer Befehlszeile, Zeichenwerkzeugen und Layer-Eigenschaften",
   "home.hero.subtitle": "Die quelloffene Zeichenanwendung mit AutoCAD-ähnlichem Arbeitsablauf, vollständig in Rust neu entwickelt. Direkt online nutzen oder kostenlos herunterladen.",

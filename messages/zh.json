@@ -1396,7 +1396,6 @@
   "home.hero.title": "CADCraft：为人和 AI Agent 打造的免费开源 CAD",
   "home.hero.subtitle": "开源的 AutoCAD 式制图软件，用纯 Rust 重写。现在就在线使用，或免费下载。",
   "home.hero.cta_online": "在线使用",
-  "home.hero.continue": "继续上次的图纸",
   "home.hero.cta_download": "免费下载",
   "home.hero.image_alt": "CADCraft 正在绘制一块带尺寸标注的安装板，可见命令行、绘图工具和图层属性面板",
   "home.spec.license": "授权",
