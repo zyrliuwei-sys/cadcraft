@@ -309,5 +309,16 @@
   "common.not_found.title": "Seite nicht gefunden (404) | CADCraft",
   "cad.online.files_recent": "Fortfahren",
   "common.not_found.message": "Seite nicht gefunden",
-  "common.not_found.back_home": "Zur Startseite"
+  "common.not_found.back_home": "Zur Startseite",
+  "cad.viewer.layers": "Layer",
+  "cad.viewer.show_all": "Alle zeigen",
+  "cad.viewer.hide_all": "Alle ausblenden",
+  "cad.viewer.measure": "Messen",
+  "cad.viewer.measure_hint": "Punkte anklicken, um Länge und Fläche zu messen. Punkte rasten an nahe Linienenden ein. Ziehen verschiebt; Esc löscht.",
+  "cad.viewer.length": "Länge",
+  "cad.viewer.area": "Fläche",
+  "cad.viewer.clear": "Löschen",
+  "cad.viewer.no_file": "Keine Zeichnung ausgewählt",
+  "cad.viewer.ready": "Vorschau bereit",
+  "cad.viewer.read_only": "Schreibgeschützt"
 }

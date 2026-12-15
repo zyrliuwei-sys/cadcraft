@@ -479,5 +479,16 @@
   "cad.tut.next_title": "Saiba mais no GitHub",
   "cad.tut.next_desc": "Consulte o README do projeto e a documentação do protocolo de controle para ver todos os comandos e ferramentas MCP.",
   "common.pages.last_updated": "Última atualização",
-  "common.pages.last_reviewed": "Última verificação: {date}. Links e instalação conferidos na v{version}."
+  "common.pages.last_reviewed": "Última verificação: {date}. Links e instalação conferidos na v{version}.",
+  "cad.viewer.layers": "Camadas",
+  "cad.viewer.show_all": "Mostrar todas",
+  "cad.viewer.hide_all": "Ocultar todas",
+  "cad.viewer.measure": "Medir",
+  "cad.viewer.measure_hint": "Clique nos pontos para medir comprimento e área. Os pontos se ajustam às extremidades próximas. Arraste para mover; Esc limpa.",
+  "cad.viewer.length": "Comprimento",
+  "cad.viewer.area": "Área",
+  "cad.viewer.clear": "Limpar",
+  "cad.viewer.no_file": "Nenhum desenho selecionado",
+  "cad.viewer.ready": "Visualização pronta",
+  "cad.viewer.read_only": "Somente leitura"
 }

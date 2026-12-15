@@ -1649,5 +1649,16 @@
   "cad.nav.breadcrumb": "Breadcrumb",
   "cad.guide.online_viewer_prefix": "Only need to look at it? Open the ",
   "cad.guide.dxf_viewer_label": "DXF viewer",
-  "cad.guide.dwg_viewer_label": "DWG viewer"
+  "cad.guide.dwg_viewer_label": "DWG viewer",
+  "cad.viewer.layers": "Layers",
+  "cad.viewer.show_all": "Show all",
+  "cad.viewer.hide_all": "Hide all",
+  "cad.viewer.measure": "Measure",
+  "cad.viewer.measure_hint": "Click points to measure length and area. Points snap to nearby line ends. Drag still pans; Esc clears.",
+  "cad.viewer.length": "Length",
+  "cad.viewer.area": "Area",
+  "cad.viewer.clear": "Clear",
+  "cad.viewer.no_file": "No drawing selected",
+  "cad.viewer.ready": "Preview ready",
+  "cad.viewer.read_only": "Read-only"
 }

@@ -6,11 +6,11 @@ const dxfLimit = MAX_DXF_BYTES / (1024 * 1024);
 
 // English-only tool copy. File limits come from the same converter as /online.
 export const dwgViewerCopy = {
-  title: 'DWG Viewer — Free, Online & No Sign-In',
+  title: 'Free DWG Viewer Online — Open DWG Files, No Sign-In',
   description:
-    'Open DWG files for free in your browser, without signing up. View drawings through the 2018 DWG format locally on your device.',
-  h1: 'DWG viewer',
-  lead: 'Open a DWG file for a quick, read-only look in your browser.',
+    'Open and view DWG files online for free, with no upload or sign-up. Turn layers on and off, measure distances and areas, then edit in the online editor.',
+  h1: 'Free online DWG viewer',
+  lead: 'Open a DWG file in your browser, check its layers and measure lengths and areas. The file stays on your device.',
   uploadTitle: 'Drop a DWG file here',
   choose: 'Choose DWG file',
   change: 'Choose another DWG',
@@ -78,6 +78,10 @@ export const dwgViewerFaq: [string, string][] = [
   [
     'Can I use the DWG viewer on a phone?',
     'You can try a small drawing in a current mobile browser with WebAssembly and WebGL2 support. Drag to pan and pinch to zoom. Memory and graphics support vary by device; a desktop browser is recommended for larger or complex drawings.',
+  ],
+  [
+    'Can I turn layers off or measure a distance?',
+    'Yes. After the drawing opens, use Layers to switch individual layers on and off, and Measure to click points: the viewer shows the length of the path and, from three points, the enclosed area. Points snap to nearby line ends. Values are in drawing units, so check the drawing’s units before relying on them.',
   ],
   [
     'Can I edit a DWG directly in this browser viewer?',

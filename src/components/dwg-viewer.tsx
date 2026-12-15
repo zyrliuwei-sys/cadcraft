@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   File as FileIcon,
+  Layers,
   Loader2,
   Minus,
   Pencil,
   Plus,
+  Ruler,
   Scan,
   Upload,
+  X,
 } from 'lucide-react';
 
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
@@ -16,6 +19,8 @@ import {
   openDwgPreview,
   PreviewError,
   type DwgPreview,
+  type Point,
+  type PreviewLayer,
   type PreviewPhase,
 } from '@/lib/dwg-preview';
 import { cn } from '@/lib/utils';
@@ -39,16 +44,49 @@ export type DwgViewerLabels = {
   fidelity: string;
   phases: Record<PreviewPhase, string>;
   errors: Record<string, string>;
+  layers: string;
+  showAll: string;
+  hideAll: string;
+  measure: string;
+  measureHint: string;
+  length: string;
+  area: string;
+  clear: string;
 };
+
+const format = (value: number) =>
+  Math.abs(value) >= 1e6 || (value !== 0 && Math.abs(value) < 1e-3)
+    ? value.toExponential(4)
+    : Number(value.toFixed(4)).toLocaleString('en-US', {
+        maximumFractionDigits: 4,
+      });
+
+function measurement(points: Point[]) {
+  let length = 0;
+  for (let i = 1; i < points.length; i++)
+    length += Math.hypot(
+      points[i].x - points[i - 1].x,
+      points[i].y - points[i - 1].y
+    );
+  let twice = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    twice += a.x * b.y - b.x * a.y;
+  }
+  return { length, area: points.length >= 3 ? Math.abs(twice) / 2 : null };
+}
 
 export function DwgViewer({
   labels,
   sizeError,
   onEdit,
+  accept = '.dwg',
 }: {
   labels: DwgViewerLabels;
   sizeError: (issue: SizeIssue) => string;
   onEdit: (file: File) => void;
+  accept?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -60,6 +98,26 @@ export function DwgViewer({
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
+  const [layers, setLayers] = useState<PreviewLayer[]>([]);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [measuring, setMeasuring] = useState(false);
+  const [points, setPoints] = useState<Point[]>([]);
+  const [, setViewTick] = useState(0);
+  const press = useRef<{ x: number; y: number; id: number } | null>(null);
+
+  useEffect(() => {
+    if (!ready || !preview.current) return;
+    return preview.current.onView(() => setViewTick((n) => n + 1));
+  }, [ready]);
+
+  useEffect(() => {
+    if (!measuring) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPoints([]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [measuring]);
 
   useEffect(
     () => () => {
@@ -80,6 +138,10 @@ export function DwgViewer({
     operation.current = controller;
     setError('');
     setReady(false);
+    setLayers([]);
+    setLayersOpen(false);
+    setMeasuring(false);
+    setPoints([]);
     setSource(file);
     setPhase('loading');
     try {
@@ -96,9 +158,14 @@ export function DwgViewer({
         return;
       }
       preview.current = drawing;
+      setLayers(drawing.layers());
       setReady(true);
     } catch (cause) {
       if (operation.current !== controller) return;
+      if (cause instanceof PreviewError && cause.code === 'binary') {
+        onEdit(file);
+        return;
+      }
       const code =
         cause instanceof DrawingImportError || cause instanceof PreviewError
           ? cause.code
@@ -145,7 +212,7 @@ export function DwgViewer({
       <input
         ref={input}
         type="file"
-        accept=".dwg"
+        accept={accept}
         className="sr-only"
         aria-label={labels.choose}
         onChange={(event) => {
@@ -159,7 +226,40 @@ export function DwgViewer({
           <FileIcon className="size-4 shrink-0" aria-hidden="true" />
           <span className="truncate">{name || labels.empty}</span>
         </p>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            disabled={!ready || layers.length === 0}
+            aria-expanded={layersOpen}
+            aria-controls="viewer-layers"
+            onClick={() => setLayersOpen((open) => !open)}
+            className={cn(
+              'flex h-10 items-center gap-2 border px-3 text-xs font-semibold disabled:opacity-35',
+              layersOpen && 'bg-foreground text-background'
+            )}
+          >
+            <Layers className="size-4" aria-hidden="true" />
+            {labels.layers}
+            {layers.length > 0 && (
+              <span className="tabular-nums opacity-70">{layers.length}</span>
+            )}
+          </button>
+          <button
+            type="button"
+            disabled={!ready}
+            aria-pressed={measuring}
+            onClick={() => {
+              setMeasuring((on) => !on);
+              setPoints([]);
+            }}
+            className={cn(
+              'flex h-10 items-center gap-2 border px-3 text-xs font-semibold disabled:opacity-35',
+              measuring && 'bg-foreground text-background'
+            )}
+          >
+            <Ruler className="size-4" aria-hidden="true" />
+            {labels.measure}
+          </button>
           <button
             type="button"
             disabled={!ready}
@@ -202,8 +302,182 @@ export function DwgViewer({
           ref={container}
           role="region"
           aria-label={labels.canvas}
-          className="absolute inset-0 h-full w-full touch-none overflow-hidden [&_canvas]:block"
+          onPointerDown={(event) => {
+            press.current = {
+              x: event.clientX,
+              y: event.clientY,
+              id: event.pointerId,
+            };
+          }}
+          onPointerUp={(event) => {
+            const start = press.current;
+            press.current = null;
+            if (!measuring || !ready || !preview.current || !start) return;
+            if (start.id !== event.pointerId || event.button !== 0) return;
+            // A drag pans the drawing; only a click adds a point.
+            if (
+              Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5
+            )
+              return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const { point } = preview.current.pick({
+              x: event.clientX - rect.left,
+              y: event.clientY - rect.top,
+            });
+            setPoints((list) => [...list, point]);
+          }}
+          className={cn(
+            'absolute inset-0 h-full w-full touch-none overflow-hidden [&_canvas]:block',
+            measuring && 'cursor-crosshair'
+          )}
         />
+        {ready && measuring && points.length > 0 && preview.current && (
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            aria-hidden="true"
+          >
+            {(() => {
+              const projected = points.map((p) => preview.current!.project(p));
+              const path = projected.map((p) => `${p.x},${p.y}`).join(' ');
+              return (
+                <>
+                  {projected.length >= 3 && (
+                    <polygon
+                      points={path}
+                      fill="rgb(250 204 21 / 0.12)"
+                      stroke="none"
+                    />
+                  )}
+                  <polyline
+                    points={path}
+                    fill="none"
+                    stroke="#facc15"
+                    strokeWidth={2}
+                  />
+                  {projected.map((p, i) => (
+                    <circle
+                      key={i}
+                      cx={p.x}
+                      cy={p.y}
+                      r={4}
+                      fill="#22282f"
+                      stroke="#facc15"
+                      strokeWidth={2}
+                    />
+                  ))}
+                </>
+              );
+            })()}
+          </svg>
+        )}
+        {ready && measuring && (
+          <div
+            role="status"
+            className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] space-y-1 bg-black/75 px-3 py-2 text-xs text-white"
+          >
+            {points.length === 0 ? (
+              <p>{labels.measureHint}</p>
+            ) : (
+              (() => {
+                const { length, area } = measurement(points);
+                const last = points[points.length - 1];
+                return (
+                  <>
+                    <p className="font-mono tabular-nums">
+                      X {format(last.x)} · Y {format(last.y)}
+                    </p>
+                    {points.length > 1 && (
+                      <p className="font-mono tabular-nums">
+                        {labels.length}: {format(length)}
+                      </p>
+                    )}
+                    {area !== null && (
+                      <p className="font-mono tabular-nums">
+                        {labels.area}: {format(area)}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setPoints([])}
+                      className="underline underline-offset-4"
+                    >
+                      {labels.clear}
+                    </button>
+                  </>
+                );
+              })()
+            )}
+          </div>
+        )}
+        {ready && layersOpen && layers.length > 0 && (
+          <div
+            id="viewer-layers"
+            className="bg-background absolute top-2 right-2 bottom-2 flex w-64 max-w-[calc(100%-1rem)] flex-col border shadow-lg"
+          >
+            <div className="flex items-center justify-between gap-2 border-b px-3 py-2 text-xs font-semibold">
+              <span>
+                {labels.layers} ({layers.length})
+              </span>
+              <button
+                type="button"
+                aria-label={labels.cancel}
+                onClick={() => setLayersOpen(false)}
+                className="flex size-7 items-center justify-center"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="flex gap-3 border-b px-3 py-2 text-xs">
+              {[true, false].map((show) => (
+                <button
+                  key={String(show)}
+                  type="button"
+                  onClick={() => {
+                    for (const layer of layers)
+                      preview.current?.showLayer(layer.name, show);
+                    setLayers((list) =>
+                      list.map((layer) => ({ ...layer, visible: show }))
+                    );
+                  }}
+                  className="underline underline-offset-4"
+                >
+                  {show ? labels.showAll : labels.hideAll}
+                </button>
+              ))}
+            </div>
+            <ul className="min-h-0 flex-1 overflow-y-auto py-1 text-sm">
+              {layers.map((layer) => (
+                <li key={layer.name}>
+                  <label className="hover:bg-muted flex cursor-pointer items-center gap-2 px-3 py-1.5">
+                    <input
+                      type="checkbox"
+                      checked={layer.visible}
+                      onChange={(event) => {
+                        const show = event.currentTarget.checked;
+                        preview.current?.showLayer(layer.name, show);
+                        setLayers((list) =>
+                          list.map((item) =>
+                            item.name === layer.name
+                              ? { ...item, visible: show }
+                              : item
+                          )
+                        );
+                      }}
+                    />
+                    <span
+                      className="size-3 shrink-0 border"
+                      style={{
+                        backgroundColor: `#${layer.color.toString(16).padStart(6, '0')}`,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{layer.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {!ready && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-5 text-center">
             {phase ? (

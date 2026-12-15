@@ -1,9 +1,9 @@
 {
   "pt-BR": {
-    "title": "Visualizador de DWG gratuito — sem cadastro",
-    "description": "Abra arquivos DWG grátis no navegador, sem cadastro. Visualize desenhos até o formato DWG 2018, processados no seu dispositivo.",
-    "h1": "Visualizador de DWG",
-    "lead": "Abra um DWG para uma visualização rápida e somente leitura no navegador.",
+    "title": "Visualizador de DWG online grátis — sem cadastro",
+    "description": "Abra e visualize arquivos DWG online grátis, sem enviar o arquivo nem se cadastrar. Ligue e desligue camadas, meça distâncias e áreas e edite no editor online.",
+    "h1": "Visualizador de DWG online",
+    "lead": "Abra um DWG no navegador, confira as camadas e meça comprimentos e áreas. O arquivo fica no seu dispositivo.",
     "uploadTitle": "Arraste um arquivo DWG para cá",
     "choose": "Escolher arquivo DWG",
     "change": "Escolher outro DWG",
@@ -38,10 +38,10 @@
     }
   },
   "it-IT": {
-    "title": "Visualizzatore DWG gratuito — senza registrazione",
-    "description": "Apri file DWG gratis nel browser, senza registrazione. Visualizza disegni fino al formato DWG 2018, elaborati sul tuo dispositivo.",
-    "h1": "Visualizzatore DWG",
-    "lead": "Apri un DWG per una rapida visualizzazione in sola lettura nel browser.",
+    "title": "Visualizzatore DWG online gratis — senza registrazione",
+    "description": "Apri e visualizza file DWG online gratis, senza caricarli né registrarti. Accendi e spegni i layer, misura distanze e aree, poi modifica nell’editor online.",
+    "h1": "Visualizzatore DWG online",
+    "lead": "Apri un DWG nel browser, controlla i layer e misura lunghezze e aree. Il file resta sul tuo dispositivo.",
     "uploadTitle": "Trascina qui un file DWG",
     "choose": "Scegli un file DWG",
     "change": "Scegli un altro DWG",
@@ -76,10 +76,10 @@
     }
   },
   "de-DE": {
-    "title": "DWG-Viewer kostenlos und ohne Anmeldung",
-    "description": "DWG-Dateien kostenlos im Browser öffnen, ohne Anmeldung. Zeichnungen bis zum DWG-Format 2018 lokal auf Ihrem Gerät ansehen.",
-    "h1": "DWG-Viewer",
-    "lead": "Öffnen Sie eine DWG-Datei zur schnellen, schreibgeschützten Ansicht im Browser.",
+    "title": "DWG-Viewer online – kostenlos, ohne Anmeldung",
+    "description": "DWG-Dateien kostenlos online öffnen und ansehen, ohne Upload und Anmeldung. Layer ein- und ausblenden, Längen und Flächen messen, im Online-Editor bearbeiten.",
+    "h1": "DWG-Viewer online",
+    "lead": "Öffnen Sie eine DWG-Datei im Browser, prüfen Sie die Layer und messen Sie Längen und Flächen. Die Datei bleibt auf Ihrem Gerät.",
     "uploadTitle": "DWG-Datei hier ablegen",
     "choose": "DWG-Datei auswählen",
     "change": "Andere DWG-Datei auswählen",

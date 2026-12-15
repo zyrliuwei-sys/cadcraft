@@ -31,7 +31,7 @@ export const localizedViewerBody = {
         'Crie ou altere a geometria e trabalhe com camadas e cotas.',
       ],
       [
-        'Visualização 2D somente leitura, com movimento, zoom e ajuste do desenho.',
+        'Visualização 2D somente leitura, com zoom, camadas liga/desliga e medição de comprimentos e áreas.',
         'Linha de comando CAD, ferramentas de desenho e salvamento local.',
       ],
       [
@@ -90,7 +90,7 @@ export const localizedViewerBody = {
         'Crea o modifica la geometria, i layer e le quote.',
       ],
       [
-        'Anteprima 2D in sola lettura con spostamento, zoom e adattamento al disegno.',
+        'Anteprima 2D in sola lettura con zoom, layer attivabili e misura di lunghezze e aree.',
         'Riga di comando CAD, strumenti di disegno e salvataggio locale.',
       ],
       [
@@ -149,7 +149,7 @@ export const localizedViewerBody = {
         'Geometrie erstellen oder ändern sowie Layer und Bemaßungen bearbeiten.',
       ],
       [
-        'Schreibgeschützte 2D-Vorschau mit Verschieben, Zoom und Einpassen.',
+        'Schreibgeschützte 2D-Vorschau mit Zoom, schaltbaren Layern und Längen- und Flächenmessung.',
         'CAD-Befehlszeile, Zeichenwerkzeuge und lokale Dateispeicherung.',
       ],
       [

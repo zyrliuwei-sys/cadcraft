@@ -7,11 +7,11 @@ export type FileToolKind = 'dxf' | 'pdf';
 export const fileToolCopy = {
   dxf: {
     path: '/dxf-viewer',
-    title: 'DXF Viewer — Free, Online & No Sign-In',
-    h1: 'DXF viewer',
+    title: 'Free DXF Viewer Online — Open DXF Files, No Sign-In',
+    h1: 'Free online DXF viewer',
     description:
-      'Open DXF files for free directly in your browser, without signing up. View ASCII R12–2018 and binary R13–2018 drawings locally on your device.',
-    lead: 'Choose a DXF for a read-only look, without opening an editor.',
+      'View DXF files online for free, with no upload or sign-up. Turn layers on and off and measure distances and areas. ASCII R12–2018 and binary R13–2018.',
+    lead: 'Open a DXF in your browser to check its layers and measure lengths and areas. Nothing is uploaded.',
     limits: `Up to ${dxfLimit} MB per DXF, matching the online editor. No upload or sign-in.`,
     accept: '.dxf',
     choose: 'Choose DXF file',
@@ -26,10 +26,10 @@ export const fileToolCopy = {
   },
   pdf: {
     path: '/dwg-to-pdf',
-    title: 'DWG to PDF — Free Browser Converter (Beta)',
-    h1: 'DWG to PDF',
+    title: 'DWG to PDF Converter — Free Online, No Sign-Up',
+    h1: 'DWG to PDF converter',
     description:
-      'Convert DWG to PDF for free in your browser, without signing up. Beta local conversion for single DWG files up to 20 MB. Download your PDF on this page.',
+      'Convert DWG to PDF online for free, with no sign-up. The drawing is converted in your browser, so nothing is uploaded. Vector PDF, one file at a time (beta).',
     lead: 'Turn one drawing into a downloadable PDF, right here. Browser conversion is in beta.',
     limits: `DWG beta: up to ${dwgLimit} MB. DXF: up to ${dxfLimit} MB. One file at a time; no upload or sign-in.`,
     accept: '.dwg,.dxf',
@@ -80,6 +80,10 @@ export const dxfVersions = [
 ];
 export const fileToolFaq: Record<FileToolKind, [string, string][]> = {
   dxf: [
+    [
+      'Can I hide layers or measure in the DXF viewer?',
+      'Yes. Use Layers to switch layers on and off, and Measure to click points for a length and, from three points, an area. Points snap to nearby line ends, and values are in drawing units. To change the drawing, open it in the [online editor](/online).',
+    ],
     [
       'Can I view a DXF on my phone?',
       'A current mobile browser with WebAssembly and WebGL2 can try small drawings. Drag to pan, pinch or use the zoom buttons. Large files can exhaust phone memory; use a desktop browser for complex drawings.',

@@ -3,6 +3,7 @@ import { m } from '@/paraglide/messages.js';
 import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
 import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
+import { viewerToolLabels } from '@/blocks/viewer-tool-labels';
 import { DwgViewer } from '@/components/dwg-viewer';
 import { PostFaq } from '@/components/post-faq';
 import {
@@ -29,6 +30,7 @@ export function CadDwgViewerPage() {
               ...dwgViewerCopy,
               limits: m['cad.online.viewer_limits'](limits),
               edit: m['cad.tools.edit_online'](),
+              ...viewerToolLabels(),
             }}
             sizeError={drawingSizeError}
             onEdit={editOnline}
@@ -112,7 +114,7 @@ export function CadDwgViewerPage() {
                     'Create or change geometry, work with layers and dimensions.',
                   ],
                   [
-                    'Read-only 2D preview with pan, zoom and fit to drawing.',
+                    'Read-only 2D preview with zoom, layer on/off and length and area measuring.',
                     'CAD command line, drawing tools and local file saving.',
                   ],
                   [

@@ -1639,5 +1639,16 @@
   "cad.guide.compare_link": "CADCraft 与 AutoCAD 的功能和限制对比",
   "cad.guide.practice_prefix": "使用浏览器跟随教程，或安装桌面应用：",
   "cad.guide.download_link": "CADCraft 下载与安装指南",
-  "cad.guide.online_link": "CADCraft 在线编辑器"
+  "cad.guide.online_link": "CADCraft 在线编辑器",
+  "cad.viewer.layers": "图层",
+  "cad.viewer.show_all": "全部显示",
+  "cad.viewer.hide_all": "全部隐藏",
+  "cad.viewer.measure": "测量",
+  "cad.viewer.measure_hint": "点击取点，测量长度和面积。点会吸附到附近的线端点。拖动仍可平移，按 Esc 清除。",
+  "cad.viewer.length": "长度",
+  "cad.viewer.area": "面积",
+  "cad.viewer.clear": "清除",
+  "cad.viewer.no_file": "未选择图纸",
+  "cad.viewer.ready": "预览已就绪",
+  "cad.viewer.read_only": "只读"
 }

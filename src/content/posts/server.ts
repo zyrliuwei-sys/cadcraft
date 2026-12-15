@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 
 import { siteAuthor } from '@/config/site-author';
+import { isBlogPostListed } from '@/lib/blog-links';
 
 import {
   getLocalPosts,
@@ -41,9 +42,11 @@ export const getBlogPostsFn = createServerFn()
   .inputValidator((data: { locale: string; limit?: number }) => data)
   .handler(async ({ data }) => {
     const dbPosts = await getDbPosts();
-    return mergePosts(dbPosts, getLocalPosts(data.locale), {
-      limit: data.limit,
-    });
+    return mergePosts(
+      dbPosts.filter((post) => isBlogPostListed(post.slug)),
+      getLocalPosts(data.locale).filter((post) => isBlogPostListed(post.slug)),
+      { limit: data.limit }
+    );
   });
 
 /**

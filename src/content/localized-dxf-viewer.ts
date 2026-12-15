@@ -45,9 +45,9 @@ const translations: Record<Exclude<SiteLanguage, 'en'>, DxfTranslation> = {
     copy: {
       title: 'Visualizzatore DXF online gratuito e senza account',
       description:
-        'Apri file DXF gratis nel browser, senza registrarti. Visualizza sul tuo dispositivo disegni ASCII R12–2018 e binari R13–2018.',
+        'Apri file DXF online gratis, senza registrarti. Accendi e spegni i layer e misura distanze e aree. DXF ASCII R12–2018 e binari R13–2018.',
       h1: 'Visualizzatore DXF online',
-      lead: 'Scegli un file DXF per visualizzarlo in sola lettura, senza avviare un editor.',
+      lead: 'Apri un DXF nel browser per controllare i layer e misurare lunghezze e aree, senza caricare il file.',
       limits: `Fino a ${dxfLimit} MB per file DXF, come nell’editor online. Nessun invio a un server e nessun account.`,
       choose: 'Scegli un file DXF',
       drop: 'Trascina qui un file DXF',
@@ -131,9 +131,9 @@ const translations: Record<Exclude<SiteLanguage, 'en'>, DxfTranslation> = {
     copy: {
       title: 'Visualizador de DXF online grátis e sem cadastro',
       description:
-        'Abra arquivos DXF grátis no navegador, sem cadastro. Veja desenhos ASCII R12–2018 e binários R13–2018 no próprio dispositivo.',
+        'Abra arquivos DXF online grátis, sem cadastro. Ligue e desligue camadas e meça distâncias e áreas. DXF ASCII R12–2018 e binário R13–2018.',
       h1: 'Visualizador de DXF online',
-      lead: 'Escolha um DXF para visualizar em modo somente leitura, sem abrir um editor.',
+      lead: 'Abra um DXF no navegador para conferir as camadas e medir comprimentos e áreas, sem enviar o arquivo.',
       limits: `Até ${dxfLimit} MB por DXF, com o mesmo limite do editor online. Sem envio do arquivo nem cadastro.`,
       choose: 'Escolher arquivo DXF',
       drop: 'Solte um arquivo DXF aqui',
@@ -218,9 +218,9 @@ const translations: Record<Exclude<SiteLanguage, 'en'>, DxfTranslation> = {
     copy: {
       title: 'DXF-Viewer online – kostenlos und ohne Anmeldung',
       description:
-        'Öffnen Sie DXF-Dateien kostenlos im Browser und ohne Konto. Zeigen Sie ASCII R12–2018 und binäre DXF R13–2018 lokal auf Ihrem Gerät an.',
+        'DXF-Dateien kostenlos online öffnen, ohne Konto. Layer ein- und ausblenden, Längen und Flächen messen. ASCII R12–2018 und binäre DXF R13–2018.',
       h1: 'DXF-Viewer online',
-      lead: 'Wählen Sie eine DXF-Datei für eine schreibgeschützte Vorschau, ohne einen Editor zu öffnen.',
+      lead: 'Öffnen Sie eine DXF-Datei im Browser, um Layer zu prüfen und Längen und Flächen zu messen – ohne Upload.',
       limits: `Bis zu ${dxfLimit} MB pro DXF-Datei, wie im Online-Editor. Kein Upload und keine Anmeldung erforderlich.`,
       choose: 'DXF-Datei auswählen',
       drop: 'DXF-Datei hier ablegen',

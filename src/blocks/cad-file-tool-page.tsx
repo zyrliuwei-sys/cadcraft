@@ -5,7 +5,10 @@ import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
+import { drawingSizeError } from '@/blocks/drawing-limits';
 import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
+import { viewerToolLabels } from '@/blocks/viewer-tool-labels';
+import { DwgViewer } from '@/components/dwg-viewer';
 import { LocalFileTool } from '@/components/local-file-tool';
 import { MarkdownContent } from '@/components/markdown-content';
 import { PostFaq } from '@/components/post-faq';
@@ -78,34 +81,37 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
           <p className="text-muted-foreground mt-2 mb-5 leading-7">
             {copy.lead}
           </p>
-          <LocalFileTool
-            output={kind === 'dxf' ? 'svg' : 'pdf'}
-            labels={{
-              ...copy,
-              errors: toolErrors,
-              cancel: 'Cancel',
-              fit: 'Fit drawing',
-              zoomIn: 'Zoom in',
-              zoomOut: 'Zoom out',
-              download: 'Download PDF',
-              stepOne: 'Choose a drawing',
-              stepTwo: 'Download PDF',
-              ready: 'Your PDF is ready',
-              preview:
-                kind === 'dxf'
-                  ? 'DXF drawing preview'
-                  : 'DWG to PDF conversion',
-              hint: 'Drag to pan · Scroll, pinch or use the buttons to zoom',
-              fidelity:
-                kind === 'dxf'
-                  ? 'Read-only 2D model-space preview. Missing fonts and unsupported objects may differ from the original.'
-                  : 'Beta model-space export. Check text, lineweights and unsupported objects before sharing; keep your original.',
-              desktop: 'Try the desktop app',
-              ...translated?.labels,
-              edit: m['cad.tools.edit_online'](),
-            }}
-            onEdit={editOnline}
-          />
+          {kind === 'dxf' ? (
+            <DxfToolViewer
+              copy={copy}
+              onEdit={editOnline}
+              labels={translated?.labels}
+            />
+          ) : (
+            <LocalFileTool
+              output="pdf"
+              labels={{
+                ...copy,
+                errors: toolErrors,
+                cancel: 'Cancel',
+                fit: 'Fit drawing',
+                zoomIn: 'Zoom in',
+                zoomOut: 'Zoom out',
+                download: 'Download PDF',
+                stepOne: 'Choose a drawing',
+                stepTwo: 'Download PDF',
+                ready: 'Your PDF is ready',
+                preview: 'DWG to PDF conversion',
+                hint: 'Drag to pan · Scroll, pinch or use the buttons to zoom',
+                fidelity:
+                  'Beta model-space export. Check text, lineweights and unsupported objects before sharing; keep your original.',
+                desktop: 'Try the desktop app',
+                ...translated?.labels,
+                edit: m['cad.tools.edit_online'](),
+              }}
+              onEdit={editOnline}
+            />
+          )}
           {kind === 'pdf' && (
             <p className="text-muted-foreground mt-3 text-sm">
               {pdf
@@ -404,5 +410,76 @@ function PdfContent() {
         </div>
       </DocSection>
     </>
+  );
+}
+
+type DxfCopy = {
+  limits: string;
+  choose: string;
+  drop: string;
+  change: string;
+  phases: Record<'loading' | 'converting' | 'opening' | 'exporting', string>;
+};
+
+function DxfToolViewer({
+  copy,
+  labels,
+  onEdit,
+}: {
+  copy: DxfCopy;
+  labels?: {
+    preview: string;
+    hint: string;
+    fidelity: string;
+    cancel: string;
+    fit: string;
+    zoomIn: string;
+    zoomOut: string;
+    errors: Record<string, string>;
+  };
+  onEdit: (file: File) => void;
+}) {
+  const errors = { ...toolErrors, ...labels?.errors };
+  const hint =
+    labels?.hint ?? 'Drag to pan · Scroll, pinch or use the buttons to zoom';
+  return (
+    <DwgViewer
+      accept=".dxf"
+      labels={{
+        uploadTitle: copy.drop,
+        choose: copy.choose,
+        change: copy.change,
+        limits: copy.limits,
+        edit: m['cad.tools.edit_online'](),
+        empty: m['cad.viewer.no_file'](),
+        ready: m['cad.viewer.ready'](),
+        readOnly: m['cad.viewer.read_only'](),
+        canvas: `${labels?.preview ?? 'DXF drawing preview'}. ${hint}`,
+        fit: labels?.fit ?? 'Fit drawing',
+        zoomIn: labels?.zoomIn ?? 'Zoom in',
+        zoomOut: labels?.zoomOut ?? 'Zoom out',
+        cancel: labels?.cancel ?? 'Cancel',
+        cancelled: errors.cancelled,
+        hint,
+        fidelity:
+          labels?.fidelity ??
+          'Read-only 2D model-space preview. Missing fonts and unsupported objects may differ from the original.',
+        phases: {
+          loading: copy.phases.loading,
+          converting: copy.phases.converting,
+          rendering: copy.phases.exporting,
+        },
+        errors: {
+          ...errors,
+          graphics: errors.engine,
+          reader_failed: errors.engine,
+          preview: errors.export,
+          conversion: errors.invalid,
+        },
+        ...viewerToolLabels(),
+      }}
+      sizeError={drawingSizeError}
+      onEdit={onEdit}
+    />
   );
 }

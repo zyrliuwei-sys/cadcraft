@@ -116,7 +116,7 @@ test('tool metadata targets separate intents and FAQ schemas match visible copy'
       fileToolFaq[kind].length
     );
   }
-  assert.equal(fileToolFaq.dxf.length, 4);
+  assert.equal(fileToolFaq.dxf.length, 5);
   assert.equal(fileToolFaq.pdf.length, 3);
   assert.match(fileToolCopy.dxf.limits, /64 MB/);
   assert.match(fileToolCopy.pdf.limits, /20 MB/);
