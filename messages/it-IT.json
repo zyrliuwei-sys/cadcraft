@@ -501,5 +501,6 @@
   "cad.online.blocks_all": "Tutti i blocchi",
   "cad.online.blocks_opened": "Aggiunto",
   "cad.online.block_added": "{name} aggiunto al disegno. Selezionalo e premi Canc per rimuoverlo.",
-  "cad.online.template_opened": "Aperto"
+  "cad.online.template_opened": "Aperto",
+  "cad.online.block_show": "Mostra"
 }

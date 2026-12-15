@@ -167,7 +167,7 @@ export function OnlineOnboarding({
                   key={block.slug}
                   className="group bg-sheet hover:border-signal focus-within:border-signal relative flex flex-col border transition-colors"
                 >
-                  <div className="flex aspect-square w-full items-center justify-center overflow-hidden bg-[#172e44] bg-[linear-gradient(#89bcdf13_1px,transparent_1px),linear-gradient(90deg,#89bcdf13_1px,transparent_1px)] bg-size-[15px_15px] p-[12%] [&>svg]:max-h-full">
+                  <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-[#172e44] bg-[linear-gradient(#89bcdf13_1px,transparent_1px),linear-gradient(90deg,#89bcdf13_1px,transparent_1px)] bg-size-[15px_15px] p-[9%] [&>svg]:max-h-full">
                     <DrawingThumbnail drawing={block.draw().fitted()} />
                   </div>
                   <button

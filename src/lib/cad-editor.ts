@@ -30,6 +30,12 @@ export interface EditorLoadState {
   error: { stage: string; message: string } | null;
 }
 
+/** DXF to paste, and its extents, in the drawing's $INSUNITS code. */
+export type InsertSource = (units: number) => {
+  dxf: string;
+  bounds: readonly [left: number, bottom: number, right: number, top: number];
+};
+
 export interface EditorBridge {
   ready: () => boolean;
   /** Loader progress/error; null if the page predates the reporting loader. */
@@ -41,10 +47,7 @@ export interface EditorBridge {
    * what is already there. `bounds` are the pasted geometry's own extents.
    * Resolves false if the editor didn't take it (no drawing open, busy, …).
    */
-  insert: (
-    dxf: string,
-    bounds: [left: number, bottom: number, right: number, top: number]
-  ) => Promise<boolean>;
+  insert: (build: InsertSource) => Promise<boolean>;
   /** Open a file in a new editor tab. */
   open: (file: File) => boolean;
   /** Confirm the editor can export the imported drawing under its new name. */
@@ -78,6 +81,18 @@ function dxfExtents(text: string) {
   if (all.some((v) => !Number.isFinite(v) || Math.abs(v) > 1e19)) return null;
   if (min[0] > max[0] || min[1] > max[1]) return null;
   return { minX: min[0], minY: min[1], maxX: max[0], maxY: max[1] };
+}
+
+/**
+ * The $INSUNITS code to draw a pasted block in: centimetres or metres when
+ * the drawing says so, else 4 (mm). Imperial codes are not trusted: new
+ * drawings in the editor default to inches although most people draw them
+ * in millimetres, and a block pasted into one must keep its real size.
+ */
+function drawingUnits(text: string): number {
+  const m = text.match(/\$INSUNITS\r?\n\s*70\r?\n\s*(\d+)/);
+  const units = m ? Number(m[1]) : 0;
+  return units === 5 || units === 6 ? units : 4;
 }
 
 const countInserts = (text: string) =>
@@ -169,26 +184,23 @@ export function attachEditor(
       return true;
     };
     /**
-     * Wait until the editor has drawn two frames. Scrolled out of view it
+     * Wait until the editor has drawn a frame. Scrolled out of view it
      * is throttled to a few frames a second, and keys that land in the same
      * frame as an Enter go to the wrong prompt, so every step waits.
      */
     const settle = () =>
       Promise.race([
         new Promise<void>((resolve) =>
-          win.requestAnimationFrame(() =>
-            win.requestAnimationFrame(() => resolve())
-          )
+          win.requestAnimationFrame(() => resolve())
         ),
         sleep(1000),
-      ]).then(() => sleep(60));
+      ]).then(() => sleep(40));
     /** Type a command line and submit it, then let the editor catch up. */
     const typeLine = async (text: string) => {
       for (const ch of text) {
         if (!typeKey(ch)) return false;
-        await sleep(20);
+        await sleep(10);
       }
-      await settle();
       const ok = typeKey('Enter');
       await settle();
       return ok;
@@ -331,7 +343,7 @@ export function attachEditor(
         }
         return null;
       },
-      insert: async (dxf, [left, bottom, right]) => {
+      insert: async (build) => {
         if (!ready() || crashed) return false;
         // Focus the canvas and end any running command first: right after
         // focus moves to the editor its first shortcut can be dropped.
@@ -348,12 +360,13 @@ export function attachEditor(
         const text = await before.text();
         const inserts = countInserts(text);
         const ext = dxfExtents(text);
-        const gap = Math.max(200, (right - left) * 0.25);
+        const { dxf, bounds } = build(drawingUnits(text));
+        const [left, bottom, right] = bounds;
+        const gap = (right - left) * 0.25;
         const x = ext ? ext.maxX + gap - left : 0;
         const y = ext ? ext.minY - bottom : 0;
         const canvas = doc.getElementById('cadcraft_canvas');
         if (!canvas) return false;
-        await cancel();
         // A paste event loads the text into the editor's clipboard and
         // starts PASTECLIP; cancel that and paste it as one block instead,
         // so the user can select or delete it with a single click.

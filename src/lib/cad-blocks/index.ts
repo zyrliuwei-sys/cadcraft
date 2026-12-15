@@ -165,15 +165,38 @@ export async function blockCopy(slug: string) {
   );
 }
 
-/** A block's DXF for pasting into an open drawing, with its tight extents. */
+/** Millimetres per drawing unit for the DXF $INSUNITS codes we convert. */
+const MM_PER_UNIT: Record<number, number> = {
+  1: 25.4, // inches
+  2: 304.8, // feet
+  4: 1, // millimetres
+  5: 10, // centimetres
+  6: 1000, // metres
+};
+
+/**
+ * A block for pasting into an open drawing: `build(units)` returns its DXF
+ * and tight extents in that drawing's $INSUNITS. Unitless or unknown units
+ * are treated as millimetres, the most common choice for plans.
+ */
 export async function blockInsert(slug: string) {
   const found = findBlock(slug);
   if (!found) throw new Error(`Unknown block ${slug}`);
   const { toDxf } = await import('@/lib/drawing-templates/dxf');
-  const drawing = found.block.draw().fitted(0);
-  return {
-    name: found.block.name,
-    dxf: toDxf(drawing),
-    bounds: drawing.bounds,
+  const { Drawing } = await import('@/lib/drawing-templates/geometry');
+  const mm = found.block.draw().fitted(0);
+  const build = (units: number) => {
+    const known = units in MM_PER_UNIT;
+    const s = 1 / (MM_PER_UNIT[units] ?? 1);
+    const [l, b, r, t] = mm.bounds;
+    const out = new Drawing([l * s, b * s, r * s, t * s]);
+    out.entities = mm.entities.map((e) => {
+      const base = { ...e, x: e.x * s, y: e.y * s };
+      if (e.kind === 'LINE') return { ...base, x2: e.x2 * s, y2: e.y2 * s };
+      if (e.kind === 'TEXT') return { ...base, height: e.height * s };
+      return { ...base, r: (e as { r: number }).r * s } as typeof e;
+    }) as typeof mm.entities;
+    return { dxf: toDxf(out, known ? units : 4), bounds: out.bounds };
   };
+  return { name: found.block.name, build };
 }

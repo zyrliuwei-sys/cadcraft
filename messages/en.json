@@ -1671,5 +1671,6 @@
   "cad.online.blocks_all": "All blocks",
   "cad.online.blocks_opened": "Added",
   "cad.online.block_added": "Added {name} to your drawing. Select it and press Delete to remove it.",
-  "cad.online.template_opened": "Opened"
+  "cad.online.template_opened": "Opened",
+  "cad.online.block_show": "Show"
 }

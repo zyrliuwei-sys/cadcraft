@@ -2,7 +2,8 @@ import { layers, type Drawing } from './geometry';
 
 // Serialize only the selected drawing. All objects remain ordinary editable
 // DXF entities, including individual annotation lines and their labels.
-export function toDxf(drawing: Drawing) {
+/** `units` is the DXF $INSUNITS code; drawings are in millimetres (4). */
+export function toDxf(drawing: Drawing, units = 4) {
   const out: (number | string)[] = [];
   const write = (...pairs: (number | string)[]) => out.push(...pairs);
   const [left, bottom, right, top] = drawing.bounds;
@@ -18,7 +19,7 @@ export function toDxf(drawing: Drawing) {
     9,
     '$INSUNITS',
     70,
-    4
+    units
   );
   write(9, '$MEASUREMENT', 70, 1, 9, '$EXTMIN', 10, left, 20, bottom, 30, 0);
   write(9, '$EXTMAX', 10, right, 20, top, 30, 0, 0, 'ENDSEC');

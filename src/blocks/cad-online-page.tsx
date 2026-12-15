@@ -255,11 +255,21 @@ export function CadOnlinePage() {
         // Add it to the drawing the user is working on; if the editor
         // can't take it (no drawing open, …) fall back to its own tab.
         const block = await blockInsert(id.slice('block:'.length));
-        if (await files.insertDxf(block.dxf, block.bounds)) {
+        if (await files.insertDxf(block.build)) {
           setOpenedBlocks((list) => (list.includes(id) ? list : [...list, id]));
           trackGalleryAction('block');
           track('online_block_insert', { template: id });
-          toast.success(m['cad.online.block_added']({ name: block.name }));
+          // The gallery sits above the editor, which may be out of view.
+          toast.success(m['cad.online.block_added']({ name: block.name }), {
+            action: {
+              label: m['cad.online.block_show'](),
+              onClick: () =>
+                frameBoxRef.current?.scrollIntoView({
+                  block: 'start',
+                  behavior: 'smooth',
+                }),
+            },
+          });
           return;
         }
         track('online_block_insert_failed', { template: id });

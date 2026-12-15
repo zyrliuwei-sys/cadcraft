@@ -331,5 +331,6 @@
   "cad.online.blocks_all": "Alle Blöcke",
   "cad.online.blocks_opened": "Hinzugefügt",
   "cad.online.block_added": "{name} wurde zur Zeichnung hinzugefügt. Markieren und Entf drücken, um ihn zu entfernen.",
-  "cad.online.template_opened": "Geöffnet"
+  "cad.online.template_opened": "Geöffnet",
+  "cad.online.block_show": "Anzeigen"
 }

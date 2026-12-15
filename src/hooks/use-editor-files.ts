@@ -8,6 +8,7 @@ import {
   fileExt,
   isEmptyDxf,
   type EditorBridge,
+  type InsertSource,
 } from '@/lib/cad-editor';
 import {
   listDrawings,
@@ -609,20 +610,17 @@ export function useEditorFiles(
   }, [slot, uploadToCloud]);
 
   /** Paste DXF into the open drawing as one block; false if it didn't take. */
-  const insertDxf = useCallback(
-    async (dxf: string, bounds: [number, number, number, number]) => {
-      const b = bridge.current;
-      if (!b || importController.current) return false;
-      const ok = await b.insert(dxf, bounds);
-      if (ok) {
-        // Synthetic keystrokes don't count as user input: save it anyway.
-        dirty.current = true;
-        lastInput.current = Date.now();
-      }
-      return ok;
-    },
-    []
-  );
+  const insertDxf = useCallback(async (build: InsertSource) => {
+    const b = bridge.current;
+    if (!b || importController.current) return false;
+    const ok = await b.insert(build);
+    if (ok) {
+      // Synthetic keystrokes don't count as user input: save it anyway.
+      dirty.current = true;
+      lastInput.current = Date.now();
+    }
+    return ok;
+  }, []);
 
   return {
     insertDxf,

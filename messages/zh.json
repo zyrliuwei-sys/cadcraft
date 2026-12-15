@@ -1661,5 +1661,6 @@
   "cad.online.blocks_all": "全部图块",
   "cad.online.blocks_opened": "已添加",
   "cad.online.block_added": "已把 {name} 加到图纸里。选中后按 Delete 可删除。",
-  "cad.online.template_opened": "已打开"
+  "cad.online.template_opened": "已打开",
+  "cad.online.block_show": "去看看"
 }
