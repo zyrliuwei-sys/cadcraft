@@ -159,3 +159,5 @@ This is proprietary software. See [LICENSE](./LICENSE) for the full license agre
 ## CADCraft Resources
 
 - [CADCraft Firefox Developer Profile](https://addons.mozilla.org/zh-CN/firefox/user/20399314/)
+- [CADCraft Korean Version](https://cadcraft-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=ko&_x_tr_hl=zh-CN&_x_tr_pto=wapp)
+
