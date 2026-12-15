@@ -184,36 +184,45 @@ async function renderedChecks() {
     ]);
     for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g))
       paths.add(new URL(match[1]).pathname);
-    const consolidatedArticle = '/blog/dwg-to-pdf';
-    if (paths.has(consolidatedArticle))
-      issues.push(
-        `${consolidatedArticle}: sitemap must list the tool URL only`
-      );
-    // Noindex articles still return 200. Verify the consolidated article separately.
+    // Keep in sync with movedBlogPosts in src/lib/blog-links.ts.
+    const consolidatedArticles = {
+      '/blog/dwg-to-pdf': '/dwg-to-pdf',
+      '/blog/autocad-blocks': '/tutorials/blocks',
+      '/blog/how-to-hatch-in-autocad': '/tutorials/hatch',
+      '/blog/autocad-dimensions': '/tutorials/dimensions',
+      '/blog/autocad-layers-off-freeze-lock': '/tutorials/layers',
+      '/blog/how-to-learn-autocad': '/tutorials',
+    };
+    for (const article of Object.keys(consolidatedArticles))
+      if (paths.has(article))
+        issues.push(`${article}: sitemap must list the target URL only`);
+    // Noindex articles still return 200. Verify consolidated articles separately.
     for (const file of filesUnder(join(root, 'src/content/posts')).filter((p) =>
       p.endsWith('.en.mdx')
     )) {
       const path = '/blog/' + file.split('/').at(-1).replace('.en.mdx', '');
-      if (path !== consolidatedArticle) paths.add(path);
+      if (!Object.hasOwn(consolidatedArticles, path)) paths.add(path);
     }
     for (const path of paths) {
       const html = await get(path);
       issues.push(...checkPage(html, path));
       if (languagesEnabled) issues.push(...checkLanguagePage(html, path));
     }
-    const movedArticle = await fetch(base + consolidatedArticle, {
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10000),
-    });
-    const location = movedArticle.headers.get('Location');
-    if (
-      movedArticle.status !== 301 ||
-      !location ||
-      new URL(location, base).pathname !== '/dwg-to-pdf'
-    )
-      issues.push(`${consolidatedArticle}: expected 301 to /dwg-to-pdf`);
-    if (cachePolicyEnabled) checkUncached(movedArticle, consolidatedArticle);
-    await movedArticle.body?.cancel();
+    for (const [article, target] of Object.entries(consolidatedArticles)) {
+      const movedArticle = await fetch(base + article, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(10000),
+      });
+      const location = movedArticle.headers.get('Location');
+      if (
+        movedArticle.status !== 301 ||
+        !location ||
+        new URL(location, base).pathname !== target
+      )
+        issues.push(`${article}: expected 301 to ${target}`);
+      if (cachePolicyEnabled) checkUncached(movedArticle, article);
+      await movedArticle.body?.cancel();
+    }
     if (cachePolicyEnabled) {
       for (const path of [
         '/pt',

@@ -42,7 +42,7 @@ Four parts, all one object:
 - The **dimension line** spans them, with an **arrowhead** (or tick or dot — a style setting) at each end.
 - The **text** is the measured distance, computed from the geometry — never typed. That's the whole value of the tool: change the wall, the number changes.
 
-Dimension points land on the `Defpoints` layer, which never plots — true in AutoCAD and CADCraft alike ([more layer lore](/blog/autocad-layers-off-freeze-lock)).
+Dimension points land on the `Defpoints` layer, which never plots — true in AutoCAD and CADCraft alike ([more layer lore](/tutorials/layers)).
 
 ## The commands you'll actually use
 
@@ -112,7 +112,7 @@ Associativity is the quiet superpower — treat it gently:
 - **Four decimal places:** Primary Units precision in the style (and check `UNITS` for the drawing).
 - **The height setting does nothing:** the style's text style has a fixed height set — set that text style's height to 0.
 - **A dimension stopped following edits:** it lost associativity (exploded, imported, objects redrawn). `DIMREASSOCIATE` re-picks its points.
-- **Numbers disagree with the geometry:** the origin points were picked by eye, not by snap. Delete and re-pick with snaps on — [the habit list](/blog/how-to-learn-autocad) exists for exactly this.
+- **Numbers disagree with the geometry:** the origin points were picked by eye, not by snap. Delete and re-pick with snaps on — [the habit list](/tutorials) exists for exactly this.
 
 ## FAQ
 

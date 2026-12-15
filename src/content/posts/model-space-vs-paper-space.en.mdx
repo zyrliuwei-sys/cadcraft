@@ -44,7 +44,7 @@ The mistake this division prevents is the one every self-taught drafter makes fi
 
 - One unit equals one real unit. In a metric building drawing that's usually **millimetres** (a room is 4000, not 4); in mechanical work it may be metres or inches. Pick the unit once, in `UNITS`, and stay consistent — this is also what [DXF vs DWG](/blog/dxf-vs-dwg) round trips assume.
 - Never draw something "at 1:50". The scale lives on the layout, not in the model.
-- Set up layers for the real things — walls, doors, furniture, dimensions — as in [how AutoCAD layers work](/blog/autocad-layers-off-freeze-lock).
+- Set up layers for the real things — walls, doors, furniture, dimensions — as in the [layers tutorial](/tutorials/layers).
 
 ## Paper space: the sheet as itself
 
@@ -75,7 +75,7 @@ What doesn't work is plain model-space text at an invented size: that's the hand
 
 ## Different layers in different viewports
 
-Freeze a layer **per viewport** (the VP Freeze column in the Layer Properties Manager, or `VPLAYER`): the furniture layer can be frozen in the kitchen-detail viewport and visible in the overall plan, from one model. [Off vs Freeze vs Lock](/blog/autocad-layers-off-freeze-lock) has the full picture — this is a Freeze capability, not an Off one.
+Freeze a layer **per viewport** (the VP Freeze column in the Layer Properties Manager, or `VPLAYER`): the furniture layer can be frozen in the kitchen-detail viewport and visible in the overall plan, from one model. This is a Freeze capability, not an Off one; the [layers tutorial](/tutorials/layers) covers the basics of hiding and locking.
 
 ## Plot from the layout
 
@@ -94,5 +94,5 @@ For a quick print of a sketch, plotting model space with **Fit to paper** is fin
 ## Related
 
 - [How to scale in AutoCAD](/blog/how-to-scale-in-autocad): drawing scale, viewport scale and the arithmetic
-- [AutoCAD layers: Off vs Freeze vs Lock](/blog/autocad-layers-off-freeze-lock): per-viewport freezing in detail
+- [Layers tutorial](/tutorials/layers): organizing, hiding and locking layers
 - [DWG to PDF](/dwg-to-pdf): plotting a layout to PDF, step by step

@@ -42,7 +42,7 @@ _cadcraft.org is an independent guide. CADCraft is an open-source project: see [
 
 ![Layers in CADCraft's sample apartment: A-WALL white 0.50 mm, A-HATC grey, A-GLAZ blue, A-DOOR green, A-FURN grey, A-ANNO yellow, A-DIMS cyan, each with what goes on it](/imgs/blog/floor-plan-layers.svg)
 
-Two details matter later. Give **A-WALL a heavy lineweight** (0.50 mm here) so walls stand out on paper. And keep the **hatch on its own layer**, so you can switch it off while you edit. [Off vs Freeze vs Lock](/blog/autocad-layers-off-freeze-lock) explains which switch to use.
+Two details matter later. Give **A-WALL a heavy lineweight** (0.50 mm here) so walls stand out on paper. And keep the **hatch on its own layer**, so you can switch it off while you edit. The [layers tutorial](/tutorials/layers) covers hiding and locking layers.
 
 ## 2. Exterior walls: RECTANG and OFFSET
 
@@ -106,7 +106,7 @@ If the swing goes the wrong way, `MI` (MIRROR) it about the wall line. Drawing m
 
 ## 5. Hatch the walls, then name the rooms
 
-**Wall hatch** (layer A-HATC): run `H` (HATCH), click inside the wall ring between the two outlines, and inside each partition. The sample uses ANSI31 at scale 12; a solid grey fill (`SOLID`) is just as common. If the hatch comes out solid, sparse or missing, [How to hatch in AutoCAD](/blog/how-to-hatch-in-autocad) explains the scale.
+**Wall hatch** (layer A-HATC): run `H` (HATCH), click inside the wall ring between the two outlines, and inside each partition. The sample uses ANSI31 at scale 12; a solid grey fill (`SOLID`) is just as common. If the hatch comes out solid, sparse or missing, the [hatch tutorial](/tutorials/hatch) explains the scale.
 
 **Room names** (layer A-ANNO): `T` (MTEXT), drag a box in the room and type the name. For the area, run `AA` (AREA) and click the inside corners of the room. For the living room in the sample (200,200 to 7000,7800) that gives 51,680,000 mm², which is **51.68 m²** (divide by 1,000,000).
 
@@ -154,6 +154,6 @@ Don't scale the drawing to fit the paper. Instead:
 
 ## Related
 
-- [How to hatch in AutoCAD](/blog/how-to-hatch-in-autocad)
-- [AutoCAD layers: Off vs Freeze vs Lock](/blog/autocad-layers-off-freeze-lock)
+- [Hatch tutorial: patterns and scale](/tutorials/hatch)
+- [Layers tutorial: organize, hide and lock](/tutorials/layers)
 - [AutoCAD commands cheat sheet](/blog/autocad-commands)
