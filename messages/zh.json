@@ -1256,7 +1256,7 @@
   "cad.online.render_desc": "CADCraft 优先使用 WebGPU，不支持时回退到 WebGL2。如果显示异常，可以强制指定渲染方式：",
   "cad.online.render_webgl": "强制 WebGL2",
   "cad.online.render_cpu": "CPU 模式（兼容性最好）",
-  "cad.online.templates": "图纸模板",
+  "cad.online.templates": "模板和图块",
   "cad.online.template_title": "从免费模板开始",
   "cad.online.template_hint": "无需注册",
   "cad.online.template_open": "编辑{name}的副本",
@@ -1650,5 +1650,16 @@
   "cad.viewer.clear": "清除",
   "cad.viewer.no_file": "未选择图纸",
   "cad.viewer.ready": "预览已就绪",
-  "cad.viewer.read_only": "只读"
+  "cad.viewer.read_only": "只读",
+  "cad.nav.cad_blocks": "免费 CAD 图块",
+  "cad.online.gallery_templates": "模板",
+  "cad.online.gallery_blocks": "图块",
+  "cad.online.blocks_doors": "门窗",
+  "cad.online.blocks_furniture": "家具",
+  "cad.online.blocks_bathroom": "卫浴和厨房",
+  "cad.online.blocks_hint": "点一个图块，就会加到你当前打开的图纸里，排在已有图形旁边。每个图块是一个整体：选中可移动，按 Delete 删除。",
+  "cad.online.blocks_all": "全部图块",
+  "cad.online.blocks_opened": "已添加",
+  "cad.online.block_added": "已把 {name} 加到图纸里。选中后按 Delete 可删除。",
+  "cad.online.template_opened": "已打开"
 }

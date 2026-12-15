@@ -288,7 +288,7 @@
   "cad.online.render_auto": "Automatisch (WebGPU)",
   "cad.online.render_webgl": "WebGL2 erzwingen",
   "cad.online.render_cpu": "CPU-Modus (höchste Kompatibilität)",
-  "cad.online.templates": "Vorlagen",
+  "cad.online.templates": "Vorlagen & Blöcke",
   "cad.online.template_title": "Mit kostenloser Vorlage starten",
   "cad.online.template_hint": "Ohne Registrierung",
   "cad.online.template_open": "Kopie von {name} bearbeiten",
@@ -320,5 +320,16 @@
   "cad.viewer.clear": "Löschen",
   "cad.viewer.no_file": "Keine Zeichnung ausgewählt",
   "cad.viewer.ready": "Vorschau bereit",
-  "cad.viewer.read_only": "Schreibgeschützt"
+  "cad.viewer.read_only": "Schreibgeschützt",
+  "cad.nav.cad_blocks": "Kostenlose CAD-Blöcke",
+  "cad.online.gallery_templates": "Vorlagen",
+  "cad.online.gallery_blocks": "Blöcke",
+  "cad.online.blocks_doors": "Türen & Fenster",
+  "cad.online.blocks_furniture": "Möbel",
+  "cad.online.blocks_bathroom": "Bad & Küche",
+  "cad.online.blocks_hint": "Klicken Sie auf einen Block, um ihn neben dem Vorhandenen in die geöffnete Zeichnung einzufügen. Jeder Block ist ein Objekt: zum Verschieben markieren, mit Entf löschen.",
+  "cad.online.blocks_all": "Alle Blöcke",
+  "cad.online.blocks_opened": "Hinzugefügt",
+  "cad.online.block_added": "{name} wurde zur Zeichnung hinzugefügt. Markieren und Entf drücken, um ihn zu entfernen.",
+  "cad.online.template_opened": "Geöffnet"
 }

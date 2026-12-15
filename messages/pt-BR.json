@@ -288,7 +288,7 @@
   "cad.online.render_auto": "Automático (WebGPU)",
   "cad.online.render_webgl": "Forçar WebGL2",
   "cad.online.render_cpu": "Modo CPU (mais compatível)",
-  "cad.online.templates": "Modelos",
+  "cad.online.templates": "Modelos e blocos",
   "cad.online.template_title": "Comece com um modelo grátis",
   "cad.online.template_hint": "Sem cadastro",
   "cad.online.template_open": "Editar uma cópia de {name}",
@@ -490,5 +490,16 @@
   "cad.viewer.clear": "Limpar",
   "cad.viewer.no_file": "Nenhum desenho selecionado",
   "cad.viewer.ready": "Visualização pronta",
-  "cad.viewer.read_only": "Somente leitura"
+  "cad.viewer.read_only": "Somente leitura",
+  "cad.nav.cad_blocks": "Blocos CAD grátis",
+  "cad.online.gallery_templates": "Modelos",
+  "cad.online.gallery_blocks": "Blocos",
+  "cad.online.blocks_doors": "Portas e janelas",
+  "cad.online.blocks_furniture": "Móveis",
+  "cad.online.blocks_bathroom": "Banheiro e cozinha",
+  "cad.online.blocks_hint": "Clique em um bloco para adicioná-lo ao desenho aberto, ao lado do que já existe. Cada bloco é um único objeto: selecione-o para movê-lo ou pressione Delete para removê-lo.",
+  "cad.online.blocks_all": "Todos os blocos",
+  "cad.online.blocks_opened": "Adicionado",
+  "cad.online.block_added": "{name} adicionado ao desenho. Selecione-o e pressione Delete para removê-lo.",
+  "cad.online.template_opened": "Aberto"
 }

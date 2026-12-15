@@ -15,7 +15,6 @@ import {
   setDrawingCloudId,
   type StoredDrawing,
 } from '@/lib/drawing-store';
-import type { TemplateId } from '@/lib/drawing-templates';
 import {
   listCloudDrawings,
   uploadCloudDrawing,
@@ -85,7 +84,7 @@ export function useEditorFiles(
   // an unrequested Pro upload. Compare the editor's own small, canonical
   // export byte-for-byte on autosave. An explicit save always wins.
   const templateCopies = useRef(
-    new Map<string, { id: TemplateId; original: File }>()
+    new Map<string, { id: string; original: File }>()
   );
   const slots = useRef(new Map<string, Slot>());
   const [recent, setRecent] = useState<StoredDrawing[]>([]);
@@ -335,7 +334,8 @@ export function useEditorFiles(
 
   /** Convert locally, open, and confirm through an export from the editor. */
   const openFile = useCallback(
-    async (file: File, template?: TemplateId) => {
+    /** `template` marks a clean starter copy (template or block): it isn't kept as a user drawing until edited. */
+    async (file: File, template?: string) => {
       if (importController.current) {
         setImportError('busy');
         return false;
@@ -608,7 +608,24 @@ export function useEditorFiles(
     }
   }, [slot, uploadToCloud]);
 
+  /** Paste DXF into the open drawing as one block; false if it didn't take. */
+  const insertDxf = useCallback(
+    async (dxf: string, bounds: [number, number, number, number]) => {
+      const b = bridge.current;
+      if (!b || importController.current) return false;
+      const ok = await b.insert(dxf, bounds);
+      if (ok) {
+        // Synthetic keystrokes don't count as user input: save it anyway.
+        dirty.current = true;
+        lastInput.current = Date.now();
+      }
+      return ok;
+    },
+    []
+  );
+
   return {
+    insertDxf,
     importPhase,
     importError,
     sizeIssue,

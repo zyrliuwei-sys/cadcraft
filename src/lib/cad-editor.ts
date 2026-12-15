@@ -35,7 +35,16 @@ export interface EditorBridge {
   /** Loader progress/error; null if the page predates the reporting loader. */
   loadState: () => EditorLoadState | null;
   /** Snapshot of the active drawing as DXF, without downloading anything. */
-  snapshot: () => Promise<File | null>;
+  snapshot: (timeout?: number) => Promise<File | null>;
+  /**
+   * Paste DXF text into the active drawing as one block, to the right of
+   * what is already there. `bounds` are the pasted geometry's own extents.
+   * Resolves false if the editor didn't take it (no drawing open, busy, …).
+   */
+  insert: (
+    dxf: string,
+    bounds: [left: number, bottom: number, right: number, top: number]
+  ) => Promise<boolean>;
   /** Open a file in a new editor tab. */
   open: (file: File) => boolean;
   /** Confirm the editor can export the imported drawing under its new name. */
@@ -46,6 +55,36 @@ export interface EditorBridge {
 }
 
 const SAVE_TIMEOUT = 3000;
+const INSERT_SNAPSHOT_TIMEOUT = 15_000;
+const FIRST_SNAPSHOT_TIMEOUT = 2500;
+/** How long a snapshot export that missed its timeout is still expected. */
+const LATE_EXPORT_WINDOW = 10_000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** $EXTMIN/$EXTMAX from a DXF header, or null for an empty drawing. */
+function dxfExtents(text: string) {
+  const read = (name: string) => {
+    const m = text.match(
+      new RegExp(
+        `\\$${name}\\r?\\n\\s*10\\r?\\n([^\\r\\n]+)\\r?\\n\\s*20\\r?\\n([^\\r\\n]+)`
+      )
+    );
+    return m ? [Number(m[1]), Number(m[2])] : null;
+  };
+  const min = read('EXTMIN');
+  const max = read('EXTMAX');
+  if (!min || !max) return null;
+  const all = [...min, ...max];
+  if (all.some((v) => !Number.isFinite(v) || Math.abs(v) > 1e19)) return null;
+  if (min[0] > max[0] || min[1] > max[1]) return null;
+  return { minX: min[0], minY: min[1], maxX: max[0], maxY: max[1] };
+}
+
+const countInserts = (text: string) =>
+  (text.match(/\r?\n\s*0\r?\nINSERT\r?\n/g) ?? []).length;
+
+/** A coordinate the command line accepts: no exponent, at most 3 decimals. */
+const coord = (v: number) => String(Math.round(v * 1000) / 1000);
 
 export function attachEditor(
   frame: HTMLIFrameElement,
@@ -57,6 +96,9 @@ export function attachEditor(
     if (!win || !doc) return null;
 
     let pendingSave: ((file: File | null) => void) | null = null;
+    // A snapshot export that arrives after its timeout must not be treated
+    // as the user's own save (which would download the file).
+    let lateExportUntil = 0;
     let pendingOpen: File | null = null;
     let largeDrawing = false;
     let crashed = false;
@@ -96,6 +138,67 @@ export function attachEditor(
       return true;
     };
 
+    const keyCodes: Record<string, [string, number]> = {
+      Enter: ['Enter', 13],
+      Escape: ['Escape', 27],
+      ',': ['Comma', 188],
+      '.': ['Period', 190],
+      '-': ['Minus', 189],
+    };
+    /** A plain keystroke on the canvas; the command line picks up typing. */
+    const typeKey = (key: string) => {
+      const canvas = doc.getElementById('cadcraft_canvas');
+      if (!canvas) return false;
+      const [code, keyCode] =
+        keyCodes[key] ??
+        (/\d/.test(key)
+          ? [`Digit${key}`, key.charCodeAt(0)]
+          : [`Key${key.toUpperCase()}`, key.toUpperCase().charCodeAt(0)]);
+      canvas.focus({ preventScroll: true });
+      for (const type of ['keydown', 'keyup']) {
+        canvas.dispatchEvent(
+          new win.KeyboardEvent(type, {
+            key,
+            code,
+            keyCode,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+      }
+      return true;
+    };
+    /**
+     * Wait until the editor has drawn two frames. Scrolled out of view it
+     * is throttled to a few frames a second, and keys that land in the same
+     * frame as an Enter go to the wrong prompt, so every step waits.
+     */
+    const settle = () =>
+      Promise.race([
+        new Promise<void>((resolve) =>
+          win.requestAnimationFrame(() =>
+            win.requestAnimationFrame(() => resolve())
+          )
+        ),
+        sleep(1000),
+      ]).then(() => sleep(60));
+    /** Type a command line and submit it, then let the editor catch up. */
+    const typeLine = async (text: string) => {
+      for (const ch of text) {
+        if (!typeKey(ch)) return false;
+        await sleep(20);
+      }
+      await settle();
+      const ok = typeKey('Enter');
+      await settle();
+      return ok;
+    };
+    const cancel = async () => {
+      typeKey('Escape');
+      typeKey('Escape');
+      await settle();
+    };
+
     const anchor = win.HTMLAnchorElement.prototype;
     const anchorClick = anchor.click;
     anchor.click = function (this: HTMLAnchorElement) {
@@ -110,6 +213,10 @@ export function attachEditor(
           pendingSave = null;
           file.then(resolve, () => resolve(null));
           return; // our snapshot: no download
+        }
+        if (Date.now() < lateExportUntil) {
+          lateExportUntil = 0;
+          return; // a timed-out snapshot finishing late
         }
         file.then((f) => handlers.onUserSave?.(f)).catch(() => {});
       }
@@ -178,7 +285,7 @@ export function attachEditor(
       loadState: () =>
         (win as unknown as { __cadcraftLoad?: EditorLoadState })
           .__cadcraftLoad ?? null,
-      snapshot: () =>
+      snapshot: (timeout) =>
         new Promise((resolve) => {
           if (!ready() || pendingSave) return resolve(null);
           pendingSave = resolve;
@@ -186,10 +293,11 @@ export function attachEditor(
             () => {
               if (pendingSave === resolve) {
                 pendingSave = null;
+                lateExportUntil = Date.now() + LATE_EXPORT_WINDOW;
                 resolve(null);
               }
             },
-            largeDrawing ? 30_000 : SAVE_TIMEOUT
+            timeout ?? (largeDrawing ? 30_000 : SAVE_TIMEOUT)
           );
           if (!press('s', 83)) {
             pendingSave = null;
@@ -222,6 +330,56 @@ export function attachEditor(
           if (file?.name === name) return file;
         }
         return null;
+      },
+      insert: async (dxf, [left, bottom, right]) => {
+        if (!ready() || crashed) return false;
+        // Focus the canvas and end any running command first: right after
+        // focus moves to the editor its first shortcut can be dropped.
+        await cancel();
+        // While the editor is scrolled out of view the browser throttles it
+        // and the first shortcut is sometimes lost; an auto-save snapshot
+        // may also be in flight. Retry soon rather than wait out the timeout.
+        let before = await bridge.snapshot(FIRST_SNAPSHOT_TIMEOUT);
+        if (!before) {
+          await sleep(300);
+          before = await bridge.snapshot(INSERT_SNAPSHOT_TIMEOUT);
+        }
+        if (!before) return false;
+        const text = await before.text();
+        const inserts = countInserts(text);
+        const ext = dxfExtents(text);
+        const gap = Math.max(200, (right - left) * 0.25);
+        const x = ext ? ext.maxX + gap - left : 0;
+        const y = ext ? ext.minY - bottom : 0;
+        const canvas = doc.getElementById('cadcraft_canvas');
+        if (!canvas) return false;
+        await cancel();
+        // A paste event loads the text into the editor's clipboard and
+        // starts PASTECLIP; cancel that and paste it as one block instead,
+        // so the user can select or delete it with a single click.
+        const data = new win.DataTransfer();
+        data.setData('text/plain', dxf);
+        canvas.focus({ preventScroll: true });
+        canvas.dispatchEvent(
+          new win.ClipboardEvent('paste', {
+            clipboardData: data,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await settle();
+        await cancel();
+        await typeLine('pasteblock');
+        await typeLine(`${coord(x)},${coord(y)}`);
+        // Drop the selection the paste leaves behind before typing more, and
+        // use full option names only: if a keystroke is ever lost, nothing
+        // is selected and no one-letter alias (E = ERASE) can run.
+        await cancel();
+        await typeLine('zoom');
+        await typeLine('extents');
+        await cancel();
+        const after = await bridge.snapshot(INSERT_SNAPSHOT_TIMEOUT);
+        return !!after && countInserts(await after.text()) > inserts;
       },
       crashed: () => crashed,
       dispose: () => {

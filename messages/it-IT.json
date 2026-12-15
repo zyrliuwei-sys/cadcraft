@@ -288,7 +288,7 @@
   "cad.online.render_auto": "Automatico (WebGPU)",
   "cad.online.render_webgl": "Forza WebGL2",
   "cad.online.render_cpu": "Modalità CPU (più compatibile)",
-  "cad.online.templates": "Modelli",
+  "cad.online.templates": "Modelli e blocchi",
   "cad.online.template_title": "Inizia da un modello gratuito",
   "cad.online.template_hint": "Senza registrazione",
   "cad.online.template_open": "Modifica una copia di {name}",
@@ -490,5 +490,16 @@
   "cad.viewer.clear": "Azzera",
   "cad.viewer.no_file": "Nessun disegno selezionato",
   "cad.viewer.ready": "Anteprima pronta",
-  "cad.viewer.read_only": "Sola lettura"
+  "cad.viewer.read_only": "Sola lettura",
+  "cad.nav.cad_blocks": "Blocchi CAD gratis",
+  "cad.online.gallery_templates": "Modelli",
+  "cad.online.gallery_blocks": "Blocchi",
+  "cad.online.blocks_doors": "Porte e finestre",
+  "cad.online.blocks_furniture": "Arredi",
+  "cad.online.blocks_bathroom": "Bagno e cucina",
+  "cad.online.blocks_hint": "Fai clic su un blocco per aggiungerlo al disegno aperto, accanto a ciò che c’è già. Ogni blocco è un unico oggetto: selezionalo per spostarlo o premi Canc per rimuoverlo.",
+  "cad.online.blocks_all": "Tutti i blocchi",
+  "cad.online.blocks_opened": "Aggiunto",
+  "cad.online.block_added": "{name} aggiunto al disegno. Selezionalo e premi Canc per rimuoverlo.",
+  "cad.online.template_opened": "Aperto"
 }

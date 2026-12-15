@@ -1,7 +1,15 @@
-import { useEffect, useRef } from 'react';
-import { ArrowUpRight, BookOpen, LayoutGrid, Loader2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  LayoutGrid,
+  Loader2,
+  X,
+} from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
+import { blockCategories, blockId } from '@/lib/cad-blocks';
 import { drawings, type TemplateId } from '@/lib/drawing-templates';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
@@ -10,17 +18,30 @@ import { DrawingThumbnail } from '@/components/drawing-thumbnail';
 export function OnlineOnboarding({
   requested,
   opening,
+  opened = [],
   onOpenTemplate,
   onTutorials,
   onDismiss,
 }: {
   requested: boolean;
-  opening: TemplateId | null;
-  onOpenTemplate: (id: TemplateId) => void;
+  opening: string | null;
+  /** Template and block ids opened in this session, marked with a check. */
+  opened?: string[];
+  /** A template id, or `block:<slug>` for a block. */
+  onOpenTemplate: (id: string) => void;
   onTutorials: () => void;
   onDismiss: () => void;
 }) {
   const gallery = useRef<HTMLElement>(null);
+  const [tab, setTab] = useState<'templates' | 'blocks'>('templates');
+  const [category, setCategory] = useState(blockCategories[0].slug);
+  const blocks =
+    blockCategories.find((c) => c.slug === category) ?? blockCategories[0];
+  const categoryName: Record<string, string> = {
+    'doors-windows': m['cad.online.blocks_doors'](),
+    furniture: m['cad.online.blocks_furniture'](),
+    bathroom: m['cad.online.blocks_bathroom'](),
+  };
   useEffect(() => {
     if (requested) {
       gallery.current?.scrollIntoView({ block: 'nearest' });
@@ -78,7 +99,112 @@ export function OnlineOnboarding({
           <X className="size-5" aria-hidden />
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+      <div
+        role="tablist"
+        aria-label={title}
+        className="mb-2 flex flex-wrap items-center gap-x-1 gap-y-2 border-b"
+      >
+        {(
+          [
+            ['templates', m['cad.online.gallery_templates']()],
+            ['blocks', m['cad.online.gallery_blocks']()],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn(
+              '-mb-px border-b-2 px-3 py-1.5 text-sm font-semibold',
+              tab === id
+                ? 'border-signal text-foreground'
+                : 'text-muted-foreground hover:text-foreground border-transparent'
+            )}
+          >
+            {label}
+          </button>
+        ))}
+        {tab === 'blocks' && (
+          <div className="ml-auto flex flex-wrap items-center gap-1.5 pb-1.5">
+            {blockCategories.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                aria-pressed={category === c.slug}
+                onClick={() => setCategory(c.slug)}
+                className={cn(
+                  'border px-2.5 py-1 text-xs font-medium',
+                  category === c.slug
+                    ? 'bg-foreground text-background border-foreground'
+                    : 'hover:bg-muted'
+                )}
+              >
+                {categoryName[c.slug] ?? c.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {tab === 'blocks' && (
+        <div role="tabpanel">
+          <p className="text-muted-foreground mb-2 text-xs sm:text-sm">
+            {m['cad.online.blocks_hint']()}{' '}
+            <Link
+              href={`/cad-blocks/${blocks.slug}`}
+              className="text-signal-ink font-semibold underline underline-offset-4"
+            >
+              {m['cad.online.blocks_all']()}
+            </Link>
+          </p>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
+            {blocks.blocks.map((block) => {
+              const id = blockId(block.slug);
+              const busy = opening === id;
+              return (
+                <li
+                  key={block.slug}
+                  className="group bg-sheet hover:border-signal focus-within:border-signal relative flex flex-col border transition-colors"
+                >
+                  <div className="flex aspect-square w-full items-center justify-center overflow-hidden bg-[#172e44] bg-[linear-gradient(#89bcdf13_1px,transparent_1px),linear-gradient(90deg,#89bcdf13_1px,transparent_1px)] bg-size-[15px_15px] p-[12%] [&>svg]:max-h-full">
+                    <DrawingThumbnail drawing={block.draw().fitted()} />
+                  </div>
+                  <button
+                    type="button"
+                    title={edit(block.name)}
+                    aria-label={edit(block.name)}
+                    disabled={!!opening}
+                    aria-busy={busy}
+                    onClick={() => onOpenTemplate(id)}
+                    className="group-hover:text-signal-ink flex flex-1 cursor-pointer items-start justify-between gap-1 px-2 py-1.5 text-left text-xs leading-tight font-semibold after:absolute after:inset-0 disabled:cursor-wait"
+                  >
+                    <span className="wrap-anywhere">{block.name}</span>
+                    {busy ? (
+                      <Loader2
+                        className="size-3.5 shrink-0 animate-spin"
+                        aria-hidden
+                      />
+                    ) : (
+                      opened.includes(id) && (
+                        <Check
+                          className="text-signal-ink size-3.5 shrink-0"
+                          aria-label={m['cad.online.blocks_opened']()}
+                        />
+                      )
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      <div
+        role="tabpanel"
+        hidden={tab !== 'templates'}
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6"
+      >
         {templates.map(([id, name, size]) => {
           const sheet = id === 'sheet-a3';
           const busy = opening === id || (sheet && opening === 'sheet-a4');
@@ -105,6 +231,12 @@ export function OnlineOnboarding({
                     <Loader2
                       className="size-4 shrink-0 animate-spin"
                       aria-hidden
+                    />
+                  ) : opened.includes(id) ||
+                    (sheet && opened.includes('sheet-a4')) ? (
+                    <Check
+                      className="text-signal-ink size-4 shrink-0"
+                      aria-label={m['cad.online.template_opened']()}
                     />
                   ) : (
                     <ArrowUpRight

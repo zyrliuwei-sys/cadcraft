@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { Link } from '@/core/i18n/navigation';
 import { CADCRAFT_VERSION, cadcraftLinks } from '@/config/cadcraft';
 import { MAX_DRAWING_BYTES } from '@/config/drawing-limits';
+import { blockCopy, blockInsert } from '@/lib/cad-blocks';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import { templateCopy, type TemplateId } from '@/lib/drawing-templates';
 import { downloadSharedDrawing } from '@/lib/drawings-client';
@@ -204,9 +205,9 @@ export function CadOnlinePage() {
         ? m['cad.online.editor_failed_graphics']()
         : m['cad.online.editor_failed_network']();
   const focusTemplate = useRef(false);
-  const [openingTemplate, setOpeningTemplate] = useState<TemplateId | null>(
-    null
-  );
+  const [openingTemplate, setOpeningTemplate] = useState<string | null>(null);
+  // Blocks opened this session; the gallery stays open so several can be picked.
+  const [openedBlocks, setOpenedBlocks] = useState<string[]>([]);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('share')) return;
     try {
@@ -244,16 +245,32 @@ export function CadOnlinePage() {
       localStorage.setItem(TEMPLATES_DISMISSED_KEY, '1');
     } catch {}
   };
-  const openTemplate = async (id: TemplateId) => {
+  // Templates and blocks (`block:<slug>`) both open as clean starter copies.
+  const openTemplate = async (id: string) => {
     if (openingTemplate || files.importPhase) return;
     setOpeningTemplate(id);
     track('online_template_click', { template: id });
     try {
-      const file = await templateCopy(id);
+      if (id.startsWith('block:') && files.editorReady) {
+        // Add it to the drawing the user is working on; if the editor
+        // can't take it (no drawing open, …) fall back to its own tab.
+        const block = await blockInsert(id.slice('block:'.length));
+        if (await files.insertDxf(block.dxf, block.bounds)) {
+          setOpenedBlocks((list) => (list.includes(id) ? list : [...list, id]));
+          trackGalleryAction('block');
+          track('online_block_insert', { template: id });
+          toast.success(m['cad.online.block_added']({ name: block.name }));
+          return;
+        }
+        track('online_block_insert_failed', { template: id });
+      }
+      const file = id.startsWith('block:')
+        ? await blockCopy(id.slice('block:'.length))
+        : await templateCopy(id as TemplateId);
       if (await openFile(file, id)) {
-        focusTemplate.current = true;
-        trackGalleryAction('template');
-        collapseGallery();
+        // The gallery stays open so the user can pick several.
+        setOpenedBlocks((list) => (list.includes(id) ? list : [...list, id]));
+        trackGalleryAction(id.startsWith('block:') ? 'block' : 'template');
       }
     } catch {
       toast.error(m['cad.online.import_error_open']());
@@ -297,8 +314,8 @@ export function CadOnlinePage() {
   // Mode's extra mount/unmount pass before the file is taken.
   useEffect(() => {
     const timer = setTimeout(() => {
-      const file = takeEditorHandoff();
-      if (file) void openFile(file);
+      const handoff = takeEditorHandoff();
+      if (handoff) void openFile(handoff.file, handoff.template);
     });
     return () => clearTimeout(timer);
   }, [openFile]);
@@ -585,10 +602,20 @@ export function CadOnlinePage() {
         <div
           google-side-rail-overlap="false"
           className="group-fullscreen/editor:flex group-fullscreen/editor:min-h-0 group-fullscreen/editor:w-full group-fullscreen/editor:max-w-none group-fullscreen/editor:flex-1 group-fullscreen/editor:flex-col group-fullscreen/editor:p-0 mx-auto max-w-[1600px] px-0 sm:px-6 sm:py-4"
+          style={
+            {
+              '--editor-aspect': VIRTUAL_WIDTH / VIRTUAL_HEIGHT,
+              // Keep the template switcher, sticky header and bottom ad
+              // handle clear of the drawing after opening a copy. The status
+              // panel and files bar share it so all three line up.
+              '--editor-fit-width':
+                'calc(max(20rem, 100dvh - 4rem - 1px - 3.3125rem - max(2rem, var(--editor-bottom-inset, 0px))) * var(--editor-aspect))',
+            } as CSSProperties
+          }
         >
           <div
             className={cn(
-              'shrink-0 space-y-2 border-x border-t px-4 py-3 text-sm',
+              'group-fullscreen/editor:max-w-none mx-auto w-full shrink-0 space-y-2 border-x border-t px-4 py-3 text-sm md:max-w-(--editor-fit-width)',
               !showEditorStatus && 'hidden',
               !showEditorStatus && tooLarge && 'group-fullscreen/editor:block'
             )}
@@ -735,6 +762,7 @@ export function CadOnlinePage() {
               <OnlineOnboarding
                 requested={galleryMode === 'open'}
                 opening={openingTemplate}
+                opened={openedBlocks}
                 onOpenTemplate={openTemplate}
                 onTutorials={() => trackGalleryAction('tutorials')}
                 onDismiss={dismissTemplates}
@@ -787,15 +815,6 @@ export function CadOnlinePage() {
                   void openFile(file);
               }}
               className="group-fullscreen/editor:aspect-auto group-fullscreen/editor:max-w-none group-fullscreen/editor:min-h-0 group-fullscreen/editor:flex-1 group-fullscreen/editor:overflow-hidden phone:h-[clamp(16rem,55svh,30rem)] phone:max-w-none phone:[--editor-virtual-width:900] phone:group-data-[expanded=true]/viewport:h-[calc(100dvh-7rem)] phone:group-fullscreen/viewport:h-auto phone:group-fullscreen/viewport:min-h-0 phone:group-fullscreen/viewport:flex-1 phone:scroll-mt-32 relative mx-auto aspect-(--editor-aspect) w-full scroll-mt-[calc(4rem+1px+3.3125rem)] overflow-auto border-y bg-[#22282f] sm:border md:max-w-(--editor-fit-width)"
-              style={
-                {
-                  '--editor-aspect': VIRTUAL_WIDTH / VIRTUAL_HEIGHT,
-                  // Keep the template switcher, sticky header and bottom ad
-                  // handle clear of the drawing after opening a copy.
-                  '--editor-fit-width':
-                    'calc(max(20rem, 100dvh - 4rem - 1px - 3.3125rem - max(2rem, var(--editor-bottom-inset, 0px))) * var(--editor-aspect))',
-                } as CSSProperties
-              }
             >
               {box && (
                 <div

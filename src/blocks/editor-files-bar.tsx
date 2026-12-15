@@ -67,7 +67,7 @@ export function EditorFilesBar({
   return (
     <div
       className={cn(
-        'bg-muted/50 flex flex-wrap items-center gap-2 border-x border-t px-4 py-2 text-sm md:gap-x-5',
+        'bg-muted/50 group-fullscreen/editor:max-w-none mx-auto flex w-full flex-wrap items-center gap-2 border-x border-t px-4 py-2 text-sm md:max-w-(--editor-fit-width) md:gap-x-5',
         !onShowTemplates && 'max-md:hidden'
       )}
     >

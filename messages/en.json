@@ -1257,7 +1257,7 @@
   "cad.online.render_desc": "CADCraft uses WebGPU when available and falls back to WebGL2. If it misbehaves, force a renderer:",
   "cad.online.render_webgl": "Force WebGL2",
   "cad.online.render_cpu": "CPU mode (most compatible)",
-  "cad.online.templates": "Templates",
+  "cad.online.templates": "Templates & blocks",
   "cad.online.template_title": "Start with a free template",
   "cad.online.template_hint": "No sign-up required",
   "cad.online.template_open": "Edit a copy of {name}",
@@ -1660,5 +1660,16 @@
   "cad.viewer.clear": "Clear",
   "cad.viewer.no_file": "No drawing selected",
   "cad.viewer.ready": "Preview ready",
-  "cad.viewer.read_only": "Read-only"
+  "cad.viewer.read_only": "Read-only",
+  "cad.nav.cad_blocks": "Free CAD blocks",
+  "cad.online.gallery_templates": "Templates",
+  "cad.online.gallery_blocks": "Blocks",
+  "cad.online.blocks_doors": "Doors & windows",
+  "cad.online.blocks_furniture": "Furniture",
+  "cad.online.blocks_bathroom": "Bathroom & kitchen",
+  "cad.online.blocks_hint": "Click a block to add it to the drawing you have open, next to what is already there. Each block is one object: select it to move it, or press Delete to remove it.",
+  "cad.online.blocks_all": "All blocks",
+  "cad.online.blocks_opened": "Added",
+  "cad.online.block_added": "Added {name} to your drawing. Select it and press Delete to remove it.",
+  "cad.online.template_opened": "Opened"
 }

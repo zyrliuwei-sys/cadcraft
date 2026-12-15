@@ -2,14 +2,20 @@
  * Carries a drawing from a viewer/converter page into /online. In memory only:
  * the navigation is client-side, so nothing is uploaded or stored.
  */
-let pending: File | null = null;
+export type EditorHandoff = {
+  file: File;
+  /** Set for a starter copy (e.g. `block:door-800`), which opens like a template. */
+  template?: string;
+};
 
-export function setEditorHandoff(file: File) {
-  pending = file;
+let pending: EditorHandoff | null = null;
+
+export function setEditorHandoff(file: File, template?: string) {
+  pending = { file, template };
 }
 
 export function takeEditorHandoff() {
-  const file = pending;
+  const handoff = pending;
   pending = null;
-  return file;
+  return handoff;
 }
