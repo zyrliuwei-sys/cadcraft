@@ -2,8 +2,9 @@ import { PostFaq } from '@/components/post-faq';
 
 export const meta = {
   title: 'DXF vs DWG: Key Differences and Which File to Use',
+  seo_title: 'DXF vs DWG: Differences, File Size and Which to Use',
   description:
-    'Use DWG for editable AutoCAD drawings and DXF for exchange or CNC when requested. Compare compatibility, file size and what to check after converting.',
+    'DXF vs DWG (or DWG vs DXF): DWG is AutoCAD’s native binary format, DXF is the exchange format for other CAD and CNC tools. Compare size and compatibility.',
   created_at: '2026-10-22',
   cover: '/imgs/blog/dxf-vs-dwg-text-vs-binary.svg',
   faq: [
@@ -36,6 +37,17 @@ export const meta = {
 | Send a sheet for review or printing             | **PDF** for a fixed visual reference. Include the editable DWG or DXF if the recipient also needs it.        |
 
 [Open a DWG in your browser](/dwg-viewer) · [Open a DXF in your browser](/dxf-viewer)
+
+## DWG vs DXF at a glance
+
+|                  | DWG                                   | DXF                                                  |
+| ---------------- | ------------------------------------- | ---------------------------------------------------- |
+| What it is       | AutoCAD's native drawing format       | Drawing Exchange Format, published by Autodesk       |
+| How it is stored | Binary, not human-readable            | Usually ASCII text; a binary variant also exists     |
+| File size        | Smaller for the same drawing          | Larger when saved as ASCII text                      |
+| Who reads it     | AutoCAD and DWG-compatible editors    | Most CAD, CAM, laser and CNC software                |
+| Best for         | Editable drawings for AutoCAD users   | Sending geometry to a different program or a shop    |
+| Open it for free | [DWG viewer](/dwg-viewer) or CADCraft | [DXF viewer](/dxf-viewer), CADCraft or a text editor |
 
 _cadcraft.org is an independent guide._
 

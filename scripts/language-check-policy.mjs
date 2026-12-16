@@ -119,7 +119,7 @@ export function checkLanguagePage(html, path) {
     const title = /<title>(.*?)<\/title>/i.exec(head)?.[1] ?? '';
     const titleTerms = {
       '/online': {
-        en: 'Free CAD App',
+        en: 'Free Online CAD',
         'it-IT': 'editor CAD gratuito',
         'pt-BR': 'editor CAD grátis',
         'de-DE': 'kostenloser CAD-Editor',
