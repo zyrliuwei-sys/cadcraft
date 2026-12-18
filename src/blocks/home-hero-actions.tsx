@@ -70,6 +70,7 @@ export function HomeHeroActions() {
         {direct ? (
           <a
             href={cadcraftLinks[assignment.platform]}
+            data-google-vignette="false"
             className={ctaPrimary}
             onClick={() =>
               track('home_cta_click', {

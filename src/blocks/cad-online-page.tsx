@@ -20,7 +20,7 @@ import {
 import { toast } from 'sonner';
 
 import { Link } from '@/core/i18n/navigation';
-import { CADCRAFT_VERSION, cadcraftLinks } from '@/config/cadcraft';
+import { CADCRAFT_WEB_VERSION, cadcraftLinks } from '@/config/cadcraft';
 import { MAX_DRAWING_BYTES } from '@/config/drawing-limits';
 import { blockCopy, blockInsert } from '@/lib/cad-blocks';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
@@ -409,7 +409,7 @@ export function CadOnlinePage() {
     else toast.error(m['cad.cloud.save_failed']({ error: result.message }));
   };
   // v= busts a cached index.html that still points at the previous build's files
-  const src = `${cadcraftLinks.app}${renderer}${renderer ? '&' : '?'}ui=2&v=${CADCRAFT_VERSION}`;
+  const src = `${cadcraftLinks.app}${renderer}${renderer ? '&' : '?'}ui=2&v=${CADCRAFT_WEB_VERSION}`;
   const { ref: frameBoxRef, box } = useFitScale();
   // Wait for React to remove the gallery before measuring the canvas position.
   useEffect(() => {
@@ -877,7 +877,7 @@ export function CadOnlinePage() {
             {getLocale() === 'en'
               ? m['cad.online.license']()
               : m['cad.online.versioned_license']({
-                  version: CADCRAFT_VERSION,
+                  version: CADCRAFT_WEB_VERSION,
                 })}
           </p>
         </div>

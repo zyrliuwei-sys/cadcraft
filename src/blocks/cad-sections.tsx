@@ -691,7 +691,13 @@ export function DownloadRows({ className }: { className?: string }) {
     },
   ];
   return (
-    <div className={cn('border-foreground/80 bg-sheet border', className)}>
+    <div
+      className={cn(
+        // google-anno-skip: no AdSense ad-intent links inside the rows.
+        'google-anno-skip border-foreground/80 bg-sheet border',
+        className
+      )}
+    >
       {rows.map((r) => (
         <div
           key={r.name}
@@ -718,6 +724,8 @@ export function DownloadRows({ className }: { className?: string }) {
           </div>
           <a
             href={r.href}
+            // A full-screen ad must not cover the button being clicked.
+            data-google-vignette="false"
             className={cn(ctaPrimary, 'h-11 px-5 text-sm')}
             rel="noopener noreferrer"
           >

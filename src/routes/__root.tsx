@@ -177,6 +177,10 @@ function RootDocument({ children }: { children: ReactNode }) {
   const isNoAdsPath = useRouterState({
     select: (s) => NO_ADS_PATH.test(s.location.pathname),
   });
+  // No ad-intent links or floating chips over the download buttons.
+  const skipAdIntents = useRouterState({
+    select: (s) => /^\/download\/?$/.test(s.location.pathname),
+  });
   const notFoundLocale = useNotFoundLocale();
   const loadAds = !isNotFound && !isError && !isNoAdsPath;
 
@@ -199,7 +203,12 @@ function RootDocument({ children }: { children: ReactNode }) {
           <meta name="google-adsense-account" content={adsenseCode} />
         )}
       </head>
-      <body className="font-sans antialiased">
+      <body
+        className={cn(
+          'font-sans antialiased',
+          skipAdIntents && 'google-anno-skip'
+        )}
+      >
         <GoogleTagManagerInit />
         {children}
         <Scripts />

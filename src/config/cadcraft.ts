@@ -1,6 +1,12 @@
 // Facts about the upstream CADCraft project (github.com/storytold/cadcraft).
-// Bump CADCRAFT_VERSION + the hosted web build in public/cadcraft-app/ together.
-export const CADCRAFT_VERSION = '0.18.0';
+/** Release the download links point to. */
+export const CADCRAFT_VERSION = '0.22.1';
+
+/**
+ * Version of the hosted web build in public/cadcraft-app/. Bump together with
+ * that folder; the editor bridge (src/lib/cad-editor.ts) must be re-tested.
+ */
+export const CADCRAFT_WEB_VERSION = '0.18.0';
 
 const REPO = 'https://github.com/storytold/cadcraft';
 const RELEASE = `${REPO}/releases/download/v${CADCRAFT_VERSION}`;
@@ -35,10 +41,6 @@ export const cadcraftCliPackages = {
     {
       label: 'ARM64',
       url: `${RELEASE}/cadcraft-${CADCRAFT_VERSION}-windows-arm64-portable.zip`,
-    },
-    {
-      label: 'x86',
-      url: `${RELEASE}/cadcraft-${CADCRAFT_VERSION}-windows-x86-portable.zip`,
     },
   ],
   Linux: [

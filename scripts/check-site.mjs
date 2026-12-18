@@ -302,13 +302,13 @@ async function main() {
     const version = readFileSync(
       join(root, 'src/config/cadcraft.ts'),
       'utf8'
-    ).match(/CADCRAFT_VERSION\s*=\s*['"]([^'"]+)['"]/)?.[1];
+    ).match(/CADCRAFT_WEB_VERSION\s*=\s*['"]([^'"]+)['"]/)?.[1];
     if (
       review.version !== version ||
       !/^\d{4}-\d{2}-\d{2}$/.test(review.date)
     ) {
       issues.push(
-        'about-review.json: review date/release must be recorded for the current CADCraft version'
+        'about-review.json: review date/release must be recorded for the hosted CADCraft version'
       );
     }
   }

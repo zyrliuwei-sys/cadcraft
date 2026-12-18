@@ -52,6 +52,7 @@ export function CadCliDownloads({
                 <a
                   key={label}
                   href={url}
+                  data-google-vignette="false"
                   aria-label={`${platform} ${label}`}
                   className="hover:border-signal hover:text-signal-ink inline-flex min-h-10 items-center gap-2 border px-3 font-mono text-xs font-medium transition-colors"
                 >

@@ -36,7 +36,7 @@ export function CadDownloadPage() {
             {[
               [m['home.spec.release'](), `v${V}`],
               [m['home.spec.license'](), m['home.spec.license_v']()],
-              ['Windows', 'x64, ARM64, x86'],
+              ['Windows', 'x64, ARM64'],
               ['macOS', 'Universal'],
               ['Linux', 'x86_64, aarch64, riscv64'],
               ['FreeBSD', 'x86_64'],
@@ -59,6 +59,7 @@ export function CadDownloadPage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <a
             href={cadcraftLinks.releases}
+            data-google-vignette="false"
             target="_blank"
             rel="noopener noreferrer"
             className={ctaSecondary}
@@ -85,6 +86,7 @@ export function CadDownloadPage() {
           <p>{m['cad.dl.launcher_desc']()}</p>
           <a
             href={cadcraftLinks.launcher}
+            data-google-vignette="false"
             target="_blank"
             rel="noopener noreferrer"
             className={cn(ctaPrimary, 'h-10 text-sm')}
@@ -101,6 +103,7 @@ export function CadDownloadPage() {
                 {m['cad.dl.win_s1']({ version: CADCRAFT_VERSION })}{' '}
                 <a
                   href={cadcraftLinks.windows}
+                  data-google-vignette="false"
                   className="text-signal-ink font-semibold hover:underline"
                 >
                   cadcraft-{V}-windows-x64.msi
@@ -123,6 +126,7 @@ export function CadDownloadPage() {
                 {m['cad.dl.mac_s1']({ version: CADCRAFT_VERSION })}{' '}
                 <a
                   href={cadcraftLinks.macos}
+                  data-google-vignette="false"
                   className="text-signal-ink font-semibold hover:underline"
                 >
                   cadcraft-{V}-macos-universal.dmg
@@ -142,6 +146,7 @@ export function CadDownloadPage() {
                   {m['cad.dl.linux_s1']()}{' '}
                   <a
                     href={cadcraftLinks.linux}
+                    data-google-vignette="false"
                     className="text-signal-ink font-semibold hover:underline"
                   >
                     cadcraft-{V}-linux-x86_64.flatpak
@@ -159,7 +164,9 @@ export function CadDownloadPage() {
 
         <DocSection id="freebsd" title={m['cad.dl.bsd_title']()}>
           <p>
-            <a href={cadcraftLinks.freebsd}>{m['cad.dl.bsd_desc']()}</a>
+            <a href={cadcraftLinks.freebsd} data-google-vignette="false">
+              {m['cad.dl.bsd_desc']()}
+            </a>
           </p>
         </DocSection>
 
@@ -168,6 +175,7 @@ export function CadDownloadPage() {
             {m['cad.dl.verify_desc']()}{' '}
             <a
               href={cadcraftLinks.checksums}
+              data-google-vignette="false"
               className="text-signal-ink font-semibold hover:underline"
             >
               SHA256SUMS.txt
@@ -212,6 +220,7 @@ export function CadDownloadPage() {
             {m['cad.dl.web_desc']({ version: CADCRAFT_VERSION })}{' '}
             <a
               href={cadcraftLinks.web}
+              data-google-vignette="false"
               className="text-signal-ink font-semibold hover:underline"
             >
               cadcraft-web-{V}.zip

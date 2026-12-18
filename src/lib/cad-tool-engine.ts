@@ -1,4 +1,4 @@
-import { CADCRAFT_VERSION, cadcraftLinks } from '@/config/cadcraft';
+import { CADCRAFT_WEB_VERSION, cadcraftLinks } from '@/config/cadcraft';
 import { attachEditor } from '@/lib/cad-editor';
 import {
   convertDwg,
@@ -107,7 +107,7 @@ export async function exportLocalDrawing(
   // The canvas needs real dimensions and animation frames, even when offscreen.
   frame.style.cssText =
     'position:fixed;left:-10000px;top:0;width:1024px;height:768px;opacity:0;pointer-events:none;border:0';
-  frame.src = `${cadcraftLinks.app}?webgl&tool=1&v=${CADCRAFT_VERSION}`;
+  frame.src = `${cadcraftLinks.app}?webgl&tool=1&v=${CADCRAFT_WEB_VERSION}`;
   let bridge: ReturnType<typeof attachEditor> = null;
   let restoreDownload: (() => void) | undefined;
   const removeFrame = () => {
