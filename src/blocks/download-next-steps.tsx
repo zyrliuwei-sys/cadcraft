@@ -99,7 +99,10 @@ export function DownloadNextSteps() {
             <Link
               href="/online"
               onClick={() => go('online')}
-              className={cn(ctaPrimary, 'h-auto min-h-10 py-2 text-sm')}
+              className={cn(
+                ctaPrimary,
+                'h-auto min-h-10 px-3 py-2 text-center text-sm whitespace-normal'
+              )}
             >
               <MonitorPlay className="size-4 shrink-0" aria-hidden />
               {m['cad.dl.next_online']()}
@@ -107,7 +110,10 @@ export function DownloadNextSteps() {
             <Link
               href="/tutorials"
               onClick={() => go('tutorials')}
-              className={cn(ctaSecondary, 'h-auto min-h-10 py-2 text-sm')}
+              className={cn(
+                ctaSecondary,
+                'h-auto min-h-10 px-3 py-2 text-center text-sm whitespace-normal'
+              )}
             >
               <BookOpen className="size-4 shrink-0" aria-hidden />
               {m['cad.dl.next_tutorials']()}
