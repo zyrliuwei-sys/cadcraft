@@ -29,6 +29,9 @@
     "test:site-check": "node --test tests/site-check.test.mjs",
     "test:footer-badge-integration": "TSX_TSCONFIG_PATH=tests/tsconfig.badges.json node --import tsx --test tests/footer-badges.test.tsx tests/footer-badges-storage.test.ts tests/footer-badge-automation.test.ts",
     "test:footer-badge-integration:d1": "TSX_TSCONFIG_PATH=tests/tsconfig.badges.json BADGES_D1=1 node --import tsx --test tests/footer-badges-storage.test.ts",
+    "test:ai-cad": "TSX_TSCONFIG_PATH=tests/tsconfig.badges.json node --import tsx --test tests/ai-cad.test.ts",
+    "ai-cad:live": "TSX_TSCONFIG_PATH=tests/tsconfig.badges.json node --env-file=.env.development --import tsx tests/ai-cad-live.ts",
+    "test:ai-cad:d1": "AI_CAD_D1=1 pnpm test:ai-cad",
     "test:languages": "node scripts/compile-paraglide.mjs && node --import tsx --test tests/site-languages.test.ts",
     "test:page-cache": "node --import tsx --test tests/page-cache-policy.test.ts tests/server-locale.test.ts"
   },

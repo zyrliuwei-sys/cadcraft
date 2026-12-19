@@ -81,7 +81,7 @@ export function useEditorFiles(
   const trackedAutosave = useRef(false);
   const trackedFirstDrawing = useRef(false);
   const geometryByName = useRef(new Map<string, string>());
-  // A preview must not evict any of the three recent drawings, or create
+  // A preview must not evict any of the recent drawings, or create
   // an unrequested Pro upload. Compare the editor's own small, canonical
   // export byte-for-byte on autosave. An explicit save always wins.
   const templateCopies = useRef(

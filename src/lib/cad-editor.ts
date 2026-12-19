@@ -58,6 +58,8 @@ export interface EditorBridge {
 }
 
 const SAVE_TIMEOUT = 3000;
+/** Press Ctrl+O again when the editor hasn't reacted after this long. */
+const OPEN_RETRY = 400;
 const INSERT_SNAPSHOT_TIMEOUT = 15_000;
 const FIRST_SNAPSHOT_TIMEOUT = 2500;
 /** How long a snapshot export that missed its timeout is still expected. */
@@ -115,6 +117,8 @@ export function attachEditor(
     // as the user's own save (which would download the file).
     let lateExportUntil = 0;
     let pendingOpen: File | null = null;
+    let ignorePickerUntil = 0;
+    let focusBeforeOpen: HTMLElement | null = null;
     let largeDrawing = false;
     let crashed = false;
 
@@ -241,6 +245,7 @@ export function attachEditor(
       if (pendingOpen && this.type === 'file') {
         const file = pendingOpen;
         pendingOpen = null;
+        ignorePickerUntil = Date.now() + OPEN_RETRY * 2;
         const dt = new win.DataTransfer();
         dt.items.add(new win.File([file], file.name, { type: file.type }));
         this.files = dt.files;
@@ -249,6 +254,8 @@ export function attachEditor(
         delete this.dataset.ccRestore;
         return;
       }
+      // A repeated Ctrl+O that the editor handled late: no file picker.
+      if (this.type === 'file' && Date.now() < ignorePickerUntil) return;
       return inputClick.call(this);
     };
 
@@ -319,29 +326,49 @@ export function attachEditor(
       open: (file) => {
         if (!ready()) return false;
         largeDrawing = file.size >= 16 * MIB;
+        const canvas = doc.getElementById('cadcraft_canvas');
+        if (!canvas) return false;
         pendingOpen = file;
-        const ok = press('o', 79);
-        // Don't leave a stale file for the user's next Open click.
-        setTimeout(
-          () => {
-            if (pendingOpen === file) pendingOpen = null;
-          },
-          largeDrawing ? 30_000 : SAVE_TIMEOUT
-        );
-        return ok;
+        const active = frame.ownerDocument.activeElement as HTMLElement | null;
+        if (active !== frame) focusBeforeOpen = active;
+        canvas.focus({ preventScroll: true });
+        // The editor can drop a shortcut that follows a focus change, so
+        // press Ctrl+O until it asks for the file. Then stop waiting: don't
+        // leave a stale file for the user's next Open click.
+        const giveUp = Date.now() + (largeDrawing ? 30_000 : SAVE_TIMEOUT);
+        void (async () => {
+          while (pendingOpen === file && Date.now() < giveUp) {
+            await settle();
+            if (pendingOpen !== file) return;
+            press('o', 79);
+            await sleep(OPEN_RETRY);
+          }
+          if (pendingOpen === file) pendingOpen = null;
+        })();
+        return true;
       },
       confirmOpen: async (name, signal) => {
         // A file-picker event alone isn't success. Wait for the active drawing
         // to export under the imported name, proving the editor decoded it.
-        const deadline = Date.now() + (largeDrawing ? 90_000 : 10_000);
-        while (!signal.aborted && !crashed && Date.now() < deadline) {
-          await new Promise((r) => setTimeout(r, largeDrawing ? 1_000 : 250));
-          if (signal.aborted || crashed) return null;
-          if (pendingOpen) continue;
-          const file = await bridge.snapshot();
-          if (file?.name === name) return file;
+        // The canvas keeps the focus meanwhile, or the export shortcut is
+        // dropped as well.
+        try {
+          const deadline = Date.now() + (largeDrawing ? 90_000 : 10_000);
+          while (!signal.aborted && !crashed && Date.now() < deadline) {
+            await sleep(largeDrawing ? 1_000 : 250);
+            if (signal.aborted || crashed) return null;
+            if (pendingOpen) continue;
+            const file = await bridge.snapshot();
+            if (file?.name === name) return file;
+          }
+          return null;
+        } finally {
+          // Hand focus back, unless the user has moved it.
+          const host = frame.ownerDocument;
+          if (focusBeforeOpen !== host.body && host.activeElement === frame)
+            focusBeforeOpen?.focus({ preventScroll: true });
+          focusBeforeOpen = null;
         }
-        return null;
       },
       insert: async (build) => {
         if (!ready() || crashed) return false;

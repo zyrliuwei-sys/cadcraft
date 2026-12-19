@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import { useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
+import { AI_CAD_PACKS } from '@/config/ai-cad';
 import { localUsdFormatter } from '@/config/cadcraft-pricing';
 import { getPricingProduct } from '@/config/pricing';
 import { apiPost } from '@/lib/api-client';
@@ -39,7 +40,7 @@ const ALL_PROVIDERS: PaymentProvider[] = [
 ];
 type Context = { source: string; returnTo: string };
 
-function catalogPlan(productId: string): PricingPlan | null {
+export function catalogPlan(productId: string): PricingPlan | null {
   const p = getPricingProduct(productId);
   const localFormat = localUsdFormatter(getLocale());
   const localCadPro =
@@ -51,9 +52,13 @@ function catalogPlan(productId: string): PricingPlan | null {
         productId: p.productId,
         name: localCadPro
           ? `Pro · ${p.plan?.interval === 'year' ? m['cad.pricing.yearly']() : m['cad.pricing.monthly']()}`
-          : p.planName,
+          : AI_CAD_PACKS.includes(productId)
+            ? m['cad.ai.balance']({
+                count: p.credits.toLocaleString(getLocale()),
+              })
+            : p.planName,
         productName: p.productName,
-        price: localCadPro
+        price: localFormat
           ? localFormat(p.priceInCents)
           : new Intl.NumberFormat('en-US', {
               style: 'currency',

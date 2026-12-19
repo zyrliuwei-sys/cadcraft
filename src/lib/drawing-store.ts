@@ -6,7 +6,7 @@
  * Every call fails soft: private windows and blocked storage just get [].
  */
 
-export const FREE_DRAWING_LIMIT = 3;
+export const FREE_DRAWING_LIMIT = 4;
 
 export interface StoredDrawing {
   id: string;

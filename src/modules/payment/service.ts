@@ -443,24 +443,29 @@ async function handleCheckoutSuccess(session: any, provider: string) {
           currentPeriodEnd: subscriptionInfo?.currentPeriodEnd,
         });
 
-        await tx.insert(credit).values({
-          id: getUuid(),
-          userId: existingOrder.userId,
-          userEmail: existingOrder.userEmail || '',
-          orderNo: existingOrder.orderNo,
-          subscriptionNo: orderUpdate.subscriptionNo || '',
-          transactionNo: getSnowId(),
-          transactionType: 'grant',
-          transactionScene:
-            existingOrder.paymentType === 'subscription'
-              ? 'subscription'
-              : 'payment',
-          credits,
-          remainingCredits: credits,
-          description: 'Grant credit',
-          expiresAt,
-          status: 'active',
-        });
+        await tx
+          .insert(credit)
+          .values({
+            id: getUuid(),
+            userId: existingOrder.userId,
+            userEmail: existingOrder.userEmail || '',
+            orderNo: existingOrder.orderNo,
+            subscriptionNo: orderUpdate.subscriptionNo || '',
+            // Unique per order: the return page and the webhook can both get here
+            // at once, and D1 has no transaction to stop a second grant.
+            transactionNo: `order-${existingOrder.orderNo}`,
+            transactionType: 'grant',
+            transactionScene:
+              existingOrder.paymentType === 'subscription'
+                ? 'subscription'
+                : 'payment',
+            credits,
+            remainingCredits: credits,
+            description: 'Grant credit',
+            expiresAt,
+            status: 'active',
+          })
+          .onConflictDoNothing();
       }
 
       // 3. Update order

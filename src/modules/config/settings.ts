@@ -5,6 +5,7 @@
  * and they'll automatically appear in the admin panel.
  */
 
+import { AI_CAD_DEFAULT_MODEL, AI_CAD_MODELS } from '@/config/ai-cad';
 import { seeApiSettingGroup, seeApiSettings } from '@/config/seeapi';
 
 export interface Setting {
@@ -184,6 +185,12 @@ export function getSettingGroups(): SettingGroup[] {
       name: 'evolink',
       title: 'Evolink',
       description: 'Evolink AI API (image, video, chat)',
+      tab: 'ai',
+    },
+    {
+      name: 'ai_cad',
+      title: 'AI drawing',
+      description: 'Text to CAD in the online editor (uses the Evolink key)',
       tab: 'ai',
     },
     seeApiSettingGroup,
@@ -930,6 +937,28 @@ export function getSettings(): Setting[] {
       placeholder: 'sk-xxx',
       group: 'evolink',
       tab: 'ai',
+    },
+
+    // ─── AI / AI drawing ─────────────────────────────────────────────
+    {
+      name: 'ai_cad_enabled',
+      title: 'Show AI drawing in the online editor',
+      type: 'switch',
+      group: 'ai_cad',
+      tab: 'ai',
+      defaultValue: 'false',
+    },
+    {
+      name: 'ai_cad_model',
+      title: 'Model',
+      type: 'select',
+      options: Object.entries(AI_CAD_MODELS).map(([value, { label }]) => ({
+        label,
+        value,
+      })),
+      group: 'ai_cad',
+      tab: 'ai',
+      defaultValue: AI_CAD_DEFAULT_MODEL,
     },
 
     // ─── AI / SeeAPI ─────────────────────────────────────────────────

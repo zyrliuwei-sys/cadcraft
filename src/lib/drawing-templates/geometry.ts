@@ -91,7 +91,7 @@ export class Drawing {
       line(mark - tick, at - tick, mark + tick, at + tick);
     }
     line(from - tick, at, to + tick, at);
-    const label = String(to - from);
+    const label = String(+(to - from).toFixed(4));
     const start = (from + to) / 2 - label.length * size * 0.35;
     if (vertical) this.text(at - tick, start, size, label, 90, layer);
     else this.text(start, at + tick, size, label, 0, layer);

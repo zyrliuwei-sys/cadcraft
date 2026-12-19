@@ -144,6 +144,7 @@ API routes are thin server-route wrappers — they check auth, parse params, cal
 - Modules depend on `core/`, `config/`, `lib/`, and `drizzle-orm` — never on other modules' internals
 - Exception: `payment/service.ts` calls `credits/` and `subscriptions/` because payment success triggers credit granting and subscription creation. This is the ONE allowed cross-module dependency.
 - `ai-tasks/service.ts` calls `credits/` for consumption/revocation. This is the second.
+- `ai-cad/service.ts` (text to CAD in `/online`) calls `credits/` to hold, settle and refund credits. This is the third.
 - All other modules are fully independent.
 
 ## Key Patterns

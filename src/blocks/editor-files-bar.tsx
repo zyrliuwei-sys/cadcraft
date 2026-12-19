@@ -6,7 +6,6 @@ import {
   CloudUpload,
   FileText,
   FolderOpen,
-  History,
   LayoutGrid,
 } from 'lucide-react';
 
@@ -67,7 +66,7 @@ export function EditorFilesBar({
   return (
     <div
       className={cn(
-        'bg-muted/50 group-fullscreen/editor:max-w-none mx-auto flex w-full flex-wrap items-center gap-2 border-x border-t px-4 py-2 text-sm md:max-w-(--editor-fit-width) md:gap-x-5',
+        'bg-muted/50 group-fullscreen/editor:max-w-none mx-auto flex w-full flex-wrap items-center gap-2 border-x border-t px-4 py-2 text-sm md:max-w-(--editor-fit-width) md:gap-x-2',
         !onShowTemplates && 'max-md:hidden'
       )}
     >
@@ -81,26 +80,12 @@ export function EditorFilesBar({
           {m['cad.online.templates']()}
         </button>
       )}
-      {savedAt ? (
-        <span className="text-muted-foreground hidden items-center gap-1.5 md:flex">
-          <Check className="size-4" />
-          {m['cad.online.files_saved']({ time: clock(savedAt) })}
-        </span>
-      ) : (
-        !recent.length && (
-          <span className="text-muted-foreground hidden items-center gap-1.5 md:flex">
-            <Check className="size-4" />
-            {m['cad.online.files_autosave_on']()}
-          </span>
-        )
-      )}
-
       {recent.length > 0 && (
-        <div className="flex min-w-0 flex-wrap items-center gap-2 max-md:flex-1">
-          <span className="text-muted-foreground hidden items-center gap-1.5 md:flex">
-            <History className="size-4" />
-            {m['cad.online.files_recent']()}
-          </span>
+        <div
+          role="group"
+          aria-label={m['cad.online.files_recent']()}
+          className="flex min-w-0 flex-1 items-center gap-2"
+        >
           {recent.map((d, index) => (
             <button
               key={d.id}
@@ -110,14 +95,14 @@ export function EditorFilesBar({
               title={m['cad.online.files_open']()}
               className={cn(
                 chip,
-                'phone:h-11 min-w-0 max-md:max-w-full',
+                'phone:h-11 min-w-0 flex-1',
                 index > 0 && 'max-md:hidden',
                 opening === d.name && 'animate-pulse'
               )}
             >
               <FileText className="size-4 shrink-0" />
-              <span className="max-w-40 truncate font-medium">{d.name}</span>
-              <span className="text-muted-foreground max-md:hidden">
+              <span className="truncate font-medium">{d.name}</span>
+              <span className="text-muted-foreground ml-auto shrink-0 max-xl:hidden">
                 {ago(d.savedAt)}
               </span>
             </button>
@@ -125,26 +110,47 @@ export function EditorFilesBar({
         </div>
       )}
 
-      <div className="ml-auto hidden items-center gap-2 md:flex">
-        {pro && cloudFailed && !cloudSaving && (
-          <span className="text-destructive flex items-center gap-1.5 font-medium">
-            <CloudOff className="size-4" />
-            {m['cad.cloud.sync_failed']()}
-          </span>
+      {/* Its own line under the drawings, so those can fill the row. */}
+      <div
+        className={cn(
+          'hidden flex-1 items-center gap-2 md:flex',
+          recent.length > 0 && 'basis-full text-xs'
         )}
-        {pro && !cloudFailed && (cloudSaving || cloudSavedAt) && (
+      >
+        {savedAt ? (
           <span className="text-muted-foreground flex items-center gap-1.5">
-            <Cloud className="size-4" />
-            {cloudSaving
-              ? m['cad.cloud.syncing']()
-              : m['cad.cloud.synced']({ time: clock(cloudSavedAt!) })}
+            <Check className="size-4" />
+            {m['cad.online.files_saved']({ time: clock(savedAt) })}
           </span>
+        ) : (
+          !recent.length && (
+            <span className="text-muted-foreground flex items-center gap-1.5">
+              <Check className="size-4" />
+              {m['cad.online.files_autosave_on']()}
+            </span>
+          )
         )}
-        {!pro && (
-          <span className="text-muted-foreground">
-            {m['cad.cloud.local_hint']()}
-          </span>
-        )}
+        <div className="ml-auto flex items-center gap-2">
+          {pro && cloudFailed && !cloudSaving && (
+            <span className="text-destructive flex items-center gap-1.5 font-medium">
+              <CloudOff className="size-4" />
+              {m['cad.cloud.sync_failed']()}
+            </span>
+          )}
+          {pro && !cloudFailed && (cloudSaving || cloudSavedAt) && (
+            <span className="text-muted-foreground flex items-center gap-1.5">
+              <Cloud className="size-4" />
+              {cloudSaving
+                ? m['cad.cloud.syncing']()
+                : m['cad.cloud.synced']({ time: clock(cloudSavedAt!) })}
+            </span>
+          )}
+          {!pro && (
+            <span className="text-muted-foreground">
+              {m['cad.cloud.local_hint']()}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -176,7 +182,7 @@ export function CloudActions({
         <button
           type="button"
           onClick={onShowList}
-          className="hover:border-foreground phone:h-11 inline-flex h-9 items-center gap-2 border px-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm"
+          className="hover:border-foreground phone:h-11 inline-flex h-10 items-center gap-2 border px-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm"
         >
           <FolderOpen className="size-4" />
           {m['cad.cloud.title']()}
@@ -187,7 +193,7 @@ export function CloudActions({
         onClick={onSave}
         disabled={disabled || saving}
         aria-busy={saving}
-        className="bg-primary text-primary-foreground hover:bg-primary/85 phone:h-11 inline-flex h-9 items-center gap-2 px-2 text-xs font-semibold transition-colors active:translate-y-px disabled:cursor-wait disabled:opacity-60 sm:px-4 sm:text-sm"
+        className="bg-primary text-primary-foreground hover:bg-primary/85 phone:h-11 inline-flex h-10 items-center gap-2 px-2 text-xs font-semibold transition-colors active:translate-y-px disabled:cursor-wait disabled:opacity-60 sm:px-4 sm:text-sm"
       >
         <CloudUpload className="size-4" />
         {m['cad.cloud.save']()}

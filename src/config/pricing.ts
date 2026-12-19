@@ -55,6 +55,37 @@ export const pricingCatalog: Record<string, PricingProduct> = {
     credits: 0,
     plan: { name: 'Pro', interval: PaymentInterval.YEAR, intervalCount: 1 },
   },
+  // AI drawing credits: 100 credits = US$1 (src/config/ai-cad.ts).
+  cad_credits_500: {
+    productId: 'cad_credits_500',
+    productName: 'CADCraft AI credits',
+    planName: '500 AI credits',
+    description: '500 credits for AI drawings, no expiry',
+    type: PaymentType.ONE_TIME,
+    priceInCents: 499,
+    currency: 'usd',
+    credits: 500,
+  },
+  cad_credits_1500: {
+    productId: 'cad_credits_1500',
+    productName: 'CADCraft AI credits',
+    planName: '1,500 AI credits',
+    description: '1,500 credits for AI drawings, no expiry',
+    type: PaymentType.ONE_TIME,
+    priceInCents: 1299,
+    currency: 'usd',
+    credits: 1500,
+  },
+  cad_credits_4000: {
+    productId: 'cad_credits_4000',
+    productName: 'CADCraft AI credits',
+    planName: '4,000 AI credits',
+    description: '4,000 credits for AI drawings, no expiry',
+    type: PaymentType.ONE_TIME,
+    priceInCents: 2999,
+    currency: 'usd',
+    credits: 4000,
+  },
 };
 
 export function getPricingProduct(productId: string): PricingProduct | null {

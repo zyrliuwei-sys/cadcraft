@@ -66,6 +66,10 @@ async function GET({ request }: { request: Request }) {
     configs.email_verification_enabled === 'true' && emailConfigured
       ? 'true'
       : 'false';
+  result.ai_cad_enabled =
+    configs.ai_cad_enabled === 'true' && configs.evolink_api_key
+      ? 'true'
+      : 'false';
   return respData(result, noStore);
 }
 
