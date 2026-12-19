@@ -29,16 +29,7 @@ export type PricingProduct = {
   plan?: PricingPlanInfo;
 };
 
-/**
- * Hotel Lobby AI catalog. A duet video costs a fixed number of credits
- * (see ./hotel-lobby-pricing.ts — 440 at the default 8s reference video), and
- * every pack holds a whole number of videos.
- *
- * Pricing floor: no product may sell credits below $0.01 each, so every
- * video is sold at ≥ 7× its fal cost. That is why there are no discounted
- * yearly plans — check priceInCents / credits ≥ 0.01 before adding a product.
- * Keys MUST match what the pricing UI sends as product_id.
- */
+/** Keys MUST match what the pricing UI sends as product_id. */
 export const pricingCatalog: Record<string, PricingProduct> = {
   // CADCraft Online Pro: cloud drawings, no credits. First prices, set
   // 2026-10-20 for a mostly IT/IN/BR/DE audience — compare paid orders/day.
@@ -63,95 +54,6 @@ export const pricingCatalog: Record<string, PricingProduct> = {
     currency: 'usd',
     credits: 0,
     plan: { name: 'Pro', interval: PaymentInterval.YEAR, intervalCount: 1 },
-  },
-  pack_single: {
-    productId: 'pack_single',
-    productName: 'Single Video',
-    planName: 'Single Video',
-    description: 'Single Video',
-    type: PaymentType.ONE_TIME,
-    // $4.90 for one 8 s video (440 credits = duetCredits(8)). Added
-    // 2026-10-04 after no paid orders the day the floor moved to $9.90.
-    priceInCents: 490,
-    currency: 'usd',
-    credits: 440,
-  },
-  pack_starter: {
-    productId: 'pack_starter',
-    productName: 'Starter Pack',
-    planName: 'Starter Pack',
-    description: 'Starter Pack',
-    type: PaymentType.ONE_TIME,
-    // $9.90 for two 8 s videos (≈ 7× fal cost after PayPal fees); was
-    // $5 / 440 until 2026-10-03 — compare paid starter orders per day.
-    priceInCents: 990,
-    currency: 'usd',
-    credits: 880,
-  },
-  pack_standard: {
-    productId: 'pack_standard',
-    productName: 'Standard Pack',
-    planName: 'Standard Pack',
-    description: 'Standard Pack',
-    type: PaymentType.ONE_TIME,
-    priceInCents: 2300,
-    currency: 'usd',
-    credits: 2200,
-  },
-  pack_pro: {
-    productId: 'pack_pro',
-    productName: 'Pro Pack',
-    planName: 'Pro Pack',
-    description: 'Pro Pack',
-    type: PaymentType.ONE_TIME,
-    priceInCents: 4400,
-    currency: 'usd',
-    credits: 4400,
-  },
-  basic_monthly: {
-    productId: 'basic_monthly',
-    productName: 'Basic',
-    planName: 'Basic Monthly',
-    description: 'Basic Monthly',
-    type: PaymentType.SUBSCRIPTION,
-    priceInCents: 2300,
-    currency: 'usd',
-    credits: 2200,
-    plan: {
-      name: 'Basic',
-      interval: PaymentInterval.MONTH,
-      intervalCount: 1,
-    },
-  },
-  pro_monthly: {
-    productId: 'pro_monthly',
-    productName: 'Pro',
-    planName: 'Pro Monthly',
-    description: 'Pro Monthly',
-    type: PaymentType.SUBSCRIPTION,
-    priceInCents: 4400,
-    currency: 'usd',
-    credits: 4400,
-    plan: {
-      name: 'Pro',
-      interval: PaymentInterval.MONTH,
-      intervalCount: 1,
-    },
-  },
-  studio_monthly: {
-    productId: 'studio_monthly',
-    productName: 'Studio',
-    planName: 'Studio Monthly',
-    description: 'Studio Monthly',
-    type: PaymentType.SUBSCRIPTION,
-    priceInCents: 8800,
-    currency: 'usd',
-    credits: 8800,
-    plan: {
-      name: 'Studio',
-      interval: PaymentInterval.MONTH,
-      intervalCount: 1,
-    },
   },
 };
 
