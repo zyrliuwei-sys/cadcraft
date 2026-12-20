@@ -49,14 +49,15 @@ after(async () => {
 });
 
 const { db } = await import('@/core/db');
-const { aiTask, credit } = await import('@/config/db/schema');
+const { aiTask, credit, user } = await import('@/config/db/schema');
 const { consume, getBalance, grant, revoke, settle } =
   await import('@/modules/credits/service');
-const { AiCadError, generate, getState } =
+const { AiCadError, claimGuestDrawings, generate, getGuestState, getState } =
   await import('@/modules/ai-cad/service');
 const {
   AI_CAD_DAILY_LIMIT,
   AI_CAD_FREE_DRAWINGS,
+  AI_CAD_GUEST,
   AI_CAD_MARKUP,
   AI_CAD_PACKS,
   AI_CAD_RECOMMENDED_PACK,
@@ -67,7 +68,7 @@ const { getPricingProduct } = await import('@/config/pricing');
 const { aiCadSpecSchema, specToDrawing, specToFile } =
   await import('@/lib/ai-cad/spec');
 
-for (const table of [credit, aiTask]) {
+for (const table of [credit, aiTask, user]) {
   const { name } = getTableConfig(table as any);
   const columns = Object.values(getTableColumns(table as any)).map(
     (c: any) =>
@@ -388,6 +389,112 @@ test('a lost request is refunded', async () => {
       createdAt: new Date(Date.now() - 10 * 60_000),
     });
   assert.equal((await getState(userId)).balance, 100);
+});
+
+const visitor = (network: string = randomUUID()) => ({
+  id: randomUUID(),
+  network,
+});
+const guestRequest = (guest: ReturnType<typeof visitor>) => ({
+  ...request(''),
+  userId: undefined,
+  guest,
+});
+
+test('a visitor draws once, and the drawing moves to their account', async () => {
+  const guest = visitor();
+  const call = reply(spec);
+  assert.equal((await getGuestState(guest)).freeNow, true);
+  // Questions don't use it up.
+  await generate(guestRequest(guest), reply(null, 'Which size?') as any);
+  const params = guestRequest(guest);
+  const first = await generate(params, call as any);
+  assert.equal(first.drawing?.title, 'Base plate');
+  assert.equal((await generate(params, call as any)).id, first.id);
+  await assert.rejects(
+    generate(guestRequest(guest), call as any),
+    code('sign_in')
+  );
+  assert.equal(call.calls, 1);
+  const state = await getGuestState(guest);
+  assert.equal(state.freeNow, false);
+  assert.equal(state.items.filter((i) => i.drawing).length, 1);
+
+  const userId = randomUUID();
+  await claimGuestDrawings(userId, guest.id);
+  const account = await getState(userId);
+  assert.ok(account.items.some((i) => i.id === first.id));
+  assert.equal(account.freeLeft, AI_CAD_FREE_DRAWINGS - 1);
+  // It can be changed there, and signing out gives no second one.
+  await generate({ ...request(userId), parentId: first.id }, call as any);
+  assert.equal((await getGuestState(guest)).freeNow, false);
+  assert.equal((await getGuestState(guest)).items.length, 0);
+});
+
+test('visitors see and change nothing of each other', async () => {
+  const guest = visitor();
+  const params = guestRequest(guest);
+  const first = await generate(params, reply(spec) as any);
+  const other = visitor();
+  assert.equal((await getGuestState(other)).items.length, 0);
+  await assert.rejects(
+    generate({ ...guestRequest(other), id: first.id }, reply(spec) as any),
+    code('not_found')
+  );
+  await assert.rejects(
+    generate(
+      { ...guestRequest(guest), parentId: first.id },
+      reply(spec) as any
+    ),
+    code('sign_in')
+  );
+  await assert.rejects(
+    generate({ ...request(''), userId: undefined }, reply(spec) as any),
+    code('sign_in')
+  );
+});
+
+test('new cookies and simultaneous requests stay within the network limit', async () => {
+  const network = randomUUID();
+  const call = reply(spec);
+  const results = await Promise.allSettled(
+    Array.from({ length: 20 }, () =>
+      generate(guestRequest(visitor(network)), call as any)
+    )
+  );
+  const made = results.filter((r) => r.status === 'fulfilled').length;
+  assert.ok(made <= AI_CAD_GUEST.networkAttempts, String(made));
+  assert.equal(call.calls, made);
+  const guest = visitor();
+  await Promise.allSettled(
+    Array.from({ length: 5 }, () => generate(guestRequest(guest), call as any))
+  );
+  assert.ok((await getGuestState(guest)).items.length <= 1);
+});
+
+test('visitors stop at their own budget, accounts go on', async () => {
+  await db()
+    .insert(aiTask)
+    .values({
+      id: randomUUID(),
+      userId: randomUUID(),
+      mediaType: 'cad',
+      provider: 'evolink',
+      model: 'x',
+      prompt: 'x',
+      status: 'success',
+      scene: 'free',
+      taskId: randomUUID(),
+      taskInfo: 'x',
+      options: JSON.stringify({ costMicros: AI_CAD_GUEST.dailyUsd * 1e6 }),
+      createdAt: new Date(),
+    });
+  await assert.rejects(
+    generate(guestRequest(visitor()), reply(spec) as any),
+    code('sign_in')
+  );
+  const account = await generate(request(randomUUID()), reply(spec) as any);
+  assert.ok(account.drawing);
 });
 
 test('free users share a daily budget that credits are outside of', async () => {

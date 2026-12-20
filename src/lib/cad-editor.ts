@@ -64,6 +64,38 @@ const INSERT_SNAPSHOT_TIMEOUT = 15_000;
 const FIRST_SNAPSHOT_TIMEOUT = 2500;
 /** How long a snapshot export that missed its timeout is still expected. */
 const LATE_EXPORT_WINDOW = 10_000;
+/**
+ * Wait until the page is on screen. In a background tab the browser stops
+ * drawing frames and slows timers to one a minute, so the editor can't react.
+ */
+export function whenVisible(signal?: AbortSignal) {
+  if (document.visibilityState !== 'hidden' || signal?.aborted)
+    return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      if (document.visibilityState === 'hidden' && !signal?.aborted) return;
+      document.removeEventListener('visibilitychange', done);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    };
+    document.addEventListener('visibilitychange', done);
+    signal?.addEventListener('abort', done);
+  });
+}
+
+/** A time limit that starts over when the page comes back on screen. */
+function visibleLimit(ms: number) {
+  let end = Date.now() + ms;
+  const restart = () => {
+    end = Date.now() + ms;
+  };
+  document.addEventListener('visibilitychange', restart);
+  return {
+    left: () => document.visibilityState === 'hidden' || Date.now() < end,
+    stop: () => document.removeEventListener('visibilitychange', restart),
+  };
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** $EXTMIN/$EXTMAX from a DXF header, or null for an empty drawing. */
@@ -312,7 +344,12 @@ export function attachEditor(
             () => {
               if (pendingSave === resolve) {
                 pendingSave = null;
-                lateExportUntil = Date.now() + LATE_EXPORT_WINDOW;
+                // In the background the export only runs once the user is back.
+                lateExportUntil = Infinity;
+                void whenVisible().then(() => {
+                  if (lateExportUntil === Infinity)
+                    lateExportUntil = Date.now() + LATE_EXPORT_WINDOW;
+                });
                 resolve(null);
               }
             },
@@ -335,14 +372,16 @@ export function attachEditor(
         // The editor can drop a shortcut that follows a focus change, so
         // press Ctrl+O until it asks for the file. Then stop waiting: don't
         // leave a stale file for the user's next Open click.
-        const giveUp = Date.now() + (largeDrawing ? 30_000 : SAVE_TIMEOUT);
+        const limit = visibleLimit(largeDrawing ? 30_000 : SAVE_TIMEOUT);
         void (async () => {
-          while (pendingOpen === file && Date.now() < giveUp) {
+          while (pendingOpen === file && limit.left()) {
+            await whenVisible();
             await settle();
-            if (pendingOpen !== file) return;
+            if (pendingOpen !== file) break;
             press('o', 79);
             await sleep(OPEN_RETRY);
           }
+          limit.stop();
           if (pendingOpen === file) pendingOpen = null;
         })();
         return true;
@@ -352,9 +391,10 @@ export function attachEditor(
         // to export under the imported name, proving the editor decoded it.
         // The canvas keeps the focus meanwhile, or the export shortcut is
         // dropped as well.
+        const limit = visibleLimit(largeDrawing ? 90_000 : 10_000);
         try {
-          const deadline = Date.now() + (largeDrawing ? 90_000 : 10_000);
-          while (!signal.aborted && !crashed && Date.now() < deadline) {
+          while (!signal.aborted && !crashed && limit.left()) {
+            await whenVisible(signal);
             await sleep(largeDrawing ? 1_000 : 250);
             if (signal.aborted || crashed) return null;
             if (pendingOpen) continue;
@@ -363,6 +403,7 @@ export function attachEditor(
           }
           return null;
         } finally {
+          limit.stop();
           // Hand focus back, unless the user has moved it.
           const host = frame.ownerDocument;
           if (focusBeforeOpen !== host.body && host.activeElement === frame)

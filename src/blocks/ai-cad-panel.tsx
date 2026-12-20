@@ -145,6 +145,7 @@ const writeDraft = (draft: Draft | null) => {
 
 const errorText = (code: string) =>
   ({
+    sign_in: m['cad.ai.error_sign_in'](),
     no_credits: m['cad.ai.error_no_credits'](),
     busy: m['cad.ai.error_busy'](),
     daily_limit: m['cad.ai.error_daily_limit'](),
@@ -152,6 +153,16 @@ const errorText = (code: string) =>
     not_found: m['cad.ai.error_not_found'](),
     connection: m['cad.ai.error_connection'](),
   })[code] ?? m['cad.ai.error_failed']();
+
+/** Same-origin download, for when the editor can't show the drawing. */
+function download(file: File) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 /**
  * Sits on top of the editor. Describe a drawing, get an editable DXF in a new
@@ -193,6 +204,7 @@ export function AiCadPanel({
   const [paywallReason, setPaywallReason] = useState<Paywall>('button');
   const [question, setQuestion] = useState('');
   const [error, setError] = useState('');
+  const [openFailed, setOpenFailed] = useState(false);
   const returnPath = `${pageLanguagePath('/online', getLocale())}?ai=1`;
   const { checkout, modal, busy } = useCheckout({
     backTo: pageLanguagePath('/pricing', getLocale()),
@@ -221,7 +233,7 @@ export function AiCadPanel({
   const state = useQuery({
     queryKey,
     queryFn: () => apiGet<State>('/api/ai/cad'),
-    enabled: signedIn,
+    enabled: !sessionPending,
     // A drawing started before a reload or a lost connection still arrives.
     refetchInterval: (q) =>
       q.state.data?.items.some((i) => i.status === 'pending') ? 5_000 : false,
@@ -233,7 +245,9 @@ export function AiCadPanel({
     setParent({ ...item, drawing: spec.data });
     setShowAssumptions(false);
     setError('');
+    setOpenFailed(false);
     if (!(await onOpenFile(specToFile(spec.data, item.id)))) {
+      setOpenFailed(true);
       setError(m['cad.ai.error_open']());
       onAttention();
       return;
@@ -272,7 +286,7 @@ export function AiCadPanel({
       units: Units;
       parentId?: string;
     }) => apiPost<Item>('/api/ai/cad', vars),
-    onSuccess: async (item, vars) => {
+    onSuccess: (item, vars) => {
       if (item.question) {
         // Keep the request, so the answer only has to be added to it.
         setQuestion(item.question);
@@ -286,11 +300,13 @@ export function AiCadPanel({
       track('ai_cad_success', {
         credits: item.credits,
         free: item.credits ? 0 : 1,
+        guest: signedIn ? 0 : 1,
         shapes: item.drawing.shapes.length,
       });
       setPrompt('');
       writeDraft(null);
-      await openItem(item);
+      // Not awaited: the drawing is done, even if the editor takes a while.
+      void openItem(item);
     },
     onError: (e) => {
       const code = e instanceof ApiError ? e.message : 'connection';
@@ -304,18 +320,26 @@ export function AiCadPanel({
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['ai-cad'] }),
   });
 
+  // One drawing without an account; the server has the last word.
+  const guest = !signedIn && !sessionPending;
+  const guestFree = !state.data || state.data.freeNow;
+  const needsSignIn = guest && (!!parent || !guestFree);
+  const signIn = () => {
+    writeDraft({ prompt: prompt.trim(), units, parentId: parent?.id });
+    track('ai_cad_sign_in', { drawn: drawn.length ? 1 : 0 });
+    router.push(`/sign-in?callbackUrl=${encodeURIComponent(returnPath)}`);
+  };
   const submit = () => {
     const text = prompt.trim();
     if (text.length < 3 || generate.isPending || sessionPending) return;
-    if (!signedIn) {
-      writeDraft({ prompt: text, units });
-      track('ai_cad_sign_in');
-      router.push(`/sign-in?callbackUrl=${encodeURIComponent(returnPath)}`);
-      return;
-    }
+    if (needsSignIn) return signIn();
     setError('');
     setQuestion('');
-    track('ai_cad_generate', { units, edit: parent ? 1 : 0 });
+    track('ai_cad_generate', {
+      units,
+      edit: parent ? 1 : 0,
+      guest: guest ? 1 : 0,
+    });
     generate.mutate({
       id: crypto.randomUUID(),
       prompt: text,
@@ -324,7 +348,8 @@ export function AiCadPanel({
     });
   };
 
-  const balance = state.data?.balance;
+  // Visitors have no balance to show.
+  const balance = signedIn ? state.data?.balance : undefined;
   const items = state.data?.items.filter((i) => !i.question) ?? [];
   const drawn = items.filter((i) => i.drawing);
   const pending =
@@ -449,21 +474,29 @@ export function AiCadPanel({
       )}
       {pending
         ? m['cad.ai.drawing']()
-        : signedIn || sessionPending
+        : needsSignIn
           ? parent
+            ? m['cad.ai.sign_in_change']()
+            : m['cad.ai.sign_in']()
+          : parent
             ? m['cad.ai.apply']()
-            : m['cad.ai.generate']()
-          : m['cad.ai.sign_in']()}
+            : m['cad.ai.generate']()}
     </button>
   );
-  const freeOffer = !signedIn && !sessionPending && (
+  const freeOffer = guest && (
     <span className="text-muted-foreground text-[13px]">
-      {m['cad.ai.free_offer']({ count: AI_CAD_FREE_DRAWINGS })}
+      {parent || drawn.length
+        ? m['cad.ai.guest_used']({ count: AI_CAD_FREE_DRAWINGS - 1 })
+        : guestFree
+          ? m['cad.ai.guest_offer']()
+          : m['cad.ai.free_offer']({ count: AI_CAD_FREE_DRAWINGS })}
     </span>
   );
+  const notice = guest ? m['cad.ai.notice_guest']() : m['cad.ai.notice']();
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (prompt.trim().length < 3) input.current?.focus();
+    if (needsSignIn && parent) signIn();
+    else if (prompt.trim().length < 3) input.current?.focus();
     else if (low && !freeLeft)
       showPaywall(balance ? 'no_credits' : 'free_used');
     else submit();
@@ -510,6 +543,27 @@ export function AiCadPanel({
               >
                 {m['cad.ai.start_new']()}
               </button>
+              {openFailed && (
+                <button
+                  type="button"
+                  className={link}
+                  onClick={() => void openItem(parent)}
+                >
+                  {m['cad.cloud.retry']()}
+                </button>
+              )}
+              {(openFailed || editorStarting) && (
+                <button
+                  type="button"
+                  className={link}
+                  onClick={() => {
+                    track('ai_cad_download');
+                    download(specToFile(parent.drawing!, parent.id));
+                  }}
+                >
+                  {m['cad.ai.download']()}
+                </button>
+              )}
               {balance !== undefined && (
                 <button
                   type="button"
@@ -544,9 +598,11 @@ export function AiCadPanel({
             />
             {go}
           </form>
-          <div className="flex flex-col items-end text-[13px] leading-snug max-md:hidden">
-            {credits}
-          </div>
+          {credits && (
+            <div className="flex flex-col items-end text-[13px] leading-snug max-md:hidden">
+              {credits}
+            </div>
+          )}
           {close}
         </div>
       ) : (
@@ -605,13 +661,14 @@ export function AiCadPanel({
                 ))}
               </div>
               <p className="text-muted-foreground min-w-0 flex-1 text-[13px] leading-snug max-md:hidden">
-                {m['cad.ai.notice']()}
+                {notice}
               </p>
               <div className="flex max-md:flex-1 max-md:*:flex-1">{go}</div>
             </div>
           </form>
         )}
 
+        {parent && freeOffer && <p>{freeOffer}</p>}
         {question && (
           <p role="status" className="bg-signal-soft px-3 py-2 font-medium">
             {question}
@@ -651,7 +708,7 @@ export function AiCadPanel({
         )}
         {!parent && (
           <div className="text-muted-foreground space-y-1 text-[13px] leading-snug md:hidden">
-            <p>{m['cad.ai.notice']()}</p>
+            <p>{notice}</p>
             {freeOffer && <p>{freeOffer}</p>}
           </div>
         )}

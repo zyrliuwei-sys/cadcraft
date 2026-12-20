@@ -7,6 +7,7 @@ import {
   attachEditor,
   fileExt,
   isEmptyDxf,
+  whenVisible,
   type EditorBridge,
   type InsertSource,
 } from '@/lib/cad-editor';
@@ -386,6 +387,10 @@ export function useEditorFiles(
           await new Promise((r) => setTimeout(r, 250));
         }
         if (!b?.ready()) throw new DrawingImportError('not_ready');
+        // An AI drawing or a large DWG can finish while another tab is open.
+        await whenVisible(controller.signal);
+        if (controller.signal.aborted)
+          throw new DrawingImportError('cancelled');
         const confirmed = b.open(drawing)
           ? await b.confirmOpen(drawing.name, controller.signal)
           : null;
@@ -522,7 +527,8 @@ export function useEditorFiles(
         }
         if (elapsed >= READY_GIVE_UP) {
           track('online_editor_failed', { ...detail, reason: 'timeout' });
-          setEditorError('timeout');
+          // Downloaded but never started is the graphics, not the network.
+          setEditorError(load?.stage === 'started' ? 'init' : 'timeout');
           stop();
         }
       };

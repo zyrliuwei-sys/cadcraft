@@ -46,6 +46,20 @@ export const AI_CAD_MIN_BALANCE = 20;
 export const AI_CAD_FREE_DRAWINGS = 2;
 /** Model spend per UTC day on free drawings, all users together. */
 export const AI_CAD_FREE_DAILY_USD = 5;
+/**
+ * One drawing before signing in. It moves to the account at sign-in and counts
+ * as one of its free drawings. Attempts include failures and questions, per
+ * UTC day. Guests' spend also counts towards AI_CAD_FREE_DAILY_USD, and stays
+ * below it so that they can't use up what accounts get.
+ */
+export const AI_CAD_GUEST = {
+  attempts: 3,
+  /** One IP address, which an office or a mobile network can share. */
+  networkAttempts: 6,
+  dailyUsd: 3,
+  /** Drawings never claimed by an account are deleted after this. */
+  keepDays: 30,
+};
 /** Credit packs in src/config/pricing.ts, in the order they are shown. */
 export const AI_CAD_PACKS = [
   'cad_credits_500',

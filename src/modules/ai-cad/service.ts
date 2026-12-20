@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, lt, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, lt, or } from 'drizzle-orm';
 
 import {
   EvolinkError,
@@ -10,6 +10,7 @@ import {
   AI_CAD_DAILY_LIMIT,
   AI_CAD_FREE_DAILY_USD,
   AI_CAD_FREE_DRAWINGS,
+  AI_CAD_GUEST,
   AI_CAD_MAX_TOKENS,
   AI_CAD_MIN_BALANCE,
   aiCadCostMicros,
@@ -17,7 +18,7 @@ import {
   aiCadMaxCostMicros,
   aiCadModel,
 } from '@/config/ai-cad';
-import { aiTask } from '@/config/db/schema';
+import { aiTask, user } from '@/config/db/schema';
 import { consume, getBalance, revoke, settle } from '@/modules/credits/service';
 import {
   AI_CAD_REPLY_FORMAT,
@@ -37,9 +38,25 @@ const SCENE = { paid: 'paid', free: 'free', freeDrawing: 'free_drawing' };
 const CALL_TIMEOUT = 240_000;
 /** A task still pending after this lost its request: refund and close it. */
 const STALE_AFTER = 5 * 60_000;
+const DAY = 86_400_000;
+
+/**
+ * Drawings made before signing in belong to this one account, which nobody can
+ * sign in to. Their task_id holds the visitor's cookie and task_info a keyed
+ * hash of the IP address; both stay when the drawing moves to a real account.
+ */
+const GUEST_USER = 'ai-cad-guest';
+
+export type Guest = {
+  /** Random id from an HttpOnly cookie. */
+  id: string;
+  /** Keyed hash of the IP address. */
+  network: string;
+};
 
 /** Codes the editor panel translates; nothing from the provider leaks out. */
 export type AiCadErrorCode =
+  | 'sign_in'
   | 'no_credits'
   | 'busy'
   | 'daily_limit'
@@ -119,16 +136,21 @@ function toResult(row: TaskRow): AiCadResult {
   };
 }
 
-const ownTasks = (userId: string) =>
-  and(eq(aiTask.userId, userId), eq(aiTask.mediaType, MEDIA_TYPE));
+/** `guestId` narrows the shared guest account down to one visitor. */
+const ownTasks = (userId: string, guestId?: string) =>
+  and(
+    eq(aiTask.userId, userId),
+    eq(aiTask.mediaType, MEDIA_TYPE),
+    guestId === undefined ? undefined : eq(aiTask.taskId, guestId)
+  );
 
-async function closeStale(userId: string) {
+async function closeStale(userId: string, guestId?: string) {
   const rows: TaskRow[] = await db()
     .select()
     .from(aiTask)
     .where(
       and(
-        ownTasks(userId),
+        ownTasks(userId, guestId),
         eq(aiTask.status, 'pending'),
         lt(aiTask.createdAt, new Date(Date.now() - STALE_AFTER))
       )
@@ -213,6 +235,106 @@ async function allowance(userId: string, maxCost: number, exceptId?: string) {
   return { ...used, attempts, blocked };
 }
 
+const startOfDay = () => new Date().setUTCHours(0, 0, 0, 0);
+
+/** Why this visitor can't draw (any more) without an account, or null. */
+async function guestBlocked(
+  guest: Guest,
+  maxCost: number,
+  /** The visitor's own stored task: its cost is already in the totals. */
+  ownId?: string
+): Promise<AiCadErrorCode | null> {
+  const today = startOfDay();
+  const [rows, spent] = await Promise.all([
+    // Also the drawings that have moved to an account since.
+    db()
+      .select({
+        id: aiTask.id,
+        status: aiTask.status,
+        scene: aiTask.scene,
+        guestId: aiTask.taskId,
+        network: aiTask.taskInfo,
+        options: aiTask.options,
+        createdAt: aiTask.createdAt,
+      })
+      .from(aiTask)
+      .where(
+        and(
+          eq(aiTask.mediaType, MEDIA_TYPE),
+          isNotNull(aiTask.taskId),
+          gte(aiTask.createdAt, new Date(today - AI_CAD_GUEST.keepDays * DAY))
+        )
+      )
+      .limit(10_000) as Promise<
+      {
+        id: string;
+        status: string;
+        scene: string;
+        guestId: string;
+        network: string | null;
+        options: string | null;
+        createdAt: Date;
+      }[]
+    >,
+    freeSpend(new Date(today)),
+  ]);
+  const others = rows.filter((r) => r.id !== ownId);
+  const mine = others.filter((r) => r.guestId === guest.id);
+  if (mine.some((r) => r.status === 'pending')) return 'busy';
+  const recent = others.filter((r) => new Date(r.createdAt).getTime() >= today);
+  const guestSpend = recent.reduce(
+    (t, r) => t + (safeParse(r.options)?.costMicros ?? 0),
+    maxCost
+  );
+  const used =
+    mine.some((r) => r.scene === SCENE.freeDrawing) ||
+    recent.filter((r) => r.guestId === guest.id).length >=
+      AI_CAD_GUEST.attempts ||
+    recent.filter((r) => r.network === guest.network).length >=
+      AI_CAD_GUEST.networkAttempts ||
+    guestSpend > AI_CAD_GUEST.dailyUsd * 1e6 ||
+    spent + (ownId ? 0 : maxCost) > AI_CAD_FREE_DAILY_USD * 1e6;
+  return used ? 'sign_in' : null;
+}
+
+/** The same state as for an account, for a visitor without one. */
+export async function getGuestState(
+  guest: Guest,
+  configs: Record<string, string> = {}
+) {
+  await closeStale(GUEST_USER, guest.id);
+  const maxCost = aiCadMaxCostMicros(aiCadModel(configs.ai_cad_model));
+  const [blocked, rows] = await Promise.all([
+    guestBlocked(guest, maxCost),
+    recentTasks(GUEST_USER, guest.id),
+  ]);
+  const free = blocked !== 'sign_in';
+  return { balance: 0, freeLeft: free ? 1 : 0, freeNow: free, items: rows };
+}
+
+/** Moves what a visitor drew before signing in to their account. */
+export async function claimGuestDrawings(userId: string, guestId: string) {
+  await db()
+    .update(aiTask)
+    .set({ userId })
+    .where(ownTasks(GUEST_USER, guestId));
+}
+
+async function recentTasks(userId: string, guestId?: string) {
+  const rows: TaskRow[] = await db()
+    .select()
+    .from(aiTask)
+    .where(
+      and(
+        ownTasks(userId, guestId),
+        inArray(aiTask.status, ['success', 'pending'])
+      )
+    )
+    .orderBy(desc(aiTask.createdAt))
+    .limit(10);
+  return rows.map(toResult);
+}
+
 /** Free drawings left, balance and recent drawings for the panel. */
 export async function getState(
   userId: string,
@@ -220,32 +342,29 @@ export async function getState(
 ) {
   await closeStale(userId);
   const maxCost = aiCadMaxCostMicros(aiCadModel(configs.ai_cad_model));
-  const [allowed, balance, rows] = await Promise.all([
+  const [allowed, balance, items] = await Promise.all([
     allowance(userId, maxCost),
     getBalance(userId),
-    db()
-      .select()
-      .from(aiTask)
-      .where(
-        and(ownTasks(userId), inArray(aiTask.status, ['success', 'pending']))
-      )
-      .orderBy(desc(aiTask.createdAt))
-      .limit(10),
+    recentTasks(userId),
   ]);
   return {
     balance,
     freeLeft: allowed.freeLeft,
     /** False when today's free limits are reached: credits are used instead. */
     freeNow: !allowed.blocked,
-    items: (rows as TaskRow[]).map(toResult),
+    items,
   };
 }
 
-async function ownTask(userId: string, id: string): Promise<TaskRow | null> {
+async function ownTask(
+  userId: string,
+  id: string,
+  guestId?: string
+): Promise<TaskRow | null> {
   const [row] = await db()
     .select()
     .from(aiTask)
-    .where(and(ownTasks(userId), eq(aiTask.id, id)))
+    .where(and(ownTasks(userId, guestId), eq(aiTask.id, id)))
     .limit(1);
   return row ?? null;
 }
@@ -253,7 +372,9 @@ async function ownTask(userId: string, id: string): Promise<TaskRow | null> {
 export type GenerateParams = {
   /** Chosen by the browser, so a repeated request cannot charge twice. */
   id: string;
-  userId: string;
+  /** An account, or else a visitor who hasn't signed in. */
+  userId?: string;
+  guest?: Guest;
   userEmail?: string;
   prompt: string;
   units: 'mm' | 'in';
@@ -265,11 +386,16 @@ export async function generate(
   params: GenerateParams,
   call: typeof evolinkJson = evolinkJson
 ): Promise<AiCadResult> {
-  const { id, userId, userEmail, prompt, units, parentId, configs } = params;
+  const { id, userEmail, prompt, units, parentId, configs } = params;
+  const guest = params.userId ? undefined : params.guest;
+  if (!params.userId && !guest) throw new AiCadError('sign_in');
+  const userId = params.userId ?? GUEST_USER;
 
-  const existing = await ownTask(userId, id);
+  const existing = await ownTask(userId, id, guest?.id);
   if (existing) return toResult(existing);
 
+  // Changing a drawing takes an account.
+  if (guest && parentId) throw new AiCadError('sign_in');
   let previous: AiCadSpec | null = null;
   if (parentId) {
     const parent = await ownTask(userId, parentId);
@@ -280,22 +406,29 @@ export async function generate(
     previous = spec.data;
   }
 
-  await closeStale(userId);
+  await closeStale(userId, guest?.id);
 
   const model = aiCadModel(configs.ai_cad_model);
   const maxCost = aiCadMaxCostMicros(model);
   const maxCredits = aiCadCredits(maxCost);
-  const allowed = await allowance(userId, maxCost, id);
-  if (allowed.busy) throw new AiCadError('busy');
-  // Free drawings first, then credits.
-  const free = !allowed.blocked;
+  let free = true;
   let balance = 0;
-  if (allowed.blocked) {
-    balance = await getBalance(userId);
-    if (balance < Math.min(AI_CAD_MIN_BALANCE, maxCredits))
-      throw new AiCadError(allowed.blocked);
-    if (allowed.attempts >= AI_CAD_DAILY_LIMIT.paid)
-      throw new AiCadError('daily_limit');
+  if (guest) {
+    const blocked = await guestBlocked(guest, maxCost);
+    if (blocked) throw new AiCadError(blocked);
+    await prepareGuestAccount();
+  } else {
+    const allowed = await allowance(userId, maxCost, id);
+    if (allowed.busy) throw new AiCadError('busy');
+    // Free drawings first, then credits.
+    free = !allowed.blocked;
+    if (allowed.blocked) {
+      balance = await getBalance(userId);
+      if (balance < Math.min(AI_CAD_MIN_BALANCE, maxCredits))
+        throw new AiCadError(allowed.blocked);
+      if (allowed.attempts >= AI_CAD_DAILY_LIMIT.paid)
+        throw new AiCadError('daily_limit');
+    }
   }
 
   // The primary key makes the id a lock: a duplicate request stops here.
@@ -311,24 +444,29 @@ export async function generate(
       status: 'pending',
       scene: free ? SCENE.free : SCENE.paid,
       options: JSON.stringify({ costMicros: maxCost }),
+      taskId: guest?.id,
+      taskInfo: guest?.network,
       createdAt: new Date(),
     })
     .onConflictDoNothing()
     .returning({ id: aiTask.id });
   if (!inserted.length) {
-    const row = await ownTask(userId, id);
+    const row = await ownTask(userId, id, guest?.id);
     if (!row) throw new AiCadError('not_found');
     return toResult(row);
   }
 
   // Look again now that this task is stored: two requests sent at the same
   // moment both passed the checks above, and only one drawing may run.
-  const now = await usage(userId, id);
-  if (now.busy || (free && !now.freeLeft)) {
-    await db()
-      .delete(aiTask)
-      .where(and(eq(aiTask.id, id), eq(aiTask.userId, userId)));
-    throw new AiCadError(now.busy ? 'busy' : 'no_credits');
+  let late: AiCadErrorCode | null;
+  if (guest) late = await guestBlocked(guest, maxCost, id);
+  else {
+    const now = await usage(userId, id);
+    late = now.busy ? 'busy' : free && !now.freeLeft ? 'no_credits' : null;
+  }
+  if (late) {
+    await db().delete(aiTask).where(eq(aiTask.id, id));
+    throw new AiCadError(late);
   }
 
   // Hold the most this can cost (or all that is left), then settle.
@@ -412,6 +550,27 @@ export async function generate(
     console.error('[ai-cad] generation failed', id, model, error);
     throw new AiCadError('failed');
   }
+}
+
+/** The account guest drawings hang on, minus the ones past their time. */
+async function prepareGuestAccount() {
+  await db()
+    .insert(user)
+    .values({
+      id: GUEST_USER,
+      name: 'AI drawing visitors',
+      // Reserved domain: no sign-in or password reset can ever reach it.
+      email: `${GUEST_USER}@guest.invalid`,
+    })
+    .onConflictDoNothing();
+  await db()
+    .delete(aiTask)
+    .where(
+      and(
+        ownTasks(GUEST_USER),
+        lt(aiTask.createdAt, new Date(Date.now() - AI_CAD_GUEST.keepDays * DAY))
+      )
+    );
 }
 
 function request(prompt: string, units: string, previous: AiCadSpec | null) {
