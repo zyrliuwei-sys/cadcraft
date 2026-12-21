@@ -196,6 +196,13 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
                 — the detailed guide to pen weights, plot styles, fonts, layouts
                 and CLI batch conversion.
               </p>
+              <p>
+                <Link href="/tutorials/plot-to-pdf" className={linkStyle}>
+                  Plot a CADCraft drawing to PDF
+                </Link>{' '}
+                — a step-by-step lesson on plot area, paper size, scale and
+                lineweights.
+              </p>
             </DocSection>
           )
         )}
