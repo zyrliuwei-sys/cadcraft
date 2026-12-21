@@ -13,7 +13,11 @@ import { Loader2, Sparkles, X } from 'lucide-react';
 
 import { useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
-import { AI_CAD_MIN_BALANCE, AI_CAD_PROMPT_MAX } from '@/config/ai-cad';
+import {
+  AI_CAD_FREE_DRAWINGS,
+  AI_CAD_MIN_BALANCE,
+  AI_CAD_PROMPT_MAX,
+} from '@/config/ai-cad';
 import {
   aiCadSpecSchema,
   specToDrawing,
@@ -308,8 +312,7 @@ export function AiCadPanel({
       const code = e instanceof ApiError ? e.message : 'connection';
       track('ai_cad_error', { code });
       setError(errorText(code));
-      if (code === 'no_credits')
-        showPaywall(balance ? 'no_credits' : 'free_used');
+      if (code === 'no_credits') showPaywall(emptyPaywall);
       if (code === 'free_budget') showPaywall('free_budget');
       onAttention();
     },
@@ -355,6 +358,12 @@ export function AiCadPanel({
   // Free drawings go first. When today's free limits are reached, credits
   // are used if there are any.
   const usingFree = freeLeft > 0 && (!!state.data?.freeNow || low);
+  // Out of credits: after the free drawing, or before any when there is none.
+  const emptyPaywall: Paywall = balance
+    ? 'no_credits'
+    : AI_CAD_FREE_DRAWINGS
+      ? 'free_used'
+      : 'button';
   const examples = [
     {
       name: m['cad.online.template_plate'](),
@@ -485,7 +494,9 @@ export function AiCadPanel({
         ? m['cad.ai.guest_used']()
         : guestFree
           ? m['cad.ai.guest_offer']()
-          : m['cad.ai.free_offer']()}
+          : AI_CAD_FREE_DRAWINGS
+            ? m['cad.ai.free_offer']()
+            : m['cad.ai.paid_offer']()}
     </span>
   );
   const notice = guest ? m['cad.ai.notice_guest']() : m['cad.ai.notice']();
@@ -493,8 +504,7 @@ export function AiCadPanel({
     event.preventDefault();
     if (needsSignIn && parent) signIn();
     else if (prompt.trim().length < 3) input.current?.focus();
-    else if (low && !freeLeft)
-      showPaywall(balance ? 'no_credits' : 'free_used');
+    else if (low && !freeLeft) showPaywall(emptyPaywall);
     else submit();
   };
 

@@ -251,6 +251,8 @@ async function guestBlocked(
   /** The visitor's own stored task: its cost is already in the totals. */
   ownId?: string
 ): Promise<AiCadErrorCode | null> {
+  // Without free drawings, drawing takes an account with credits.
+  if (!AI_CAD_FREE_DRAWINGS) return 'sign_in';
   const today = startOfDay();
   const [rows, spent] = await Promise.all([
     // Also the drawings that have moved to an account since.

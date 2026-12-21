@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { useRouter } from '@/core/i18n/navigation';
+import { AI_CAD_FREE_DRAWINGS } from '@/config/ai-cad';
 import { localUsdFormatter } from '@/config/cadcraft-pricing';
 import { pricingCatalog } from '@/config/pricing';
 import { ctaPrimary } from '@/lib/cta';
@@ -186,7 +187,9 @@ export function CadPricingPage() {
             <p className="text-muted-foreground mt-3 max-w-2xl text-base leading-relaxed">
               {m['cad.ai.packs_lead']()}
             </p>
-            <p className="mt-3 font-semibold">{m['cad.ai.free_offer']()}</p>
+            {AI_CAD_FREE_DRAWINGS > 0 && (
+              <p className="mt-3 font-semibold">{m['cad.ai.free_offer']()}</p>
+            )}
             <div className="mt-8">
               <AiCreditPacks
                 busy={busy || credits.busy}

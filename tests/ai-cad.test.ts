@@ -203,6 +203,9 @@ test('settling and refunding each happen once', async () => {
 });
 
 /** An account whose free drawings are used up, with credits. */
+/** Tests of free drawing, which AI_CAD_FREE_DRAWINGS = 0 turns off. */
+const freeOnly = { skip: !AI_CAD_FREE_DRAWINGS && 'free drawing is off' };
+
 const payer = async (credits: number) => {
   const userId = randomUUID();
   if (credits) await grant({ userId, credits, orderNo: `order-${userId}` });
@@ -224,32 +227,36 @@ const payer = async (credits: number) => {
   return userId;
 };
 
-test('the free drawings are used first, then the model is not called', async () => {
-  const userId = randomUUID();
-  const call = reply(spec);
-  assert.equal((await getState(userId)).freeLeft, AI_CAD_FREE_DRAWINGS);
-  const first = await generate(request(userId), call as any);
-  assert.equal(first.credits, 0);
-  // A change counts as well.
-  for (let i = 1; i < AI_CAD_FREE_DRAWINGS; i++)
-    await generate({ ...request(userId), parentId: first.id }, call as any);
-  const state = await getState(userId);
-  assert.equal(state.freeLeft, 0);
-  assert.equal(state.balance, 0);
-  await assert.rejects(
-    generate(request(userId), call as any),
-    code('no_credits')
-  );
-  assert.equal(call.calls, AI_CAD_FREE_DRAWINGS);
-  // Drawings made for free stay available.
-  assert.equal(state.items.length, AI_CAD_FREE_DRAWINGS);
-  // Bought credits continue from here.
-  await grant({ userId, credits: 500, orderNo: 'order-after-free' });
-  assert.equal((await generate(request(userId), call as any)).credits, 34);
-  assert.equal(await getBalance(userId), 500 - 34);
-});
+test(
+  'the free drawings are used first, then the model is not called',
+  freeOnly,
+  async () => {
+    const userId = randomUUID();
+    const call = reply(spec);
+    assert.equal((await getState(userId)).freeLeft, AI_CAD_FREE_DRAWINGS);
+    const first = await generate(request(userId), call as any);
+    assert.equal(first.credits, 0);
+    // A change counts as well.
+    for (let i = 1; i < AI_CAD_FREE_DRAWINGS; i++)
+      await generate({ ...request(userId), parentId: first.id }, call as any);
+    const state = await getState(userId);
+    assert.equal(state.freeLeft, 0);
+    assert.equal(state.balance, 0);
+    await assert.rejects(
+      generate(request(userId), call as any),
+      code('no_credits')
+    );
+    assert.equal(call.calls, AI_CAD_FREE_DRAWINGS);
+    // Drawings made for free stay available.
+    assert.equal(state.items.length, AI_CAD_FREE_DRAWINGS);
+    // Bought credits continue from here.
+    await grant({ userId, credits: 500, orderNo: 'order-after-free' });
+    assert.equal((await generate(request(userId), call as any)).credits, 34);
+    assert.equal(await getBalance(userId), 500 - 34);
+  }
+);
 
-test('free drawings come before bought credits', async () => {
+test('free drawings come before bought credits', freeOnly, async () => {
   const userId = randomUUID();
   await grant({ userId, credits: 500, orderNo: 'order-early' });
   await generate(request(userId), reply(spec) as any);
@@ -270,7 +277,7 @@ test('simultaneous requests never give an extra free drawing', async () => {
   assert.ok(items.filter((i) => i.drawing).length <= AI_CAD_FREE_DRAWINGS);
 });
 
-test('failed free attempts are limited per day', async () => {
+test('failed free attempts are limited per day', freeOnly, async () => {
   const userId = randomUUID();
   const bad = reply(spec, '', 'max_tokens');
   for (let i = 0; i < AI_CAD_DAILY_LIMIT.free; i++)
@@ -392,30 +399,34 @@ test('a lost request is refunded', async () => {
   assert.equal((await getState(userId)).balance, 100);
 });
 
-test("a visitor's lost request is closed by anyone's next visit", async () => {
-  const id = randomUUID();
-  const lost = visitor();
-  await generate(guestRequest(visitor()), reply(spec) as any);
-  await db()
-    .insert(aiTask)
-    .values({
-      id,
-      userId: 'ai-cad-guest',
-      mediaType: 'cad',
-      provider: 'evolink',
-      model: 'x',
-      prompt: 'x',
-      status: 'pending',
-      scene: 'free',
-      options: '{"costMicros":0}',
-      taskId: lost.id,
-      taskInfo: lost.network,
-      createdAt: new Date(Date.now() - 10 * 60_000),
-    });
-  await getState(await payer(0));
-  const [row] = await db().select().from(aiTask).where(eq(aiTask.id, id));
-  assert.equal(row.status, 'failed');
-});
+test(
+  "a visitor's lost request is closed by anyone's next visit",
+  freeOnly,
+  async () => {
+    const id = randomUUID();
+    const lost = visitor();
+    await generate(guestRequest(visitor()), reply(spec) as any);
+    await db()
+      .insert(aiTask)
+      .values({
+        id,
+        userId: 'ai-cad-guest',
+        mediaType: 'cad',
+        provider: 'evolink',
+        model: 'x',
+        prompt: 'x',
+        status: 'pending',
+        scene: 'free',
+        options: '{"costMicros":0}',
+        taskId: lost.id,
+        taskInfo: lost.network,
+        createdAt: new Date(Date.now() - 10 * 60_000),
+      });
+    await getState(await payer(0));
+    const [row] = await db().select().from(aiTask).where(eq(aiTask.id, id));
+    assert.equal(row.status, 'failed');
+  }
+);
 
 const visitor = (network: string = randomUUID()) => ({
   id: randomUUID(),
@@ -427,39 +438,43 @@ const guestRequest = (guest: ReturnType<typeof visitor>) => ({
   guest,
 });
 
-test('a visitor draws once, and the drawing moves to their account', async () => {
-  const guest = visitor();
-  const call = reply(spec);
-  assert.equal((await getGuestState(guest)).freeNow, true);
-  // Questions don't use it up.
-  await generate(guestRequest(guest), reply(null, 'Which size?') as any);
-  const params = guestRequest(guest);
-  const first = await generate(params, call as any);
-  assert.equal(first.drawing?.title, 'Base plate');
-  assert.equal((await generate(params, call as any)).id, first.id);
-  await assert.rejects(
-    generate(guestRequest(guest), call as any),
-    code('sign_in')
-  );
-  assert.equal(call.calls, 1);
-  const state = await getGuestState(guest);
-  assert.equal(state.freeNow, false);
-  assert.equal(state.items.filter((i) => i.drawing).length, 1);
+test(
+  'a visitor draws once, and the drawing moves to their account',
+  freeOnly,
+  async () => {
+    const guest = visitor();
+    const call = reply(spec);
+    assert.equal((await getGuestState(guest)).freeNow, true);
+    // Questions don't use it up.
+    await generate(guestRequest(guest), reply(null, 'Which size?') as any);
+    const params = guestRequest(guest);
+    const first = await generate(params, call as any);
+    assert.equal(first.drawing?.title, 'Base plate');
+    assert.equal((await generate(params, call as any)).id, first.id);
+    await assert.rejects(
+      generate(guestRequest(guest), call as any),
+      code('sign_in')
+    );
+    assert.equal(call.calls, 1);
+    const state = await getGuestState(guest);
+    assert.equal(state.freeNow, false);
+    assert.equal(state.items.filter((i) => i.drawing).length, 1);
 
-  const userId = randomUUID();
-  // Changing it may take credits once the free drawings are used.
-  await grant({ userId, credits: 500, orderNo: `order-${userId}` });
-  await claimGuestDrawings(userId, guest.id);
-  const account = await getState(userId);
-  assert.ok(account.items.some((i) => i.id === first.id));
-  assert.equal(account.freeLeft, AI_CAD_FREE_DRAWINGS - 1);
-  // It can be changed there, and signing out gives no second one.
-  await generate({ ...request(userId), parentId: first.id }, call as any);
-  assert.equal((await getGuestState(guest)).freeNow, false);
-  assert.equal((await getGuestState(guest)).items.length, 0);
-});
+    const userId = randomUUID();
+    // Changing it may take credits once the free drawings are used.
+    await grant({ userId, credits: 500, orderNo: `order-${userId}` });
+    await claimGuestDrawings(userId, guest.id);
+    const account = await getState(userId);
+    assert.ok(account.items.some((i) => i.id === first.id));
+    assert.equal(account.freeLeft, AI_CAD_FREE_DRAWINGS - 1);
+    // It can be changed there, and signing out gives no second one.
+    await generate({ ...request(userId), parentId: first.id }, call as any);
+    assert.equal((await getGuestState(guest)).freeNow, false);
+    assert.equal((await getGuestState(guest)).items.length, 0);
+  }
+);
 
-test('visitors see and change nothing of each other', async () => {
+test('visitors see and change nothing of each other', freeOnly, async () => {
   const guest = visitor();
   const params = guestRequest(guest);
   const first = await generate(params, reply(spec) as any);
@@ -500,10 +515,40 @@ test('new cookies and simultaneous requests stay within the network limit', asyn
   assert.ok((await getGuestState(guest)).items.length <= 1);
 });
 
-test('visitors stop at their own budget, accounts go on', async () => {
-  await db()
-    .insert(aiTask)
-    .values({
+test(
+  'visitors stop at their own budget, accounts go on',
+  freeOnly,
+  async () => {
+    await db()
+      .insert(aiTask)
+      .values({
+        id: randomUUID(),
+        userId: randomUUID(),
+        mediaType: 'cad',
+        provider: 'evolink',
+        model: 'x',
+        prompt: 'x',
+        status: 'success',
+        scene: 'free',
+        taskId: randomUUID(),
+        taskInfo: 'x',
+        options: JSON.stringify({ costMicros: AI_CAD_GUEST.dailyUsd * 1e6 }),
+        createdAt: new Date(),
+      });
+    await assert.rejects(
+      generate(guestRequest(visitor()), reply(spec) as any),
+      code('sign_in')
+    );
+    const account = await generate(request(randomUUID()), reply(spec) as any);
+    assert.ok(account.drawing);
+  }
+);
+
+test(
+  'free users share a daily budget that credits are outside of',
+  freeOnly,
+  async () => {
+    await db().insert(aiTask).values({
       id: randomUUID(),
       userId: randomUUID(),
       mediaType: 'cad',
@@ -512,46 +557,54 @@ test('visitors stop at their own budget, accounts go on', async () => {
       prompt: 'x',
       status: 'success',
       scene: 'free',
-      taskId: randomUUID(),
-      taskInfo: 'x',
-      options: JSON.stringify({ costMicros: AI_CAD_GUEST.dailyUsd * 1e6 }),
+      options: '{"costMicros":4950000}',
       createdAt: new Date(),
     });
-  await assert.rejects(
-    generate(guestRequest(visitor()), reply(spec) as any),
-    code('sign_in')
-  );
-  const account = await generate(request(randomUUID()), reply(spec) as any);
-  assert.ok(account.drawing);
-});
+    await assert.rejects(
+      generate(request(randomUUID()), reply(spec) as any),
+      code('free_budget')
+    );
+    // Nothing is lost: tomorrow the free drawings are still there.
+    const waiting = await getState(randomUUID());
+    assert.equal(waiting.freeLeft, AI_CAD_FREE_DRAWINGS);
+    assert.equal(waiting.freeNow, false);
+    const buyer = randomUUID();
+    await grant({ userId: buyer, credits: 500, orderNo: 'order-1' });
+    const bought = await generate(request(buyer), reply(spec) as any);
+    assert.equal(bought.status, 'success');
+    assert.equal(bought.credits, 34);
+  }
+);
 
-test('free users share a daily budget that credits are outside of', async () => {
-  await db().insert(aiTask).values({
-    id: randomUUID(),
-    userId: randomUUID(),
-    mediaType: 'cad',
-    provider: 'evolink',
-    model: 'x',
-    prompt: 'x',
-    status: 'success',
-    scene: 'free',
-    options: '{"costMicros":4950000}',
-    createdAt: new Date(),
-  });
-  await assert.rejects(
-    generate(request(randomUUID()), reply(spec) as any),
-    code('free_budget')
-  );
-  // Nothing is lost: tomorrow the free drawings are still there.
-  const waiting = await getState(randomUUID());
-  assert.equal(waiting.freeLeft, AI_CAD_FREE_DRAWINGS);
-  assert.equal(waiting.freeNow, false);
-  const buyer = randomUUID();
-  await grant({ userId: buyer, credits: 500, orderNo: 'order-1' });
-  const bought = await generate(request(buyer), reply(spec) as any);
-  assert.equal(bought.status, 'success');
-  assert.equal(bought.credits, 34);
-});
+test(
+  'without free drawing, visitors sign in and accounts pay first',
+  {
+    skip: AI_CAD_FREE_DRAWINGS > 0,
+  },
+  async () => {
+    const call = reply(spec);
+    const guest = visitor();
+    assert.equal((await getGuestState(guest)).freeNow, false);
+    await assert.rejects(
+      generate(guestRequest(guest), call as any),
+      code('sign_in')
+    );
+    const userId = randomUUID();
+    const state = await getState(userId);
+    assert.equal(state.freeLeft, 0);
+    await assert.rejects(
+      generate(request(userId), call as any),
+      code('no_credits')
+    );
+    assert.equal(call.calls, 0);
+
+    await grant({ userId, credits: 500, orderNo: `order-${userId}` });
+    const paid = await generate(request(userId), call as any);
+    assert.ok(paid.drawing);
+    assert.ok(paid.credits > 0);
+    assert.equal(call.calls, 1);
+  }
+);
 
 test('the drawing is exact and its DXF is plain ASCII', async () => {
   const parsed = aiCadSpecSchema.parse(spec);
