@@ -391,6 +391,31 @@ test('a lost request is refunded', async () => {
   assert.equal((await getState(userId)).balance, 100);
 });
 
+test("a visitor's lost request is closed by anyone's next visit", async () => {
+  const id = randomUUID();
+  const lost = visitor();
+  await generate(guestRequest(visitor()), reply(spec) as any);
+  await db()
+    .insert(aiTask)
+    .values({
+      id,
+      userId: 'ai-cad-guest',
+      mediaType: 'cad',
+      provider: 'evolink',
+      model: 'x',
+      prompt: 'x',
+      status: 'pending',
+      scene: 'free',
+      options: '{"costMicros":0}',
+      taskId: lost.id,
+      taskInfo: lost.network,
+      createdAt: new Date(Date.now() - 10 * 60_000),
+    });
+  await getState(await payer(0));
+  const [row] = await db().select().from(aiTask).where(eq(aiTask.id, id));
+  assert.equal(row.status, 'failed');
+});
+
 const visitor = (network: string = randomUUID()) => ({
   id: randomUUID(),
   network,

@@ -36,6 +36,12 @@ export const CREDITS_PER_USD = 100;
 
 /** Output cap per drawing, including the model's thinking. */
 export const AI_CAD_MAX_TOKENS = 24_000;
+/**
+ * How long the model thinks. At "medium" (until 2026-12-20) house plans often
+ * thought through all of AI_CAD_MAX_TOKENS and failed after ~3 minutes with
+ * nothing to show, while parts used under 1,500 tokens either way.
+ */
+export const AI_CAD_EFFORT = 'low';
 export const AI_CAD_PROMPT_MAX = 2_000;
 export const AI_CAD_MIN_BALANCE = 20;
 
@@ -45,7 +51,7 @@ export const AI_CAD_MIN_BALANCE = 20;
  */
 export const AI_CAD_FREE_DRAWINGS = 2;
 /** Model spend per UTC day on free drawings, all users together. */
-export const AI_CAD_FREE_DAILY_USD = 5;
+export const AI_CAD_FREE_DAILY_USD = 2;
 /**
  * One drawing before signing in. It moves to the account at sign-in and counts
  * as one of its free drawings. Attempts include failures and questions, per
@@ -56,7 +62,7 @@ export const AI_CAD_GUEST = {
   attempts: 3,
   /** One IP address, which an office or a mobile network can share. */
   networkAttempts: 6,
-  dailyUsd: 3,
+  dailyUsd: 1,
   /** Drawings never claimed by an account are deleted after this. */
   keepDays: 30,
 };

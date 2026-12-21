@@ -8,6 +8,7 @@ import {
 import { db } from '@/core/db';
 import {
   AI_CAD_DAILY_LIMIT,
+  AI_CAD_EFFORT,
   AI_CAD_FREE_DAILY_USD,
   AI_CAD_FREE_DRAWINGS,
   AI_CAD_GUEST,
@@ -95,7 +96,8 @@ Drafting:
 - Add a dimension for each size the user gave plus the overall width and height. A dimension names only the side of the drawing it sits on and the two X values (top, bottom) or two Y values (left, right) it measures. Its value and position are drawn automatically, so never write sizes as text.
 - Set show_diameter on one circle of each hole size.
 - Use text only for room and furniture names in plans, with a height suited to the drawing scale. Its x,y is the centre of the text, and each letter is about 0.8 of the height wide: make sure it fits inside its room or object without touching lines. Never write the name of the part or the title in the drawing.
-- Floor plans: draw both faces of each wall with real thickness, leave a gap in the wall for each opening, and draw doors as a leaf line plus a quarter-circle swing.
+- Floor plans: draw both faces of each wall with real thickness, leave a gap in the wall for each opening, and draw doors as a leaf line plus a quarter-circle swing. Draw walls, openings, doors, windows and room names only; add furniture, fixtures or stairs only when the user asks for them. Keep the layout simple and decide it quickly: pick sensible room sizes once instead of comparing alternatives.
+- A request for several sheets (more floors, elevations, sections) gets the main floor plan only; say so in "assumptions".
 
 Reply with either a drawing or a question:
 - Normally return "drawing" and leave "question" empty.
@@ -144,13 +146,18 @@ const ownTasks = (userId: string, guestId?: string) =>
     guestId === undefined ? undefined : eq(aiTask.taskId, guestId)
   );
 
-async function closeStale(userId: string, guestId?: string) {
+/**
+ * Closes every task whose request was lost, whoever it belongs to: a visitor
+ * who closed the tab may never come back, and the task would otherwise keep
+ * its maximum cost in today's budgets and its "busy" state for good.
+ */
+async function closeStale() {
   const rows: TaskRow[] = await db()
     .select()
     .from(aiTask)
     .where(
       and(
-        ownTasks(userId, guestId),
+        eq(aiTask.mediaType, MEDIA_TYPE),
         eq(aiTask.status, 'pending'),
         lt(aiTask.createdAt, new Date(Date.now() - STALE_AFTER))
       )
@@ -302,7 +309,7 @@ export async function getGuestState(
   guest: Guest,
   configs: Record<string, string> = {}
 ) {
-  await closeStale(GUEST_USER, guest.id);
+  await closeStale();
   const maxCost = aiCadMaxCostMicros(aiCadModel(configs.ai_cad_model));
   const [blocked, rows] = await Promise.all([
     guestBlocked(guest, maxCost),
@@ -340,7 +347,7 @@ export async function getState(
   userId: string,
   configs: Record<string, string> = {}
 ) {
-  await closeStale(userId);
+  await closeStale();
   const maxCost = aiCadMaxCostMicros(aiCadModel(configs.ai_cad_model));
   const [allowed, balance, items] = await Promise.all([
     allowance(userId, maxCost),
@@ -406,7 +413,7 @@ export async function generate(
     previous = spec.data;
   }
 
-  await closeStale(userId, guest?.id);
+  await closeStale();
 
   const model = aiCadModel(configs.ai_cad_model);
   const maxCost = aiCadMaxCostMicros(model);
@@ -501,7 +508,7 @@ export async function generate(
         messages: [{ role: 'user', content: request(prompt, units, previous) }],
         schema: aiCadJsonSchema,
         maxTokens: AI_CAD_MAX_TOKENS,
-        effort: 'medium',
+        effort: AI_CAD_EFFORT,
         signal,
       }).catch((error) => {
         // Stopped part-way: Evolink may still bill it, so count the most it
