@@ -13,11 +13,7 @@ import { Loader2, Sparkles, X } from 'lucide-react';
 
 import { useSession } from '@/core/auth/client';
 import { useRouter } from '@/core/i18n/navigation';
-import {
-  AI_CAD_FREE_DRAWINGS,
-  AI_CAD_MIN_BALANCE,
-  AI_CAD_PROMPT_MAX,
-} from '@/config/ai-cad';
+import { AI_CAD_MIN_BALANCE, AI_CAD_PROMPT_MAX } from '@/config/ai-cad';
 import {
   aiCadSpecSchema,
   specToDrawing,
@@ -486,10 +482,10 @@ export function AiCadPanel({
   const freeOffer = guest && (
     <span className="text-muted-foreground text-[13px]">
       {parent || drawn.length
-        ? m['cad.ai.guest_used']({ count: AI_CAD_FREE_DRAWINGS - 1 })
+        ? m['cad.ai.guest_used']()
         : guestFree
           ? m['cad.ai.guest_offer']()
-          : m['cad.ai.free_offer']({ count: AI_CAD_FREE_DRAWINGS })}
+          : m['cad.ai.free_offer']()}
     </span>
   );
   const notice = guest ? m['cad.ai.notice_guest']() : m['cad.ai.notice']();
@@ -778,7 +774,7 @@ export function AiCadPanel({
           <DialogHeader>
             <DialogTitle>
               {paywallReason === 'free_used'
-                ? m['cad.ai.free_used']({ count: AI_CAD_FREE_DRAWINGS })
+                ? m['cad.ai.free_used']()
                 : paywallReason === 'no_credits'
                   ? m['cad.ai.buy_title']()
                   : paywallReason === 'free_budget'

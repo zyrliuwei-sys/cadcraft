@@ -49,7 +49,7 @@ export const AI_CAD_MIN_BALANCE = 20;
  * Drawings each account gets for free, whatever they cost. Changing a drawing
  * uses one too; questions and failures don't.
  */
-export const AI_CAD_FREE_DRAWINGS = 2;
+export const AI_CAD_FREE_DRAWINGS = 1;
 /** Model spend per UTC day on free drawings, all users together. */
 export const AI_CAD_FREE_DAILY_USD = 2;
 /**

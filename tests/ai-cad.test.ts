@@ -231,7 +231,8 @@ test('the free drawings are used first, then the model is not called', async () 
   const first = await generate(request(userId), call as any);
   assert.equal(first.credits, 0);
   // A change counts as well.
-  await generate({ ...request(userId), parentId: first.id }, call as any);
+  for (let i = 1; i < AI_CAD_FREE_DRAWINGS; i++)
+    await generate({ ...request(userId), parentId: first.id }, call as any);
   const state = await getState(userId);
   assert.equal(state.freeLeft, 0);
   assert.equal(state.balance, 0);
@@ -241,7 +242,7 @@ test('the free drawings are used first, then the model is not called', async () 
   );
   assert.equal(call.calls, AI_CAD_FREE_DRAWINGS);
   // Drawings made for free stay available.
-  assert.equal(state.items.length, 2);
+  assert.equal(state.items.length, AI_CAD_FREE_DRAWINGS);
   // Bought credits continue from here.
   await grant({ userId, credits: 500, orderNo: 'order-after-free' });
   assert.equal((await generate(request(userId), call as any)).credits, 34);
@@ -343,7 +344,7 @@ test('a reply without the enforced format is read, or asked for once more', asyn
 });
 
 test('a user can only change their own drawings', async () => {
-  const owner = randomUUID();
+  const owner = await payer(500);
   const first = await generate(request(owner), reply(spec) as any);
   await assert.rejects(
     generate(
@@ -446,6 +447,8 @@ test('a visitor draws once, and the drawing moves to their account', async () =>
   assert.equal(state.items.filter((i) => i.drawing).length, 1);
 
   const userId = randomUUID();
+  // Changing it may take credits once the free drawings are used.
+  await grant({ userId, credits: 500, orderNo: `order-${userId}` });
   await claimGuestDrawings(userId, guest.id);
   const account = await getState(userId);
   assert.ok(account.items.some((i) => i.id === first.id));
