@@ -68,6 +68,8 @@ const VERSIONS = new Set([
 export type ImportErrorCode =
   | 'too_large'
   | 'invalid'
+  | 'pdf'
+  | 'unsupported'
   | 'version'
   | 'conversion'
   | 'reader_failed'
@@ -100,6 +102,43 @@ export function validateDwgHeader(
   return version;
 }
 
+/**
+ * The name the editor will export this drawing under. It writes a lower-case
+ * extension and drops leading spaces, and opening is confirmed by that name,
+ * so "PLAN.DXF" must go in as "PLAN.dxf".
+ */
 export function dxfName(name: string) {
-  return name.replace(/\.dwg$/i, '') + '.dxf';
+  return (name.replace(/\.(dwg|dxf)$/i, '').trimStart() || 'Drawing') + '.dxf';
+}
+
+const SNIFF_BYTES = 128 * 1024;
+
+/**
+ * What a picked file really is, from its contents rather than its extension:
+ * a DWG saved as .dxf (or a .bak / .dwt) still opens, and a file the editor
+ * can't read is refused at once instead of after a long wait.
+ */
+export async function drawingKind(file: File): Promise<'dwg' | 'dxf'> {
+  const bytes = new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer());
+  const text = new TextDecoder().decode(bytes);
+  if (/^AC10\d{2}/.test(text)) return 'dwg';
+  if (text.startsWith('AutoCAD Binary DXF')) {
+    // The reader needs R13 or newer for binary DXF.
+    if (/\$ACADVER[\s\S]{0,32}?AC1009/.test(text))
+      throw new DrawingImportError('version');
+    return 'dxf';
+  }
+  if (/^\s*%PDF-/.test(text)) throw new DrawingImportError('pdf');
+  // UTF-16 text can't be checked here; let the editor decide.
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return 'dxf';
+  // ASCII DXF starts with a numeric group code and is made of SECTIONs.
+  if (
+    /^\s*\d{1,4}[ \t]*[\r\n]/.test(text) &&
+    (/\bSECTION\b/i.test(text) || file.size > SNIFF_BYTES)
+  )
+    return 'dxf';
+  if (/\.pdf$/i.test(file.name)) throw new DrawingImportError('pdf');
+  throw new DrawingImportError(
+    /\.(dwg|dxf)$/i.test(file.name) ? 'invalid' : 'unsupported'
+  );
 }

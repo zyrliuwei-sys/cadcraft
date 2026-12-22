@@ -3,6 +3,7 @@ import { attachEditor } from '@/lib/cad-editor';
 import {
   convertDwg,
   DrawingImportError,
+  dxfName,
   MAX_DXF_BYTES,
 } from '@/lib/dwg-import';
 import { dxfGeometry } from '@/lib/dxf-activity';
@@ -97,7 +98,7 @@ export async function exportLocalDrawing(
   onPhase(dwg ? 'converting' : 'loading');
   const drawing = dwg
     ? await convertDwg(file, signal, () => onPhase('converting'))
-    : file;
+    : new File([file], dxfName(file.name), { type: file.type });
   cancelled(signal);
   onPhase('loading');
   const frame = document.createElement('iframe');

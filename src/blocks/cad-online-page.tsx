@@ -246,7 +246,17 @@ export function CadOnlinePage() {
     if (!sizeIssue) return;
     toast.error(m['cad.online.import_too_large'](), {
       id: 'drawing-too-large',
-      description: drawingSizeError(sizeIssue),
+      description: (
+        <>
+          {drawingSizeError(sizeIssue)}{' '}
+          <Link
+            href="/download"
+            className="font-semibold underline underline-offset-4"
+          >
+            {m['cad.online.import_desktop']()}
+          </Link>
+        </>
+      ),
       duration: 10_000,
     });
   }, [sizeIssue]);
@@ -373,6 +383,8 @@ export function CadOnlinePage() {
       ? drawingSizeError(files.sizeIssue)
       : m['cad.online.import_error_open'](),
     invalid: m['cad.online.import_error_invalid'](),
+    pdf: m['cad.online.import_error_pdf'](),
+    unsupported: m['cad.online.import_error_unsupported'](),
     version: m['cad.online.import_error_version'](),
     conversion: m['cad.online.import_error_conversion'](),
     reader_failed: m['cad.online.import_error_reader'](),
@@ -868,15 +880,29 @@ export function CadOnlinePage() {
                 )}
               >
                 {importErrors[files.importError]}{' '}
-                {files.importError !== 'cancelled' &&
-                  files.importError !== 'busy' && (
-                    <Link
-                      href="/download"
-                      className="font-semibold underline underline-offset-4"
-                    >
-                      {m['cad.online.import_desktop']()}
-                    </Link>
-                  )}
+                {files.importError === 'pdf' && (
+                  <Link
+                    href="/blog/pdf-to-dwg"
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    {m['cad.online.import_pdf_link']()}
+                  </Link>
+                )}
+                {/* The desktop app doesn't read these files either. */}
+                {![
+                  'cancelled',
+                  'busy',
+                  'pdf',
+                  'unsupported',
+                  'invalid',
+                ].includes(files.importError) && (
+                  <Link
+                    href="/download"
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    {m['cad.online.import_desktop']()}
+                  </Link>
+                )}
               </p>
             )}
             {showOnboarding && (

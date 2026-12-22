@@ -52,6 +52,11 @@ export interface EditorBridge {
   open: (file: File) => boolean;
   /** Confirm the editor can export the imported drawing under its new name. */
   confirmOpen: (name: string, signal: AbortSignal) => Promise<File | null>;
+  /**
+   * Why the last confirmOpen gave up: the editor never asked for the file,
+   * never exported anything, or kept exporting a different drawing.
+   */
+  openIssue: () => 'no_picker' | 'no_export' | 'other_drawing' | null;
   /** The editor hit a fatal WASM error (usually out of memory). */
   crashed: () => boolean;
   dispose: () => void;
@@ -149,10 +154,12 @@ export function attachEditor(
     // as the user's own save (which would download the file).
     let lateExportUntil = 0;
     let pendingOpen: File | null = null;
+    let pickerFed = false;
     let ignorePickerUntil = 0;
     let focusBeforeOpen: HTMLElement | null = null;
     let largeDrawing = false;
     let crashed = false;
+    let openIssue: ReturnType<EditorBridge['openIssue']> = null;
 
     const onError = (event: ErrorEvent) => {
       if (event.error?.name !== 'RuntimeError') return;
@@ -277,6 +284,7 @@ export function attachEditor(
       if (pendingOpen && this.type === 'file') {
         const file = pendingOpen;
         pendingOpen = null;
+        pickerFed = true;
         ignorePickerUntil = Date.now() + OPEN_RETRY * 2;
         const dt = new win.DataTransfer();
         dt.items.add(new win.File([file], file.name, { type: file.type }));
@@ -366,6 +374,7 @@ export function attachEditor(
         const canvas = doc.getElementById('cadcraft_canvas');
         if (!canvas) return false;
         pendingOpen = file;
+        pickerFed = false;
         const active = frame.ownerDocument.activeElement as HTMLElement | null;
         if (active !== frame) focusBeforeOpen = active;
         canvas.focus({ preventScroll: true });
@@ -392,14 +401,20 @@ export function attachEditor(
         // The canvas keeps the focus meanwhile, or the export shortcut is
         // dropped as well.
         const limit = visibleLimit(largeDrawing ? 90_000 : 10_000);
+        openIssue = 'no_picker';
         try {
           while (!signal.aborted && !crashed && limit.left()) {
             await whenVisible(signal);
             await sleep(largeDrawing ? 1_000 : 250);
             if (signal.aborted || crashed) return null;
             if (pendingOpen) continue;
+            if (openIssue === 'no_picker' && pickerFed) openIssue = 'no_export';
             const file = await bridge.snapshot();
-            if (file?.name === name) return file;
+            if (file?.name === name) {
+              openIssue = null;
+              return file;
+            }
+            if (file) openIssue = 'other_drawing';
           }
           return null;
         } finally {
@@ -462,6 +477,7 @@ export function attachEditor(
         const after = await bridge.snapshot(INSERT_SNAPSHOT_TIMEOUT);
         return !!after && countInserts(await after.text()) > inserts;
       },
+      openIssue: () => openIssue,
       crashed: () => crashed,
       dispose: () => {
         win.removeEventListener('error', onError);

@@ -26,7 +26,9 @@ import {
   checkDrawingSize,
   convertDwg,
   DrawingImportError,
+  drawingKind,
   drawingLimits,
+  dxfName,
   MIB,
   type ImportErrorCode,
   type SizeIssue,
@@ -357,25 +359,26 @@ export function useEditorFiles(
       setImportPhase(ext === 'dwg' ? 'loading' : 'opening');
       const started = Date.now();
       try {
-        if (ext !== 'dwg' && ext !== 'dxf')
-          throw new DrawingImportError('invalid');
+        const kind = await drawingKind(file);
+        if (controller.signal.aborted)
+          throw new DrawingImportError('cancelled');
         const limits = drawingLimits();
-        if (ext === 'dxf') checkDrawingSize('dxf', file.size, limits.dxf);
-        if (ext === 'dwg' && file.size >= 8 * MIB) {
+        if (kind === 'dxf') checkDrawingSize('dxf', file.size, limits.dxf);
+        if (kind === 'dwg' && file.size >= 8 * MIB) {
           const preview = await dwgThumbnail(file).catch(() => null);
           if (controller.signal.aborted)
             throw new DrawingImportError('cancelled');
           setThumbnail(preview);
         }
         const drawing =
-          ext === 'dwg'
+          kind === 'dwg'
             ? await convertDwg(
                 file,
                 controller.signal,
                 () => setImportPhase('converting'),
                 limits
               )
-            : file;
+            : new File([file], dxfName(file.name), { type: file.type });
         setImportPhase('opening');
         let b: EditorBridge | null = null;
         // Wait as long as the editor itself may still finish loading.
@@ -426,10 +429,11 @@ export function useEditorFiles(
         void store(confirmed, false, true).catch(() => {});
         track('online_import_success', {
           ext,
+          ...(kind !== ext && { detected: kind }),
           duration_ms: Date.now() - started,
           dxf_kb: Math.round(drawing.size / 1024),
         });
-        if (ext === 'dwg') setImportedDwg(drawing.name);
+        if (kind === 'dwg') setImportedDwg(drawing.name);
         return true;
       } catch (error) {
         const code =
@@ -446,6 +450,15 @@ export function useEditorFiles(
           ...(template && { template }),
           ext,
           reason: crashed ? 'editor_crashed' : code,
+          ...(code === 'open_failed' && {
+            step: bridge.current?.openIssue() ?? 'not_asked',
+          }),
+          // The extension alone, to see which formats people bring.
+          ...(code === 'unsupported' && {
+            file_ext:
+              /\.([a-z0-9]{1,8})$/i.exec(file.name)?.[1].toLowerCase() ??
+              'none',
+          }),
           ...(issue && {
             stage: issue.stage,
             size_kb: Math.round(issue.bytes / 1024),
@@ -541,7 +554,7 @@ export function useEditorFiles(
   const restore = useCallback(
     (drawing: StoredDrawing) => {
       track('online_restore');
-      slots.current.set(drawing.name, {
+      slots.current.set(dxfName(drawing.name), {
         localId: drawing.id,
         cloudId: drawing.cloudId,
       });
@@ -553,7 +566,7 @@ export function useEditorFiles(
   /** Open a cloud drawing; later saves of that name go back into it. */
   const openCloud = useCallback(
     (drawing: CloudDrawing, file: File) => {
-      slots.current.set(file.name, {
+      slots.current.set(dxfName(file.name), {
         localId: crypto.randomUUID(),
         cloudId: drawing.id,
       });

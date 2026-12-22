@@ -5,6 +5,7 @@ import { convertDwgToDxf } from 'dwgdxf';
 
 import {
   DrawingImportError,
+  drawingKind,
   DWG_TIMEOUT_MS,
   dxfName,
   MAX_DWG_BYTES,
@@ -26,6 +27,43 @@ test('DWG import rejects renamed files, truncated data, unsupported revisions an
   rejects('AC1032', MAX_DWG_BYTES + 1, 'too_large');
   assert.equal(validateDwgHeader(header('AC1032'), MAX_DWG_BYTES), 'AC1032');
   assert.equal(dxfName('plan.v2.DWG'), 'plan.v2.dxf');
+  // The editor exports lower-case extensions without leading spaces.
+  assert.equal(dxfName('PLAN.DXF'), 'PLAN.dxf');
+  assert.equal(dxfName(' plan.dxf'), 'plan.dxf');
+  assert.equal(dxfName('.dxf'), 'Drawing.dxf');
+});
+
+test('files are recognised by content, and unreadable ones are refused with a reason', async () => {
+  const kind = async (name: string, body: BlobPart) =>
+    drawingKind(new File([body], name));
+  const fails = (name: string, body: BlobPart, code: string) =>
+    assert.rejects(
+      kind(name, body),
+      (e) => e instanceof DrawingImportError && e.code === code,
+      name
+    );
+  const fixture = (path: string) =>
+    readFile(new URL(`./fixtures/${path}`, import.meta.url));
+  const ascii = '0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n';
+  const dwg = await fixture('dwg/sample_AC1032.dwg');
+
+  assert.equal(await kind('PLAN.DXF', ascii), 'dxf');
+  assert.equal(await kind('a.dxf', '\ufeff  0\r\nSECTION\r\n'), 'dxf');
+  assert.equal(await kind('a.dxf', '999\nmade by x\n' + ascii), 'dxf');
+  assert.equal(await kind('a.dwg', ascii), 'dxf');
+  assert.equal(await kind('a.dxf', dwg), 'dwg');
+  assert.equal(await kind('plan.bak', dwg), 'dwg');
+  for (const v of ['AC1012', 'AC1032'])
+    assert.equal(
+      await kind('b.dxf', await fixture(`dxf/binary-${v}.dxf`)),
+      'dxf'
+    );
+  await fails('b.dxf', await fixture('dxf/binary-AC1009.dxf'), 'version');
+  await fails('a.dxf', '', 'invalid');
+  await fails('a.dwg', 'hello world', 'invalid');
+  await fails('plan.pdf', '%PDF-1.7\n', 'pdf');
+  await fails('plan.dwg', '%PDF-1.7\n', 'pdf');
+  await fails('part.stl', 'solid part\n', 'unsupported');
 });
 
 test('the pinned WASM reader converts a real 2018 DWG into DXF with drawable entities', async () => {
