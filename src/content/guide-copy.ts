@@ -7,6 +7,8 @@ export type GuidePage = 'download' | 'online';
 export type GuideCopy = {
   /** Owner-supplied English body copy, 150–250 words in total. */
   paragraphs: string[];
+  /** Optional numbered how-to shown after the paragraphs. */
+  steps?: { title: string; intro: string; items: string[]; note: string };
   /** The same 5–8 visible pairs feed FAQPage structured data. */
   faq: [string, string][];
 };
@@ -49,10 +51,22 @@ export const guideCopy: Record<GuidePage, GuideCopy | null> = {
   },
   online: {
     paragraphs: [
-      'CADCraft Online lets you try a CAD drawing workflow without installing a desktop package. Click the canvas, type a command, or open a DXF file to inspect and edit geometry. This site hosts the upstream WebAssembly editor and adds its own browser file handling, local autosave and optional Pro cloud storage. CADCraft is free and open source under MIT OR Apache-2.0. The source code and releases are on GitHub, so anyone can run, fork or self-host it.',
+      'CADCraft Online lets you try a CAD drawing workflow without installing a desktop package. Click the canvas, type a command, or open a DWG or DXF file to inspect and edit geometry. This site hosts the upstream WebAssembly editor and adds its own browser file handling, local autosave and optional Pro cloud storage. CADCraft is free and open source under MIT OR Apache-2.0. The source code and releases are on GitHub, so anyone can run, fork or self-host it.',
       'Use a current desktop browser with WebAssembly and a working WebGPU or WebGL2 renderer. If graphics initialization fails, try CPU mode. The interface is designed around a mouse and keyboard; a phone-sized viewport is useful for a quick inspection but is not equivalent to a native Android application or a comfortable desktop drafting workspace. There is no APK download attached to this page.',
       'DXF is the editor’s working exchange format. This host also offers beta DWG import through a separate converter running on your device with device-dependent file limits. The converted drawing is edited and saved as DXF; this is not browser-native DWG editing or a promise of lossless conversion. Export PDF, SVG or PNG when you need a viewable result, and check dimensions, text and unsupported objects before sharing it. Free local autosave remains in this browser and can be lost when browser data is cleared. Save important work as files, follow a short tutorial with a sample, and compare the workflow’s limits with AutoCAD before relying on it for production.',
     ],
+    steps: {
+      title: 'How to edit a DWG file online',
+      intro:
+        'You can open a DWG, change it and download the result without installing anything or creating an account.',
+      items: [
+        'Select “Open DWG / DXF” above the canvas and choose your file, or drop it on the editor. A DWG is converted to DXF on your device.',
+        'Check the drawing first. Text, dimensions and unsupported objects can look different after conversion.',
+        'Edit it by typing commands or using the menus and tool panels: for example, “offset 0.25” copies a selected line at a set distance, and “zoom e” fits the whole drawing.',
+        'Save to download a DXF copy, or export PDF, SVG or PNG to share the drawing as a page or an image.',
+      ],
+      note: 'Your original DWG is not changed. If the person you send it to needs a DWG back, open the file in the free desktop app, which can save DWG 2000–2018.',
+    },
     faq: [
       [
         'Can I use the online editor without an account?',

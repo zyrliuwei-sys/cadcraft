@@ -127,7 +127,18 @@ const exampleDrawings = {
 
 // What was typed, and the drawing being changed, across sign-in and checkout.
 const DRAFT_KEY = 'cadcraft.ai_draft';
-type Draft = { prompt: string; units: Units; parentId?: string };
+type Draft = {
+  prompt: string;
+  units: Units;
+  parentId?: string;
+  /** Set on the way to checkout: the balance then, and when. */
+  balance?: number;
+  at?: number;
+};
+/** How long after leaving for checkout the draft still starts by itself. */
+const AUTO_START_WITHIN = 30 * 60_000;
+/** How long to wait for bought credits to arrive back on the page. */
+const AUTO_START_WAIT = 60_000;
 const readDraft = (): Draft | null => {
   try {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null');
@@ -218,6 +229,17 @@ export function AiCadPanel({
     setPrompt(draft.prompt);
     setUnits(draft.units === 'in' ? 'in' : 'mm');
     resumeId.current = draft.parentId ?? '';
+    // Back from checkout: draw as soon as the bought credits are there.
+    if (
+      draft.at &&
+      Date.now() - draft.at < AUTO_START_WITHIN &&
+      draft.prompt.trim().length >= 3
+    )
+      autoStart.current = {
+        balance: draft.balance ?? 0,
+        parentId: draft.parentId,
+        until: Date.now() + AUTO_START_WAIT,
+      };
     writeDraft(null);
   }, []);
   useEffect(() => {
@@ -228,6 +250,12 @@ export function AiCadPanel({
 
   /** The drawing that was being changed before checkout. */
   const resumeId = useRef('');
+  /** A drawing to start once credits bought at checkout arrive. */
+  const autoStart = useRef<{
+    balance: number;
+    parentId?: string;
+    until: number;
+  } | null>(null);
 
   const queryKey = ['ai-cad', session?.user?.id];
   const state = useQuery({
@@ -236,7 +264,12 @@ export function AiCadPanel({
     enabled: !sessionPending,
     // A drawing started before a reload or a lost connection still arrives.
     refetchInterval: (q) =>
-      q.state.data?.items.some((i) => i.status === 'pending') ? 5_000 : false,
+      q.state.data?.items.some((i) => i.status === 'pending')
+        ? 5_000
+        : // Credits from a payment can reach the server a little later.
+          autoStart.current && Date.now() < autoStart.current.until
+          ? 3_000
+          : false,
   });
 
   const openItem = async (item: Item) => {
@@ -349,6 +382,25 @@ export function AiCadPanel({
 
   // Visitors have no balance to show.
   const balance = signedIn ? state.data?.balance : undefined;
+  // Back from checkout with more credits than before: start the drawing that
+  // was typed, without another click.
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  useEffect(() => {
+    const auto = autoStart.current;
+    if (!auto || !signedIn || !state.data || generate.isPending) return;
+    if (Date.now() > auto.until) {
+      autoStart.current = null;
+      return;
+    }
+    if (state.data.balance <= auto.balance) return;
+    if (state.data.balance < AI_CAD_MIN_BALANCE) return;
+    // When changing a drawing, wait until it is open again.
+    if (auto.parentId && parent?.id !== auto.parentId) return;
+    autoStart.current = null;
+    track('ai_cad_auto_start');
+    submitRef.current();
+  }, [state.data, signedIn, parent, generate.isPending]);
   const items = state.data?.items.filter((i) => !i.question) ?? [];
   const drawn = items.filter((i) => i.drawing);
   const pending =
@@ -802,7 +854,13 @@ export function AiCadPanel({
               compact
               busy={busy}
               onBuy={(pack) => {
-                writeDraft({ prompt, units, parentId: parent?.id });
+                writeDraft({
+                  prompt,
+                  units,
+                  parentId: parent?.id,
+                  balance: balance ?? 0,
+                  at: Date.now(),
+                });
                 // The choice of payment method is a dialog of its own.
                 setPaywall(null);
                 void checkout(pack);

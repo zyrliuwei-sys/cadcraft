@@ -129,7 +129,7 @@ test('the seven existing blog guides have only the requested new viewer entry po
     );
     assert.equal(
       (text.match(/\]\(\/dwg-viewer\)/g) ?? []).length,
-      slug === 'how-to-open-dwg-file' ? 3 : 1,
+      slug === 'how-to-open-dwg-file' || slug === 'dxf-vs-dwg' ? 3 : 1,
       slug
     );
     assert.ok(text.split('## Related')[1].includes('](/dwg-viewer)'), slug);

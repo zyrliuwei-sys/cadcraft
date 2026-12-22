@@ -2,11 +2,15 @@ import { Link } from '@/core/i18n/navigation';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { PostFaq } from '@/components/post-faq';
-import { getGuideCopy, type GuidePage } from '@/content/guide-copy';
+import {
+  getGuideCopy,
+  type GuideCopy,
+  type GuidePage,
+} from '@/content/guide-copy';
 
 export function CadGuideContent({ page }: { page: GuidePage }) {
   const locale = getLocale();
-  const copy = getGuideCopy(page, locale);
+  const copy: GuideCopy | null = getGuideCopy(page, locale);
   return (
     <section className="mx-auto max-w-3xl space-y-6 px-6 py-12">
       {copy && (
@@ -40,6 +44,24 @@ export function CadGuideContent({ page }: { page: GuidePage }) {
               </p>
             );
           })}
+          {copy.steps && (
+            <>
+              <h2 className="font-display text-2xl font-semibold">
+                {copy.steps.title}
+              </h2>
+              <p className="text-muted-foreground leading-7">
+                {copy.steps.intro}
+              </p>
+              <ol className="text-muted-foreground list-decimal space-y-2 pl-6 leading-7">
+                {copy.steps.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+              <p className="text-muted-foreground leading-7">
+                {copy.steps.note}
+              </p>
+            </>
+          )}
           <p className="text-muted-foreground leading-7">
             {page === 'download'
               ? m['cad.guide.viewer_prefix']()

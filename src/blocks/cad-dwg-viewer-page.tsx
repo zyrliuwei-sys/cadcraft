@@ -26,6 +26,7 @@ export function CadDwgViewerPage() {
             {dwgViewerCopy.lead}
           </p>
           <DwgViewer
+            tool="dwg-viewer"
             labels={{
               ...dwgViewerCopy,
               limits: m['cad.online.viewer_limits'](limits),

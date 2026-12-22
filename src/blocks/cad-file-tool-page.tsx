@@ -89,6 +89,7 @@ export function CadFileToolPage({ kind }: { kind: FileToolKind }) {
             />
           ) : (
             <LocalFileTool
+              tool="dwg-to-pdf"
               output="pdf"
               labels={{
                 ...copy,
@@ -451,6 +452,7 @@ function DxfToolViewer({
     labels?.hint ?? 'Drag to pan · Scroll, pinch or use the buttons to zoom';
   return (
     <DwgViewer
+      tool="dxf-viewer"
       accept=".dxf"
       labels={{
         uploadTitle: copy.drop,

@@ -23,6 +23,7 @@ import {
   type PreviewLayer,
   type PreviewPhase,
 } from '@/lib/dwg-preview';
+import { trackToolOpen } from '@/lib/tool-events';
 import { cn } from '@/lib/utils';
 
 export type DwgViewerLabels = {
@@ -78,11 +79,14 @@ function measurement(points: Point[]) {
 }
 
 export function DwgViewer({
+  tool,
   labels,
   sizeError,
   onEdit,
   accept = '.dwg',
 }: {
+  /** Tool page name in analytics, e.g. `dwg-viewer`. */
+  tool: string;
   labels: DwgViewerLabels;
   sizeError: (issue: SizeIssue) => string;
   onEdit: (file: File) => void;
@@ -144,6 +148,7 @@ export function DwgViewer({
     setPoints([]);
     setSource(file);
     setPhase('loading');
+    const opening = trackToolOpen(tool, file);
     try {
       const drawing = await openDwgPreview(
         file,
@@ -160,9 +165,11 @@ export function DwgViewer({
       preview.current = drawing;
       setLayers(drawing.layers());
       setReady(true);
+      opening.success();
     } catch (cause) {
       if (operation.current !== controller) return;
       if (cause instanceof PreviewError && cause.code === 'binary') {
+        opening.handoff();
         onEdit(file);
         return;
       }
@@ -170,6 +177,10 @@ export function DwgViewer({
         cause instanceof DrawingImportError || cause instanceof PreviewError
           ? cause.code
           : 'preview';
+      opening.failed(
+        code,
+        cause instanceof DrawingImportError ? cause.sizeIssue : undefined
+      );
       setError(
         cause instanceof DrawingImportError && cause.sizeIssue
           ? sizeError(cause.sizeIssue)

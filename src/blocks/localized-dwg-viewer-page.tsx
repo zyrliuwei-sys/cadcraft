@@ -32,6 +32,7 @@ export function LocalizedDwgViewerPage() {
             {copy.lead}
           </p>
           <DwgViewer
+            tool="dwg-viewer"
             labels={{
               ...copy,
               limits: m['cad.online.viewer_limits'](limits),

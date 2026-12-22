@@ -16,6 +16,8 @@ import {
   type ToolPhase,
 } from '@/lib/cad-tool-engine';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
+import { trackToolOpen } from '@/lib/tool-events';
+import { track } from '@/lib/track';
 import { cn } from '@/lib/utils';
 
 export type LocalToolLabels = {
@@ -42,10 +44,13 @@ export type LocalToolLabels = {
 };
 
 export function LocalFileTool({
+  tool,
   output,
   labels,
   onEdit,
 }: {
+  /** Tool page name in analytics, e.g. `dwg-to-pdf`. */
+  tool: string;
   output: 'svg' | 'pdf';
   labels: LocalToolLabels;
   onEdit: (file: File) => void;
@@ -104,6 +109,7 @@ export function LocalFileTool({
     setPhase('loading');
     setView({ scale: 1, x: 0, y: 0 });
     pointers.current.clear();
+    const opening = trackToolOpen(tool, file);
     try {
       const blob = await exportLocalDrawing(
         file,
@@ -117,9 +123,13 @@ export function LocalFileTool({
       const localUrl = URL.createObjectURL(blob);
       urlRef.current = localUrl;
       setUrl(localUrl);
+      opening.success();
     } catch (cause) {
-      if (controller.current === pending)
-        setError(labels.errors[toolErrorCode(cause)] ?? labels.errors.engine);
+      if (controller.current === pending) {
+        const code = toolErrorCode(cause);
+        opening.failed(code);
+        setError(labels.errors[code] ?? labels.errors.engine);
+      }
     } finally {
       if (controller.current === pending) {
         controller.current = null;
@@ -278,6 +288,7 @@ export function LocalFileTool({
               <a
                 href={url}
                 download={name.replace(/\.(dwg|dxf)$/i, '') + '.pdf'}
+                onClick={() => track('tool_download', { tool, format: output })}
                 className={cn(ctaPrimary, 'h-11 px-5 text-sm')}
               >
                 <Download className="size-4" />
