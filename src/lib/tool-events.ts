@@ -5,10 +5,16 @@ import { track } from '@/lib/track';
  * Whether files picked on a tool page actually open. Sends the file type, size
  * and outcome only; never the file name or its contents.
  */
-export function trackToolOpen(tool: string, file: File) {
+export function trackToolOpen(tool: string, file: File, sample = false) {
   const started = Date.now();
   const ext = /\.(dwg|dxf|pdf)$/i.exec(file.name)?.[1].toLowerCase() ?? 'other';
-  const base = { tool, ext, size_kb: Math.round(file.size / 1024) };
+  const base = {
+    tool,
+    ext,
+    size_kb: Math.round(file.size / 1024),
+    // Our own sample always opens: keep it out of the success rate.
+    ...(sample && { sample: 1 }),
+  };
   return {
     success: () =>
       track('tool_open_success', {

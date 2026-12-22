@@ -4,7 +4,7 @@ import { getLocale } from '@/paraglide/runtime.js';
 import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
 import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
-import { viewerToolLabels } from '@/blocks/viewer-tool-labels';
+import { sampleDwg, viewerToolLabels } from '@/blocks/viewer-tool-labels';
 import { DwgViewer } from '@/components/dwg-viewer';
 import { PostFaq } from '@/components/post-faq';
 import { dwgViewerVersions } from '@/content/dwg-viewer';
@@ -33,6 +33,7 @@ export function LocalizedDwgViewerPage() {
           </p>
           <DwgViewer
             tool="dwg-viewer"
+            sampleUrl={sampleDwg}
             labels={{
               ...copy,
               limits: m['cad.online.viewer_limits'](limits),

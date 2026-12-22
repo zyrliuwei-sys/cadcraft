@@ -548,6 +548,7 @@
   "cad.viewer.length": "Lunghezza",
   "cad.viewer.area": "Area",
   "cad.viewer.clear": "Azzera",
+  "cad.viewer.sample": "Prova con un disegno di esempio",
   "cad.viewer.no_file": "Nessun disegno selezionato",
   "cad.viewer.ready": "Anteprima pronta",
   "cad.viewer.read_only": "Sola lettura",

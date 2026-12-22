@@ -3,12 +3,13 @@ import { m } from '@/paraglide/messages.js';
 import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
 import { drawingSizeError, useDrawingLimits } from '@/blocks/drawing-limits';
-import { viewerToolLabels } from '@/blocks/viewer-tool-labels';
+import { sampleDwg, viewerToolLabels } from '@/blocks/viewer-tool-labels';
 import { DwgViewer } from '@/components/dwg-viewer';
 import { PostFaq } from '@/components/post-faq';
 import {
   dwgViewerCopy,
   dwgViewerFaq,
+  dwgViewerSteps,
   dwgViewerVersions,
 } from '@/content/dwg-viewer';
 
@@ -27,6 +28,7 @@ export function CadDwgViewerPage() {
           </p>
           <DwgViewer
             tool="dwg-viewer"
+            sampleUrl={sampleDwg}
             labels={{
               ...dwgViewerCopy,
               limits: m['cad.online.viewer_limits'](limits),
@@ -51,6 +53,27 @@ export function CadDwgViewerPage() {
           </Link>
           .
         </p>
+        <DocSection id="how-to" title="How to open a DWG file online">
+          <ol className="list-decimal space-y-2 pl-6">
+            {dwgViewerSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <figure className="space-y-2">
+            <img
+              src="/imgs/cadcraft/dwg-viewer-floor-plan.webp"
+              alt="DWG viewer showing a floor plan with the layer list open and one bedroom measured"
+              width={1600}
+              height={685}
+              loading="lazy"
+              className="w-full border"
+            />
+            <figcaption className="text-sm">
+              The sample floor plan with the layer list open and one bedroom
+              measured. Values are in drawing units, here millimetres.
+            </figcaption>
+          </figure>
+        </DocSection>
         <DocSection id="supported-dwg-versions" title="Supported DWG versions">
           <p>
             The reader accepts R13 through the 2018 DWG format. A format code

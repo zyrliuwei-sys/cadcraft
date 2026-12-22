@@ -53,10 +53,12 @@ export type DwgViewerLabels = {
   length: string;
   area: string;
   clear: string;
+  sample: string;
 };
 
 const format = (value: number) =>
-  Math.abs(value) >= 1e6 || (value !== 0 && Math.abs(value) < 1e-3)
+  // A room in millimetres is already over 1e7 square units.
+  Math.abs(value) >= 1e12 || (value !== 0 && Math.abs(value) < 1e-3)
     ? value.toExponential(4)
     : Number(value.toFixed(4)).toLocaleString('en-US', {
         maximumFractionDigits: 4,
@@ -84,6 +86,7 @@ export function DwgViewer({
   sizeError,
   onEdit,
   accept = '.dwg',
+  sampleUrl,
 }: {
   /** Tool page name in analytics, e.g. `dwg-viewer`. */
   tool: string;
@@ -91,6 +94,8 @@ export function DwgViewer({
   sizeError: (issue: SizeIssue) => string;
   onEdit: (file: File) => void;
   accept?: string;
+  /** A drawing on this site to try the viewer with. */
+  sampleUrl?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -100,6 +105,7 @@ export function DwgViewer({
   const [source, setSource] = useState<File | null>(null);
   const name = source?.name;
   const [ready, setReady] = useState(false);
+  const [sampleLoading, setSampleLoading] = useState(false);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
   const [layers, setLayers] = useState<PreviewLayer[]>([]);
@@ -134,7 +140,7 @@ export function DwgViewer({
     []
   );
 
-  const open = async (file: File) => {
+  const open = async (file: File, sample = false) => {
     operation.current?.abort();
     preview.current?.destroy();
     preview.current = null;
@@ -148,7 +154,7 @@ export function DwgViewer({
     setPoints([]);
     setSource(file);
     setPhase('loading');
-    const opening = trackToolOpen(tool, file);
+    const opening = trackToolOpen(tool, file, sample);
     try {
       const drawing = await openDwgPreview(
         file,
@@ -193,6 +199,23 @@ export function DwgViewer({
         setPhase(null);
         operation.current = null;
       }
+    }
+  };
+
+  const openSample = async (url: string) => {
+    setSampleLoading(true);
+    setError('');
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(String(response.status));
+      const file = new File([await response.blob()], url.split('/').pop()!);
+      // The visitor may have picked their own drawing meanwhile.
+      if (container.current && !operation.current && !preview.current)
+        void open(file, true);
+    } catch {
+      setError(labels.errors.reader_failed ?? labels.errors.preview);
+    } finally {
+      setSampleLoading(false);
     }
   };
 
@@ -534,6 +557,16 @@ export function DwgViewer({
                   <Upload className="size-4" />
                   {labels.choose}
                 </button>
+                {sampleUrl && (
+                  <button
+                    type="button"
+                    disabled={sampleLoading}
+                    onClick={() => void openSample(sampleUrl)}
+                    className="text-sm underline underline-offset-4 disabled:opacity-50"
+                  >
+                    {labels.sample}
+                  </button>
+                )}
               </>
             )}
           </div>

@@ -378,6 +378,7 @@
   "cad.viewer.length": "Länge",
   "cad.viewer.area": "Fläche",
   "cad.viewer.clear": "Löschen",
+  "cad.viewer.sample": "Mit Beispielzeichnung testen",
   "cad.viewer.no_file": "Keine Zeichnung ausgewählt",
   "cad.viewer.ready": "Vorschau bereit",
   "cad.viewer.read_only": "Schreibgeschützt",

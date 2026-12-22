@@ -66,7 +66,23 @@ export const dwgViewerVersions = [
   ['AC1032', '2018', 'Supported for preview'],
 ];
 
+export const dwgViewerSteps = [
+  'Choose a DWG file, or drop it on the viewer. No file at hand? Select “Try a sample drawing” to open a small floor plan.',
+  'Drag to move around the drawing and scroll or pinch to zoom. “Fit drawing” brings everything back into view.',
+  'Open “Layers” to hide what you don’t need, such as dimensions or furniture.',
+  'Select “Measure” and click points: two give a length, three or more also give the area.',
+  'Need to change something? “Edit in the online editor” opens the same file for editing, and you can save the result as DXF.',
+];
+
 export const dwgViewerFaq: [string, string][] = [
+  [
+    'How can I open a DWG file online without AutoCAD?',
+    'Choose the file in the viewer at the top of this page. It opens in your browser without AutoCAD, an Autodesk account or any installation. [How to open a DWG file](/blog/how-to-open-dwg-file) compares this with the free desktop options.',
+  ],
+  [
+    'Do I need to sign in or create an account?',
+    'No. The DWG viewer works without a login, an email address or a trial. The drawing stays on your device.',
+  ],
   [
     'Which DWG versions can I open?',
     'The browser reader accepts DWG R13 through the 2018 format (AC1012–AC1032). R13/R14 support is listed but not fully tested. R12 (AC1009) and earlier files are not supported. Conversion fidelity depends on the drawing’s entities, fonts and objects.',
@@ -82,6 +98,10 @@ export const dwgViewerFaq: [string, string][] = [
   [
     'Can I turn layers off or measure a distance?',
     'Yes. After the drawing opens, use Layers to switch individual layers on and off, and Measure to click points: the viewer shows the length of the path and, from three points, the enclosed area. Points snap to nearby line ends. Values are in drawing units, so check the drawing’s units before relying on them.',
+  ],
+  [
+    'Can I open a DXF file here?',
+    'This page opens DWG only. Use the [DXF viewer](/dxf-viewer) for DXF files; it has the same layer and measuring tools.',
   ],
   [
     'Can I edit a DWG directly in this browser viewer?',

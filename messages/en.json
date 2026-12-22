@@ -1537,6 +1537,7 @@
   "cad.viewer.length": "Length",
   "cad.viewer.area": "Area",
   "cad.viewer.clear": "Clear",
+  "cad.viewer.sample": "Try a sample drawing",
   "cad.viewer.no_file": "No drawing selected",
   "cad.viewer.ready": "Preview ready",
   "cad.viewer.read_only": "Read-only",

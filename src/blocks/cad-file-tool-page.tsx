@@ -7,7 +7,7 @@ import { useEditOnline } from '@/hooks/use-edit-online';
 import { DocSection } from '@/blocks/cad-doc';
 import { drawingSizeError } from '@/blocks/drawing-limits';
 import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
-import { viewerToolLabels } from '@/blocks/viewer-tool-labels';
+import { sampleDxf, viewerToolLabels } from '@/blocks/viewer-tool-labels';
 import { DwgViewer } from '@/components/dwg-viewer';
 import { LocalFileTool } from '@/components/local-file-tool';
 import { MarkdownContent } from '@/components/markdown-content';
@@ -453,6 +453,7 @@ function DxfToolViewer({
   return (
     <DwgViewer
       tool="dxf-viewer"
+      sampleUrl={sampleDxf}
       accept=".dxf"
       labels={{
         uploadTitle: copy.drop,

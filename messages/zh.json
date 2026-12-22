@@ -1527,6 +1527,7 @@
   "cad.viewer.length": "长度",
   "cad.viewer.area": "面积",
   "cad.viewer.clear": "清除",
+  "cad.viewer.sample": "用示例图纸试试",
   "cad.viewer.no_file": "未选择图纸",
   "cad.viewer.ready": "预览已就绪",
   "cad.viewer.read_only": "只读",
