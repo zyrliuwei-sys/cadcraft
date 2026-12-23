@@ -60,8 +60,6 @@ const RECENT_FILES_CLEARANCE = 64;
 // The old onboarding flag also meant "tried a sample" or "read a tutorial".
 // Only an explicit close should suppress templates on future empty visits.
 const TEMPLATES_DISMISSED_KEY = 'cadcraft.templates_dismissed';
-// Set when the visitor closes AI drawing, which otherwise starts open.
-const AI_DISMISSED_KEY = 'cadcraft.ai_dismissed';
 // After checkout, re-check Pro every 3s for up to 30s.
 const WELCOME_PRO_CHECKS = 10;
 
@@ -192,48 +190,24 @@ export function CadOnlinePage() {
   const [aiOpen, setAiOpen] = useState(false);
   // Stays mounted once opened, so closing it doesn't lose a drawing.
   const [aiStarted, setAiStarted] = useState(false);
-  // Bumped when the visitor asks for AI drawing; opening by itself must not
-  // take the focus, which pops up the keyboard on phones.
+  // Bumped when the visitor asks for AI drawing, to move the focus there.
   const [aiFocus, setAiFocus] = useState(0);
   const aiButton = useRef<HTMLButtonElement>(null);
-  // Whether AI drawing starts open is settled; the gallery waits for it.
-  const [aiDecided, setAiDecided] = useState(false);
-  // 'no': the visitor came for, or went on to, a drawing of their own.
-  const aiAuto = useRef<'pending' | 'open' | 'no'>('pending');
-  // Back from sign-in or checkout, or a link straight to AI drawing.
+  // Back from sign-in or checkout, or a link straight to AI drawing. For
+  // everyone else it stays closed: opening by itself (2026-12-20 to 23) hid
+  // the templates, and their use fell from about 17% of visitors to 3%.
   useEffect(() => {
     setMounted(true);
     const params = new URLSearchParams(window.location.search);
     if (params.get('ai') === '1') {
-      aiAuto.current = 'no';
       setAiFocus(1);
       setAiOpen(true);
       setAiStarted(true);
-    } else if (params.get('share')) aiAuto.current = 'no';
-  }, []);
-  // Open for every visitor until they close it once.
-  useEffect(() => {
-    if (!aiKnown || aiDecided) return;
-    setAiDecided(true);
-    if (!aiEnabled || aiAuto.current !== 'pending') return;
-    try {
-      if (localStorage.getItem(AI_DISMISSED_KEY) === '1') return;
-    } catch {}
-    aiAuto.current = 'open';
-    collapseGallery();
-    setAiStarted(true);
-    setAiOpen(true);
-    track('ai_cad_auto_open');
-  }, [aiKnown, aiEnabled, aiDecided, collapseGallery]);
-  // Make room when someone opens their own drawing instead.
-  const yieldAutoAi = useCallback(() => {
-    if (aiAuto.current === 'open') setAiOpen(false);
-    aiAuto.current = 'no';
+    }
   }, []);
   const showAi = aiEnabled && aiOpen;
   // AI drawing and the gallery share the space above the editor: one at a time.
   const openAi = () => {
-    aiAuto.current = 'no';
     collapseGallery();
     setAiStarted(true);
     setAiOpen(true);
@@ -285,7 +259,8 @@ export function CadOnlinePage() {
   // Blocks opened this session; the gallery stays open so several can be picked.
   const [openedBlocks, setOpenedBlocks] = useState<string[]>([]);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('share')) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('share') || params.get('ai') === '1') return;
     try {
       if (localStorage.getItem(TEMPLATES_DISMISSED_KEY) === '1') return;
     } catch {}
@@ -293,7 +268,6 @@ export function CadOnlinePage() {
   }, []);
   const autoShowTemplates =
     galleryMode === 'auto' &&
-    aiDecided &&
     files.recentLoaded &&
     !files.recent.length &&
     (files.cloudReady || files.cloudLoadFailed) &&
@@ -406,11 +380,10 @@ export function CadOnlinePage() {
     const timer = setTimeout(() => {
       const handoff = takeEditorHandoff();
       if (!handoff) return;
-      yieldAutoAi();
       void openFile(handoff.file, handoff.template);
     });
     return () => clearTimeout(timer);
-  }, [openFile, yieldAutoAi]);
+  }, [openFile]);
 
   // /online?share=<token>: open a copy of someone's shared cloud drawing.
   useEffect(() => {
@@ -611,7 +584,6 @@ export function CadOnlinePage() {
                       const file = event.currentTarget.files?.[0];
                       event.currentTarget.value = '';
                       if (!file) return;
-                      yieldAutoAi();
                       void openFile(file);
                     }}
                   />
@@ -626,9 +598,6 @@ export function CadOnlinePage() {
                         if (!aiOpen) track('ai_cad_open');
                         openAi();
                         setAiFocus((n) => n + 1);
-                        try {
-                          localStorage.removeItem(AI_DISMISSED_KEY);
-                        } catch {}
                       }}
                       className={cn(
                         ctaPrimary,
@@ -934,9 +903,6 @@ export function CadOnlinePage() {
                 onClose={() => {
                   setAiOpen(false);
                   aiButton.current?.focus();
-                  try {
-                    localStorage.setItem(AI_DISMISSED_KEY, '1');
-                  } catch {}
                 }}
                 onAttention={openAi}
                 onOpenFile={openFile}
@@ -954,10 +920,7 @@ export function CadOnlinePage() {
             }
             recent={files.recent}
             savedAt={files.savedAt}
-            onRestore={(drawing) => {
-              yieldAutoAi();
-              return files.restore(drawing);
-            }}
+            onRestore={files.restore}
             pro={files.pro}
             cloudSavedAt={files.cloudTooLarge ? null : files.cloudSavedAt}
             cloudSaving={files.cloudSaving}

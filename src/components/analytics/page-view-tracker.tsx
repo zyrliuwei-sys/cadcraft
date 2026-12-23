@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useRouterState } from '@tanstack/react-router';
+import { useRouter, useRouterState } from '@tanstack/react-router';
 
 import { track, trackPageView } from '@/lib/track';
 
@@ -44,11 +44,15 @@ function linkEvent(href: string): [string, Record<string, string>] | null {
  * plus download / outbound clicks from any link on the site.
  */
 export function PageViewTracker() {
+  const { history } = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
-    trackPageView();
-  }, [pathname]);
+    // `pathname` has no language prefix. history.location has it, and changes
+    // before the address bar does. Until 2026-12-23 this read the address bar,
+    // which counted most link clicks as another view of the previous page.
+    trackPageView(history.location.pathname);
+  }, [pathname, history]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

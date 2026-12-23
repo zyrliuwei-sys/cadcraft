@@ -29,10 +29,13 @@ export function track(
   record(name, eventProps, variant);
 }
 
-/** Page view for our own funnel only (GA/Plausible count their own). */
-export function trackPageView() {
+/**
+ * Page view for our own funnel only (GA/Plausible count their own). Pass the
+ * path: right after a link click the address bar still has the old one.
+ */
+export function trackPageView(path: string) {
   if (typeof window === 'undefined') return;
-  record('page_view');
+  record('page_view', undefined, undefined, path);
 }
 
 // ─── First-party event queue ────────────────────────────────────────────────
@@ -156,13 +159,18 @@ function isInternal() {
   }
 }
 
-function record(name: string, props?: Props, variant?: string) {
+function record(
+  name: string,
+  props?: Props,
+  variant?: string,
+  path = window.location.pathname
+) {
   try {
     // Capture first touch before any client-side navigation changes the URL.
     firstTouch();
     queue.push({
       name,
-      path: window.location.pathname.slice(0, 200),
+      path: path.slice(0, 200),
       props,
       variant: variant ?? homeCtaVariantTag(),
       ts: Date.now(),

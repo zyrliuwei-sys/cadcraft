@@ -189,7 +189,7 @@ export function AiCadPanel({
 }: {
   /** Hidden, not removed: a drawing in progress must still arrive. */
   hidden: boolean;
-  /** Goes up each time the user asks for the panel; 0 = it opened by itself. */
+  /** Goes up each time the user asks for the panel. */
   focusRequest: number;
   /** The editor grabs the focus once as it starts. */
   editorStarting: boolean;
