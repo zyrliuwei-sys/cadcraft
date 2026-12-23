@@ -172,8 +172,13 @@ export function GamBanner({
       <p className="text-muted-foreground mb-2 font-mono text-[10px] tracking-widest uppercase">
         {label}
       </p>
-      {/* The minimum height reserves space before the ad loads. */}
-      <div ref={container} id={id} className={cn('w-full', height)} />
+      {/* The minimum height reserves space before the ad loads. GPT wraps
+          some ads in a fixed-width block, which text-center can't center. */}
+      <div
+        ref={container}
+        id={id}
+        className={cn('w-full [&>div]:mx-auto', height)}
+      />
     </div>
   );
 }
