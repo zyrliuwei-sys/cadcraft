@@ -7,7 +7,12 @@ import { cn } from '@/lib/utils';
 // without a reload here, so every slot is destroyed when its page unmounts.
 // See docs/gam-ads.md.
 
-type Slot = { addService(service: unknown): Slot };
+type Slot = {
+  addService(service: unknown): Slot;
+  setConfig(config: {
+    interstitial: { triggers: Record<string, boolean> };
+  }): void;
+};
 type Size = [width: number, height: number];
 
 type Gpt = {
@@ -76,6 +81,17 @@ const BANNERS = {
     ],
   },
 } satisfies Record<string, { id: string; height: string; sizes: Size[] }>;
+
+// The ad network turns on extra triggers for its account. "continueReading"
+// blurs the page behind a "View ad to continue" button. Setting each to false
+// here leaves only the default: a click on an ordinary link.
+const LINK_CLICKS_ONLY = {
+  continueReading: false,
+  endOfArticle: false,
+  inactivity: false,
+  navBar: false,
+  unhideWindow: false,
+};
 
 /** Queues work for GPT, adding its script on first use. */
 function withGpt(run: (gpt: Gpt) => void) {
@@ -175,11 +191,15 @@ export function GamPageAds() {
         const portrait = window.matchMedia(
           '(orientation: portrait) and (max-width: 1000px)'
         ).matches;
+        const interstitial = gpt.defineOutOfPageSlot(
+          `${UNIT_PATH}web_interstitial`,
+          format.INTERSTITIAL
+        );
+        interstitial?.setConfig({
+          interstitial: { triggers: LINK_CLICKS_ONLY },
+        });
         return [
-          gpt.defineOutOfPageSlot(
-            `${UNIT_PATH}web_interstitial`,
-            format.INTERSTITIAL
-          ),
+          interstitial,
           portrait
             ? gpt.defineOutOfPageSlot(
                 `${UNIT_PATH}bottom_anchor`,
