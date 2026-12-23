@@ -71,6 +71,7 @@ export function HomeHeroActions() {
           <a
             href={cadcraftLinks[assignment.platform]}
             data-google-vignette="false"
+            data-google-interstitial="false"
             className={ctaPrimary}
             onClick={() =>
               track('home_cta_click', {

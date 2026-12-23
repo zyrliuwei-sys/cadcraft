@@ -8,6 +8,7 @@ import { CadGuideContent } from '@/blocks/cad-guide-content';
 import { CadOnlinePage } from '@/blocks/cad-online-page';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
+import { GamBanner } from '@/components/analytics/gam-ads';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -63,6 +64,11 @@ function Page() {
           </Breadcrumb>
         )}
         <CadOnlinePage />
+        <GamBanner
+          unit="banner_1"
+          label={m['common.advertisement']()}
+          className="mx-auto max-w-7xl px-4 sm:px-6"
+        />
         <CadGuideContent page="online" />
       </main>
       <Footer />

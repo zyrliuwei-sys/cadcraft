@@ -25,7 +25,8 @@ import {
 } from '@/blocks/cad-sections';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
-import { HomeNativeAd } from '@/blocks/home-ads';
+import { HomeIntroAd } from '@/blocks/home-ads';
+import { GamPageAds } from '@/components/analytics/gam-ads';
 import { getBlogPostsFn } from '@/content/posts/server';
 
 const siteOrganization = {
@@ -140,7 +141,7 @@ function HomePage() {
         <CadHero />
         <CadTitleBlock />
         <CadWhatIs />
-        <HomeNativeAd />
+        <HomeIntroAd />
         <CadFeatures />
         <CadMarquee />
         <CadOpenSource />
@@ -153,6 +154,7 @@ function HomePage() {
         <CadCta />
       </main>
       <Footer />
+      <GamPageAds />
     </>
   );
 }

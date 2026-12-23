@@ -13,6 +13,7 @@ import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { DocLayout, DocSection, PageHero, Steps } from '@/blocks/cad-doc';
 import { CadPracticeLinks } from '@/blocks/cad-guide-content';
+import { GamBanner } from '@/components/analytics/gam-ads';
 import { CodeBlock } from '@/components/code-block';
 import { SheetFrame } from '@/components/sheet-frame';
 
@@ -227,6 +228,10 @@ export function CadTutorialsPage() {
             <DocSection id={`lesson-${i + 1}`} title={l.title}>
               {l.body}
             </DocSection>
+            {/* Between lesson 3 (drawing shapes) and lesson 4 (precision). */}
+            {i === 2 && (
+              <GamBanner unit="banner_2" label={m['common.advertisement']()} />
+            )}
           </Fragment>
         ))}
         <DocSection id="command-tutorials" title={cmd.title}>

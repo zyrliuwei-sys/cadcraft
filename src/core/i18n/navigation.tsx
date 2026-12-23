@@ -28,7 +28,15 @@ export function Link({ href, locale, prefetch, ...rest }: LinkProps) {
     return <a href={href} {...rest} />;
   }
   const Comp = RouterLink as any;
-  return <Comp to={canonicalPagePath(href)} {...rest} />;
+  // Opening the editor never triggers an Ad Manager interstitial.
+  const interstitial = /^\/online(?:[/?#]|$)/.test(href) ? 'false' : undefined;
+  return (
+    <Comp
+      to={canonicalPagePath(href)}
+      data-google-interstitial={interstitial}
+      {...rest}
+    />
+  );
 }
 
 export function usePathname(): string {

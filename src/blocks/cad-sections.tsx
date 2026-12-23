@@ -726,6 +726,7 @@ export function DownloadRows({ className }: { className?: string }) {
             href={r.href}
             // A full-screen ad must not cover the button being clicked.
             data-google-vignette="false"
+            data-google-interstitial="false"
             className={cn(ctaPrimary, 'h-11 px-5 text-sm')}
             rel="noopener noreferrer"
           >

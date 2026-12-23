@@ -10,7 +10,7 @@ declare global {
 }
 
 type Props = {
-  placement: 'home-hero' | 'home-intro';
+  placement: 'home-hero';
   slot: string;
   label: string;
   className?: string;
@@ -36,18 +36,10 @@ export function AdSenseUnit({ placement, slot, label, className }: Props) {
   }, [configured]);
 
   const unitClass = `adsense-${placement}`;
-  const tabletDimensions =
-    placement === 'home-hero'
-      ? `@media (min-width: 640px) { .${unitClass} { width: 468px; height: 60px; } }`
-      : '';
-  const desktopMedia =
-    placement === 'home-intro'
-      ? '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
-      : '(min-width: 1024px)';
   const dimensions = `
     .${unitClass} { display: block; width: 250px; height: 250px; margin: 0 auto; text-decoration: none; }
-    ${tabletDimensions}
-    @media ${desktopMedia} { .${unitClass} { width: 728px; height: 90px; } }
+    @media (min-width: 640px) { .${unitClass} { width: 468px; height: 60px; } }
+    @media (min-width: 1024px) { .${unitClass} { width: 728px; height: 90px; } }
   `;
 
   return (
