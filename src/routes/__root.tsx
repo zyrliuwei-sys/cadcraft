@@ -37,6 +37,7 @@ import {
 import { PageViewTracker } from '@/components/analytics/page-view-tracker';
 import { Plausible } from '@/components/analytics/plausible';
 import { PurchaseTracker } from '@/components/analytics/purchase-tracker';
+import { Pvuv } from '@/components/analytics/pvuv';
 import { CustomerService } from '@/components/customer-service';
 import { GoogleOneTap } from '@/components/google-one-tap';
 import { SandboxPreviewBridge } from '@/components/sandbox-preview-bridge';
@@ -151,6 +152,7 @@ function RootComponent() {
         {analytics?.clarityProjectId ? (
           <Clarity projectId={analytics.clarityProjectId} />
         ) : null}
+        <Pvuv />
         <CustomerService
           crispWebsiteId={analytics?.crispWebsiteId || undefined}
           tawkPropertyId={analytics?.tawkPropertyId || undefined}
