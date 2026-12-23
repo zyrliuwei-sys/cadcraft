@@ -3,7 +3,17 @@
 // <meta> and async <script> into <head> so they land in the SSR HTML directly
 // and are visible to the AdSense crawler in View Source. `code` is the
 // publisher ID (e.g. "ca-pub-XXXXXXXXXXXXXXXX").
-export function Ads({ code }: { code: string }) {
+//
+// `bottomAnchor` adds Google's documented data-overlays="bottom", which shows
+// a bottom anchor even though anchors are off in the Auto ads settings:
+// https://support.google.com/adsense/answer/7478225
+export function Ads({
+  code,
+  bottomAnchor = false,
+}: {
+  code: string;
+  bottomAnchor?: boolean;
+}) {
   if (!code) return null;
   return (
     <>
@@ -15,6 +25,7 @@ export function Ads({ code }: { code: string }) {
         async
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${code}`}
         crossOrigin="anonymous"
+        data-overlays={bottomAnchor ? 'bottom' : undefined}
       />
     </>
   );

@@ -1,5 +1,6 @@
 import handler from '@tanstack/react-start/server-entry';
 
+import { isDesktopUserAgent } from './lib/ads';
 import { canonicalRedirectUrl } from './lib/canonical-url';
 import { getCookieFromHeader } from './lib/cookie';
 import { applyPageCachePolicy } from './lib/page-cache-policy';
@@ -28,10 +29,11 @@ function ensureCloudflareEnv(): Promise<void> {
 }
 
 // Edge cache for the homepage HTML (Cloudflare Workers Cache API). The
-// rendered homepage is identical for every visitor (session, credits and the
+// rendered homepage is the same for every visitor on a device type (session, credits and the
 // user menu load client-side), so a 5-minute shared copy cuts TTFB without
 // changing what anyone sees. Keyed by build id so a deploy never serves HTML
-// that points at the previous build's assets. Query strings (utm_*, …) and
+// that points at the previous build's assets, and by device because computers
+// and phones get different anchor ads. Query strings (utm_*, …) and
 // other paths always render fresh; admin settings show up within 5 minutes.
 declare const __BUILD_ID__: string;
 const HTML_CACHE_PATHS = new Set(['/']);
@@ -53,7 +55,12 @@ async function renderWithEdgeCache(req: Request): Promise<Response> {
   if (!cache) return render();
 
   const url = new URL(req.url);
-  const key = new Request(`${url.origin}${url.pathname}?__v=${__BUILD_ID__}`);
+  const device = isDesktopUserAgent(req.headers.get('User-Agent'))
+    ? 'desktop'
+    : 'mobile';
+  const key = new Request(
+    `${url.origin}${url.pathname}?__v=${__BUILD_ID__}&device=${device}`
+  );
   const hit = await cache.match(key);
   if (hit?.status === 200) {
     const response = new Response(hit.body, hit);

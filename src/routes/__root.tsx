@@ -20,7 +20,7 @@ import { ThemeProvider } from 'next-themes';
 
 import { Link } from '@/core/i18n/navigation';
 import { DEFAULT_ADSENSE_CODE, envConfigs } from '@/config';
-import { NO_ADS_PATH } from '@/lib/ads';
+import { isDesktopUserAgent, NO_ADS_PATH, NO_ANCHOR_PATH } from '@/lib/ads';
 import { getQueryClient } from '@/lib/query-client';
 import { siteLanguages } from '@/lib/site-languages';
 import { cn } from '@/lib/utils';
@@ -52,6 +52,7 @@ const getAnalyticsConfigs = createServerFn().handler(async () => {
   const { getAllConfigs } = await import('@/modules/config/service');
   const { getStoredFooterBadges } =
     await import('@/modules/footer-badges/service');
+  const { getRequestHeader } = await import('@tanstack/react-start/server');
   const [configs, storedFooterBadges] = await Promise.all([
     getAllConfigs(),
     getStoredFooterBadges().catch(() => {
@@ -61,6 +62,7 @@ const getAnalyticsConfigs = createServerFn().handler(async () => {
   ]);
   return {
     footerBadges: storedFooterBadges ?? null,
+    isDesktop: isDesktopUserAgent(getRequestHeader('user-agent')),
     gaId: configs.google_analytics_id?.trim() || '',
     plausibleDomain: configs.plausible_domain?.trim() || '',
     plausibleSrc: configs.plausible_src?.trim() || '',
@@ -177,6 +179,9 @@ function RootDocument({ children }: { children: ReactNode }) {
   const isNoAdsPath = useRouterState({
     select: (s) => NO_ADS_PATH.test(s.location.pathname),
   });
+  const isNoAnchorPath = useRouterState({
+    select: (s) => NO_ANCHOR_PATH.test(s.location.pathname),
+  });
   // No ad-intent links or floating chips over the download buttons.
   const skipAdIntents = useRouterState({
     select: (s) => /^\/download\/?$/.test(s.location.pathname),
@@ -198,7 +203,10 @@ function RootDocument({ children }: { children: ReactNode }) {
         <GoogleTagManager />
         {isNotFound && <meta name="robots" content="noindex" />}
         {loadAds ? (
-          <Ads code={adsenseCode} />
+          <Ads
+            code={adsenseCode}
+            bottomAnchor={!!analytics?.isDesktop && !isNoAnchorPath}
+          />
         ) : (
           <meta name="google-adsense-account" content={adsenseCode} />
         )}

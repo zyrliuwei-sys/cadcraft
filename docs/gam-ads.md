@@ -14,5 +14,6 @@ Installed 2026-12-23 in `src/components/analytics/gam-ads.tsx`. Managing network
 - Links to `/online` and the home download buttons carry `data-google-interstitial="false"`.
 - The site changes pages without a reload, so slots are created when a page mounts and destroyed when it unmounts.
 - The interstitial's extra triggers are set to false in code. The network account has "View ad to continue" on, which blurred the home page on 2026-12-23.
-- AdSense Auto ads must have anchor and vignette ads turned off, otherwise both systems can show them together.
+- Keep anchor and vignette ads off in the AdSense Auto ads settings, otherwise both systems can show them together on phones.
+- Computers still get AdSense's bottom anchor: `data-overlays="bottom"` on the loader overrides that setting. It is added by user agent, except when the visit starts on `/online`. The home page's server cache is kept per device for this.
 - Previews: `#gamBottomAnchorDemo` and `#gamInterstitialDemo`.

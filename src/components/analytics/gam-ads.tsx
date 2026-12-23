@@ -172,12 +172,16 @@ export function GamBanner({
       <p className="text-muted-foreground mb-2 font-mono text-[10px] tracking-widest uppercase">
         {label}
       </p>
-      {/* The minimum height reserves space before the ad loads. GPT wraps
-          some ads in a fixed-width block, which text-center can't center. */}
+      {/* The minimum height reserves space before the ad loads. GPT's wrapper
+          may be a fixed-width block, set its own margin, or be wider than the
+          ad's iframe, so both the wrapper and the iframe are centered. */}
       <div
         ref={container}
         id={id}
-        className={cn('w-full [&>div]:mx-auto', height)}
+        className={cn(
+          'flex w-full flex-col items-center [&_iframe]:mx-auto!',
+          height
+        )}
       />
     </div>
   );
@@ -196,6 +200,10 @@ export function GamPageAds() {
         const portrait = window.matchMedia(
           '(orientation: portrait) and (max-width: 1000px)'
         ).matches;
+        // Never two bottom bars: AdSense shows its own on computers.
+        const adsenseAnchor = document.querySelector(
+          '#adsbygoogle-loader[data-overlays]'
+        );
         const interstitial = gpt.defineOutOfPageSlot(
           `${UNIT_PATH}web_interstitial`,
           format.INTERSTITIAL
@@ -205,7 +213,7 @@ export function GamPageAds() {
         });
         return [
           interstitial,
-          portrait
+          portrait && !adsenseAnchor
             ? gpt.defineOutOfPageSlot(
                 `${UNIT_PATH}bottom_anchor`,
                 format.BOTTOM_ANCHOR
