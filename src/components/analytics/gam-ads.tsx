@@ -188,7 +188,8 @@ export function GamBanner({
 }
 
 /**
- * Web interstitial and, on portrait phones and tablets, the bottom anchor.
+ * Web interstitial and bottom anchor. Phones and tablets held sideways get no
+ * anchor, because it would cover too much of a short screen.
  * GPT creates both containers. Never render this on the editor or on pages
  * with download buttons or a fixed bottom bar.
  */
@@ -197,10 +198,11 @@ export function GamPageAds() {
     () =>
       mountSlots((gpt) => {
         const format = gpt.enums.OutOfPageFormat;
-        const portrait = window.matchMedia(
-          '(orientation: portrait) and (max-width: 1000px)'
+        const roomForAnchor = window.matchMedia(
+          '(orientation: portrait) and (max-width: 1000px), (hover: hover) and (pointer: fine)'
         ).matches;
-        // Never two bottom bars: AdSense shows its own on computers.
+        // Never two bottom bars: a visit that started on another page keeps
+        // AdSense's on computers.
         const adsenseAnchor = document.querySelector(
           '#adsbygoogle-loader[data-overlays]'
         );
@@ -213,7 +215,7 @@ export function GamPageAds() {
         });
         return [
           interstitial,
-          portrait && !adsenseAnchor
+          roomForAnchor && !adsenseAnchor
             ? gpt.defineOutOfPageSlot(
                 `${UNIT_PATH}bottom_anchor`,
                 format.BOTTOM_ANCHOR

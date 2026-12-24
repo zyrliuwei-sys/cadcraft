@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { isDesktopUserAgent, NO_ANCHOR_PATH } from '../src/lib/ads';
+import { isDesktopUserAgent, NO_ADSENSE_ANCHOR_PATH } from '../src/lib/ads';
 
 test('only computers get the AdSense bottom anchor', () => {
   const desktop = [
@@ -22,9 +22,9 @@ test('only computers get the AdSense bottom anchor', () => {
     assert.equal(isDesktopUserAgent(ua), false, String(ua));
 });
 
-test('the editor is left out, its neighbours are not', () => {
-  assert.ok(NO_ANCHOR_PATH.test('/online'));
-  assert.ok(NO_ANCHOR_PATH.test('/online/'));
-  assert.ok(!NO_ANCHOR_PATH.test('/'));
-  assert.ok(!NO_ANCHOR_PATH.test('/tutorials'));
+test('no AdSense anchor on the editor or where Ad Manager shows its own', () => {
+  for (const path of ['/', '/online', '/online/', '/tutorials', '/tutorials/'])
+    assert.ok(NO_ADSENSE_ANCHOR_PATH.test(path), path);
+  for (const path of ['/download', '/blog', '/tutorials/layers', '/online-cad'])
+    assert.ok(!NO_ADSENSE_ANCHOR_PATH.test(path), path);
 });
