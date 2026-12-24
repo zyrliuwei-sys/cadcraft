@@ -10,6 +10,7 @@ import { faqAnswerText } from '@/lib/faq-links';
 import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
+import { ArticleAd } from '@/blocks/article-ad';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { MarkdownContent } from '@/components/markdown-content';
@@ -25,6 +26,8 @@ import {
 import { formatPostDate, loadLocalPost } from '@/content/posts';
 import { isBlogPostIndexable } from '@/content/posts/indexing';
 import { getBlogPostFn } from '@/content/posts/server';
+
+const articleComponents = { ...mdxComponents, ArticleAd };
 
 export const Route = createFileRoute('/blog/$slug')({
   loader: async ({ params }) => {
@@ -162,7 +165,7 @@ function BlogPostPage() {
 
             {LocalContent ? (
               <div className="text-foreground/90 text-[15px] leading-7">
-                <MDXProvider components={mdxComponents}>
+                <MDXProvider components={articleComponents}>
                   <LocalContent />
                 </MDXProvider>
               </div>

@@ -9,8 +9,28 @@ declare global {
   }
 }
 
+type Size = [width: number, height: number];
+
+/** Sizes on small screens, from 640px and from 1024px. */
+const SIZES = {
+  'home-hero': [
+    [250, 250],
+    [468, 60],
+    [728, 90],
+  ],
+  // A 320px phone leaves 272px for the text column.
+  'blog-article': [
+    [250, 250],
+    [336, 280],
+    [336, 280],
+  ],
+} satisfies Record<string, [Size, Size, Size]>;
+
+const box = ([width, height]: Size) =>
+  `width: ${width}px; height: ${height}px;`;
+
 type Props = {
-  placement: 'home-hero';
+  placement: keyof typeof SIZES;
   slot: string;
   label: string;
   className?: string;
@@ -36,10 +56,11 @@ export function AdSenseUnit({ placement, slot, label, className }: Props) {
   }, [configured]);
 
   const unitClass = `adsense-${placement}`;
+  const [small, medium, large] = SIZES[placement];
   const dimensions = `
-    .${unitClass} { display: block; width: 250px; height: 250px; margin: 0 auto; text-decoration: none; }
-    @media (min-width: 640px) { .${unitClass} { width: 468px; height: 60px; } }
-    @media (min-width: 1024px) { .${unitClass} { width: 728px; height: 90px; } }
+    .${unitClass} { display: block; ${box(small)} margin: 0 auto; text-decoration: none; }
+    @media (min-width: 640px) { .${unitClass} { ${box(medium)} } }
+    @media (min-width: 1024px) { .${unitClass} { ${box(large)} } }
   `;
 
   return (

@@ -12,6 +12,7 @@ import { defineConfig } from 'vite';
 
 import { paraglideDirectImports } from './paraglide-direct-imports.mjs';
 import { paraglideConfig } from './paraglide.config.mjs';
+import { remarkArticleAd } from './remark-article-ad.mjs';
 import { loadEnvFiles } from './src/lib/env';
 
 // Populate process.env from .env.local / .env.{NODE_ENV} / .env for the
@@ -145,7 +146,7 @@ export default defineConfig({
       ...mdx({
         providerImportSource: '@mdx-js/react',
         // GFM tables in blog posts and static pages
-        remarkPlugins: [remarkGfm],
+        remarkPlugins: [remarkGfm, remarkArticleAd],
       }),
     },
     tailwindcss(),

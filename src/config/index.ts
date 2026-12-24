@@ -28,6 +28,8 @@ export const envConfigs: Record<string, string> = {
   // Public display-unit IDs from the AdSense account, never invented.
   adsense_home_hero_slot:
     publicEnv('VITE_ADSENSE_HOME_HERO_SLOT') || '4174325864',
+  adsense_blog_article_slot:
+    publicEnv('VITE_ADSENSE_BLOG_ARTICLE_SLOT') || '1961044694',
 
   // Public biography supplied by the site owner, never inferred from account data.
   site_author_name: publicEnv('VITE_SITE_AUTHOR_NAME') ?? '',
