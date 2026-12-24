@@ -3,7 +3,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { getAuth } from '@/core/auth';
 import { getPricingProduct } from '@/config/pricing';
 import { getAllConfigs } from '@/modules/config/service';
-import { createCheckout } from '@/modules/payment/service';
+import {
+  createCheckout,
+  resolveCheckoutProvider,
+} from '@/modules/payment/service';
 import { checkoutCancelPath } from '@/lib/checkout-intent';
 import { enforceMinIntervalRateLimit } from '@/lib/rate-limit';
 import { respData, respErr } from '@/lib/resp';
@@ -57,10 +60,9 @@ async function POST({ request }: { request: Request }) {
     // Only the charged amount is overridden — credits granted and order
     // amount stored both come from the authoritative catalog.
     const configs = await getAllConfigs();
-    const providerKey = payment_provider || configs.default_payment_provider;
-    const testAmountRaw = providerKey
-      ? configs[`${providerKey}_test_amount`]
-      : undefined;
+    const provider = await resolveCheckoutProvider(payment_provider);
+    if (!provider) return respErr('No payment provider configured');
+    const testAmountRaw = configs[`${provider}_test_amount`];
     const testAmount = testAmountRaw ? parseInt(testAmountRaw) : 0;
     const chargeAmount = testAmount > 0 ? testAmount : product.priceInCents;
 
@@ -105,7 +107,7 @@ async function POST({ request }: { request: Request }) {
             }
           : undefined,
       },
-      provider: payment_provider,
+      provider,
     });
 
     return respData({ checkout_url: checkout.checkoutInfo.checkoutUrl });

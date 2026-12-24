@@ -17,6 +17,7 @@ import {
   parseCheckoutIntent,
   type CheckoutIntent,
 } from '@/lib/checkout-intent';
+import { pickPaymentProvider } from '@/lib/payment-provider';
 import { currentPathWithQuery } from '@/lib/redirect';
 import { track } from '@/lib/track';
 import { m } from '@/paraglide/messages.js';
@@ -197,16 +198,17 @@ export function useCheckout({
       const enabled = ALL_PROVIDERS.filter(
         (p) => cfg[`${p}_enabled`] === 'true'
       );
-      const configuredDefault = ALL_PROVIDERS.find(
-        (p) => p === cfg.default_payment_provider
-      );
       if (cfg.select_payment_enabled === 'true' && enabled.length > 1) {
         setPendingPlan(plan);
         setModalMounted(true);
         setModalOpen(true);
         return;
       }
-      await startCheckout(plan, context, configuredDefault ?? enabled[0]);
+      await startCheckout(
+        plan,
+        context,
+        pickPaymentProvider(enabled, cfg.default_payment_provider)
+      );
     } catch {
       // Mutation errors are tracked/toasted by onError; keep retries explicit.
     } finally {

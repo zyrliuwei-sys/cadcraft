@@ -30,6 +30,7 @@ import {
   type UpdateSubscription,
 } from '@/modules/subscriptions/service';
 import { getSnowId, getUniSeq, getUuid } from '@/lib/hash';
+import { pickPaymentProvider } from '@/lib/payment-provider';
 
 // --- Order types ---
 
@@ -179,6 +180,17 @@ function withPurchaseParams(url: string, params: Record<string, string>) {
   } catch {
     return url;
   }
+}
+
+/** Resolve to a provider that is switched on; undefined if none is. */
+export async function resolveCheckoutProvider(requested?: unknown) {
+  const pm = await getPaymentManager();
+  const configs = await getAllConfigs();
+  return pickPaymentProvider(
+    pm.getProviderNames(),
+    typeof requested === 'string' ? requested : undefined,
+    configs.default_payment_provider
+  );
 }
 
 export async function createCheckout(params: {
