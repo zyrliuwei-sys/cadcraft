@@ -19,11 +19,14 @@ import {
 // Shown once per browser session: a second download click (another
 // platform, a retry) shouldn't keep interrupting.
 const SEEN_KEY = 'cadcraft.download_next_seen';
+/** Window event fired when the dialog closes, however it was closed. */
+const CLOSED_EVENT = 'cadcraft:download-next-closed';
 
 /**
  * After a desktop download starts, people used to leave while the file was
  * still downloading. Show what to do next: install steps for that platform,
- * and something useful to do meanwhile (online editor, tutorials).
+ * and something useful to do meanwhile (tutorials first, since they just chose
+ * the desktop app; the online editor second).
  */
 export function DownloadNextSteps() {
   const [platform, setPlatform] = useState<string | null>(null);
@@ -54,9 +57,18 @@ export function DownloadNextSteps() {
   };
   const items = platform ? (steps[platform] ?? []) : [];
 
-  const go = (target: string) => {
-    track('download_next_click', { platform: platform ?? '', target });
+  const close = () => {
     setPlatform(null);
+    window.dispatchEvent(new Event(CLOSED_EVENT));
+  };
+
+  const go = (target: string) => {
+    track('download_next_click', {
+      platform: platform ?? '',
+      target,
+      source: 'dialog',
+    });
+    close();
   };
 
   return (
@@ -65,7 +77,7 @@ export function DownloadNextSteps() {
       onOpenChange={(open) => {
         if (!open) {
           track('download_next_dismiss', { platform: platform ?? '' });
-          setPlatform(null);
+          close();
         }
       }}
     >
@@ -97,26 +109,26 @@ export function DownloadNextSteps() {
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             <Link
-              href="/online"
-              onClick={() => go('online')}
+              href="/tutorials"
+              onClick={() => go('tutorials')}
               className={cn(
                 ctaPrimary,
                 'h-auto min-h-10 px-3 py-2 text-center text-sm whitespace-normal'
               )}
             >
-              <MonitorPlay className="size-4 shrink-0" aria-hidden />
-              {m['cad.dl.next_online']()}
+              <BookOpen className="size-4 shrink-0" aria-hidden />
+              {m['cad.dl.next_tutorials']()}
             </Link>
             <Link
-              href="/tutorials"
-              onClick={() => go('tutorials')}
+              href="/online"
+              onClick={() => go('online')}
               className={cn(
                 ctaSecondary,
                 'h-auto min-h-10 px-3 py-2 text-center text-sm whitespace-normal'
               )}
             >
-              <BookOpen className="size-4 shrink-0" aria-hidden />
-              {m['cad.dl.next_tutorials']()}
+              <MonitorPlay className="size-4 shrink-0" aria-hidden />
+              {m['cad.dl.next_online']()}
             </Link>
           </div>
         </div>
@@ -135,5 +147,40 @@ export function DownloadNextSteps() {
         </p>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * One line next to the download buttons that keeps the tutorial link on the
+ * page after the dialog is closed. Renders nothing until this browser session
+ * has started a download.
+ */
+export function DownloadNextLink({ className }: { className?: string }) {
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SEEN_KEY)) setShown(true);
+    } catch {}
+    const onClosed = () => setShown(true);
+    window.addEventListener(CLOSED_EVENT, onClosed);
+    return () => window.removeEventListener(CLOSED_EVENT, onClosed);
+  }, []);
+
+  if (!shown) return null;
+  return (
+    <p className={cn('flex flex-wrap items-center gap-x-2 text-sm', className)}>
+      <BookOpen className="text-signal-ink size-4 shrink-0" aria-hidden />
+      {m['cad.dl.next_later']()}
+      <Link
+        href="/tutorials"
+        onClick={() =>
+          track('download_next_click', { target: 'tutorials', source: 'page' })
+        }
+        className="text-signal-ink font-semibold underline underline-offset-4"
+      >
+        {m['cad.dl.next_later_link']()}
+      </Link>
+    </p>
   );
 }

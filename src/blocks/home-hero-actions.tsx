@@ -14,6 +14,7 @@ import {
 } from '@/lib/home-cta-experiment';
 import { track } from '@/lib/track';
 import { m } from '@/paraglide/messages.js';
+import { DownloadNextLink } from '@/blocks/download-next-steps';
 
 export function HomeHeroActions() {
   const ref = useRef<HTMLDivElement>(null);
@@ -103,6 +104,7 @@ export function HomeHeroActions() {
           {m['home.hero.all_downloads']()}
         </Link>
       )}
+      <DownloadNextLink className="mt-1" />
     </div>
   );
 }

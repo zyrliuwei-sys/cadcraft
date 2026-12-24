@@ -18,6 +18,7 @@ import { cadcraftPriceText } from '@/config/cadcraft-pricing';
 import { ctaPrimary, ctaSecondary } from '@/lib/cta';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
+import { DownloadNextLink } from '@/blocks/download-next-steps';
 import { HomeBannerAd } from '@/blocks/home-ads';
 import { HomeHeroActions } from '@/blocks/home-hero-actions';
 import { CodeBlock } from '@/components/code-block';
@@ -753,6 +754,7 @@ export function DownloadRows({ className }: { className?: string }) {
           {m['home.hero.cta_online']()}
         </Link>
       </div>
+      <DownloadNextLink className="border-t p-5 sm:px-6" />
     </div>
   );
 }
