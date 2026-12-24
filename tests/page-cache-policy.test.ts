@@ -6,9 +6,9 @@ import { applyPageCachePolicy } from '../src/lib/page-cache-policy';
 
 const origin = 'https://cadcraft.org';
 const groups = ['/', '/download', '/dwg-viewer', '/online', '/dxf-viewer'];
-const paths = ['pt', 'it', 'de'].flatMap((language) =>
-  groups.map((page) => `/${language}${page}`)
-);
+const paths = ['pt', 'it', 'de']
+  .flatMap((language) => groups.map((page) => `/${language}${page}`))
+  .concat('/ko/', '/ko/download');
 
 function expectNoStore(response: Response) {
   assert.equal(

@@ -56,9 +56,11 @@ export async function convertDwg(
       }
     };
     const cancel = () => finish(new DrawingImportError('cancelled'));
-    const timer = setTimeout(
-      () => finish(new DrawingImportError('timeout')),
-      file.size >= 8 * MIB ? LARGE_TIMEOUT_MS : DWG_TIMEOUT_MS
+    // Downloading the reader has its own limit, so a slow connection doesn't
+    // use up the time for the conversion.
+    let timer = setTimeout(
+      () => finish(new DrawingImportError('reader_failed')),
+      LARGE_TIMEOUT_MS
     );
     signal.addEventListener('abort', cancel, { once: true });
     worker.onerror = (event) => {
@@ -75,8 +77,14 @@ export async function convertDwg(
       }>
     ) => {
       if (settled) return;
-      if (event.data.type === 'converting') onConverting();
-      else if (event.data.type === 'error')
+      if (event.data.type === 'converting') {
+        clearTimeout(timer);
+        timer = setTimeout(
+          () => finish(new DrawingImportError('timeout')),
+          file.size >= 2 * MIB ? LARGE_TIMEOUT_MS : DWG_TIMEOUT_MS
+        );
+        onConverting();
+      } else if (event.data.type === 'error')
         finish(
           new DrawingImportError(
             event.data.code ?? 'conversion',

@@ -4,7 +4,10 @@ export const languageTargets = [
   ['it-IT', '/it'],
   ['pt-BR', '/pt'],
   ['de-DE', '/de'],
+  ['ko-KR', '/ko'],
 ];
+// Korean ships these pages only; its other links lead to the English pages.
+export const koreanLanguageGroups = ['/', '/download'];
 export const languageGroups = [
   '/',
   '/download',
@@ -31,9 +34,11 @@ const allGroups = [...languageGroups, ...italianLanguageGroups];
 // Deep pages ship in Italian and Brazilian Portuguese; German has core pages only.
 const deepLanguages = ['en', 'it-IT', 'pt-BR'];
 const groupTargets = (group) =>
-  italianLanguageGroups.includes(group)
-    ? languageTargets.filter(([lang]) => deepLanguages.includes(lang))
-    : languageTargets;
+  languageTargets.filter(([lang]) =>
+    lang === 'ko-KR'
+      ? koreanLanguageGroups.includes(group)
+      : languageGroups.includes(group) || deepLanguages.includes(lang)
+  );
 const urlPath = (prefix, page) => prefix + (page === '/' ? '/' : page);
 function attributes(tag) {
   return Object.fromEntries(
@@ -57,8 +62,9 @@ export function checkLanguagePage(html, path) {
   if (
     alternates.some(
       (a) =>
-        !['en', 'it-IT', 'pt-BR', 'de-DE', 'x-default'].includes(a.hreflang) ||
-        /\/(?:zh|ko)(?:\/|$)/.test(a.href ?? '')
+        !['en', 'it-IT', 'pt-BR', 'de-DE', 'ko-KR', 'x-default'].includes(
+          a.hreflang
+        ) || /\/zh(?:\/|$)/.test(a.href ?? '')
     )
   )
     errors.push(`${path}: retired/unshipped hreflang`);
@@ -97,19 +103,22 @@ export function checkLanguagePage(html, path) {
     .find((a) => a.rel === 'canonical');
   if (canonical?.href !== origin + path)
     errors.push(`${path}: incorrect canonical`);
-  const requiresSwitcher =
-    targets.length === languageTargets.length || locale !== 'en';
+  const requiresSwitcher = languageGroups.includes(group) || locale !== 'en';
   if (!requiresSwitcher && switcher)
     errors.push(`${path}: changed the English switcher layout`);
   if (requiresSwitcher) {
     const anchors = [...(switcher ?? '').matchAll(/<a\b[^>]*>/gi)].map(
       (m) => attributes(m[0]).href
     );
-    const expectedHrefs = languageTargets.map(([lang, prefix]) =>
-      targets.some(([target]) => target === lang)
-        ? urlPath(prefix, group)
-        : group
-    );
+    const expectedHrefs = languageTargets
+      .filter(
+        ([lang]) => lang !== 'ko-KR' || koreanLanguageGroups.includes(group)
+      )
+      .map(([lang, prefix]) =>
+        targets.some(([target]) => target === lang)
+          ? urlPath(prefix, group)
+          : group
+      );
     if (anchors.sort().join('|') !== expectedHrefs.sort().join('|'))
       errors.push(`${path}: incorrect switcher targets or English fallback`);
   }
@@ -146,7 +155,9 @@ export function checkLanguagePage(html, path) {
       (m) => attributes(m[0]).href
     );
     for (const [target, fallback] of [
-      [prefix + '/online', '/online'],
+      locale === 'ko-KR'
+        ? ['/online', prefix + '/online']
+        : [prefix + '/online', '/online'],
       [prefix + '/download', '/download'],
       deepLanguages.includes(locale)
         ? [prefix + '/tutorials', '/tutorials']
@@ -213,10 +224,11 @@ export function checkLanguageSitemap(xml) {
     url: /<loc>(.*?)<\/loc>/.exec(m[1])?.[1],
   }));
   const translated = entries.filter((e) =>
-    /^https:\/\/cadcraft\.org\/(?:it|pt|de)(?:\/|$)/.test(e.url ?? '')
+    /^https:\/\/cadcraft\.org\/(?:it|pt|de|ko)(?:\/|$)/.test(e.url ?? '')
   );
   const expectedTranslated =
-    languageGroups.length * (languageTargets.length - 1) +
+    languageGroups.length * (languageTargets.length - 2) +
+    koreanLanguageGroups.length +
     italianLanguageGroups.length * (deepLanguages.length - 1);
   if (translated.length !== expectedTranslated)
     errors.push(

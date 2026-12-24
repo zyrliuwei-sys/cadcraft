@@ -1,6 +1,6 @@
 import { translatedPagePaths } from './site-languages';
 
-const LANGUAGE_PATH = /^\/(?:pt|it|de)(?:\/|$)/;
+const LANGUAGE_PATH = /^\/(?:pt|it|de|ko)(?:\/|$)/;
 const ENGLISH_PAGE_PATHS = new Set<string>(translatedPagePaths);
 
 /** Keep redirects and the localized page groups out of downstream caches. */

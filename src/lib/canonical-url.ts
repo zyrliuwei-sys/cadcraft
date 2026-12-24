@@ -8,7 +8,7 @@ export function canonicalPagePath(path: string): string {
   const pathname = boundary < 0 ? path : path.slice(0, boundary);
   const suffix = boundary < 0 ? '' : path.slice(boundary);
   const trimmed = pathname.replace(/\/+$/, '') || '/';
-  return (/^\/(pt|it|de)$/.test(trimmed) ? trimmed + '/' : trimmed) + suffix;
+  return (/^\/(pt|it|de|ko)$/.test(trimmed) ? trimmed + '/' : trimmed) + suffix;
 }
 
 /** Apply the page form after localization (which may reintroduce a slash). */

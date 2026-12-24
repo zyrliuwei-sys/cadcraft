@@ -22,6 +22,11 @@ window.__cadcraftFail = function (stage, err) {
 // a rejected promise rather than a throw we can catch.
 addEventListener('error', function (e) { window.__cadcraftFail('runtime', e.error || e.message); });
 addEventListener('unhandledrejection', function (e) { window.__cadcraftFail('runtime', e.reason); });
+// Early WebGPU versions have no GPUAdapter.info. The app reads it on start and
+// crashes ("reading 'description'"). Hide WebGPU there: the app then uses WebGL2.
+if (typeof GPUAdapter !== 'undefined' && !('info' in GPUAdapter.prototype)) {
+  Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true });
+}
 </script>
 <script type="module">
 const state = window.__cadcraftLoad;

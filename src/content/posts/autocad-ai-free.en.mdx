@@ -2,8 +2,9 @@ import { PostFaq } from '@/components/post-faq';
 
 export const meta = {
   title: 'AutoCAD AI for Free: What Works Without a Subscription',
+  seo_title: 'AutoCAD AI: Free Tools and Built-in Features (2027)',
   description:
-    'What AI is actually built into AutoCAD 2027, what it needs, and four free ways to use AI for CAD instead: chat models that write scripts, an AI agent driving open-source CADCraft, and text-to-CAD tools. With a real AI-written drawing and the two mistakes it made.',
+    'Is AutoCAD AI free? What Autodesk Assistant and Smart Blocks do, which AI tools can draw, and four free ways to use AI for CAD, tested on a real drawing.',
   created_at: '2026-10-30',
   cover: '/imgs/blog/ai-cad-free-routes.svg',
   faq: [
@@ -14,6 +15,10 @@ export const meta = {
     [
       'What AI features does AutoCAD 2027 have?',
       'Autodesk Assistant, which in 2027 became an agent (tech preview) that runs through a local MCP server: it answers questions, compares dimension styles, checks a drawing against a standards file and selects objects by description. Autodesk says it can’t yet create or edit drawing content. Smart Blocks and Markup Import/Assist carry over from earlier releases.',
+    ],
+    [
+      'Is there an AI drawing generator for AutoCAD?',
+      'Not inside AutoCAD 2027 for Windows: Autodesk lists its AutoCAD MCP server, which Autodesk Assistant uses, as read-only. To generate a drawing from a prompt, have a chat model write a script you run, or connect an AI agent to a program it can draw in, such as CADCraft (free) or AutoCAD through a community MCP server.',
     ],
     [
       'Can ChatGPT or Claude make AutoCAD drawings?',
@@ -37,6 +42,21 @@ _cadcraft.org is an independent guide. CADCraft is an open-source CAD program ([
 
 ![Four ways to use AI for CAD for free: AutoCAD's built-in AI needs a subscription and its agent mode is a Windows tech preview; a chat model can write a script you run; an AI agent can drive CADCraft over MCP; text-to-CAD generators make 3D parts](/imgs/blog/ai-cad-free-routes.svg)
 
+## AutoCAD AI tools compared
+
+The question that separates these tools is whether the AI can **draw**, or only read and advise.
+
+| AI tool                                                                                                                                                  | Can it draw 2D geometry?     | Needs AutoCAD?                          | Cost                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------- | --------------------------------------------- |
+| Autodesk Assistant (2027)                                                                                                                                | No, reads and selects        | Yes, on Windows                         | Part of the subscription                      |
+| Smart Blocks, Markup Assist                                                                                                                              | Places blocks, helps edit    | Yes                                     | Part of the subscription                      |
+| ChatGPT, Claude or Gemini writing a script                                                                                                               | Yes, when you run the script | No, CADCraft runs scripts too           | Free tiers, with limits                       |
+| Claude or another agent in [CADCraft over MCP](/blog/autocad-ai-agent-mcp)                                                                               | Yes, and it can check itself | No                                      | CADCraft is free; the AI client has limits    |
+| Community AutoCAD MCP servers, such as [autocad-mcp](https://github.com/puran-water/autocad-mcp) and [Autocad-MCP](https://github.com/U-C4N/Autocad-MCP) | Yes                          | For live drawing; both also work on DXF | Free, MIT licence; AutoCAD itself is not free |
+| Text-to-CAD generators                                                                                                                                   | No, they make 3D parts       | No                                      | Varies                                        |
+
+We tested the script and CADCraft routes, and show the results below. The community servers are listed from their own documentation (December 2026); we haven't tested them.
+
 ## What AI is actually in AutoCAD
 
 | Feature                          | What it does                                                                   | Status                                 |
@@ -47,7 +67,7 @@ _cadcraft.org is an independent guide. CADCraft is an open-source CAD program ([
 | Markup Import and Markup Assist  | Reads markups from a PDF or photo and helps apply them                         | Released                               |
 | Autodesk Assistant (2027 agent)  | Answers questions, compares styles, checks standards, selects by a description | Tech preview, Windows desktop app only |
 
-The 2027 Assistant is the interesting one. It understands plain-language requests, breaks them into steps, and carries them out through a **local MCP server** that the AutoCAD installer adds. In Autodesk's examples it compares two dimension styles, checks the drawing against a `.dws` standards file, selects "all block references on layer X whose name contains Y", and highlights zero-length objects. What it **can't** do yet, by Autodesk's own description, is draw or change geometry, or export PDFs.
+The 2027 Assistant is the interesting one. It understands plain-language requests, breaks them into steps, and carries them out through a **local MCP server** that the AutoCAD installer adds. In Autodesk's examples it compares two dimension styles, checks the drawing against a `.dws` standards file, selects "all block references on layer X whose name contains Y", and highlights zero-length objects. What it **can't** do yet, by Autodesk's own description, is draw or change geometry, or export PDFs. Autodesk's [page for that server](https://help.autodesk.com/view/ADSKMCP/ENU/?guid=ADSKMCP_AutoCADCivil3DMcp_autodesk_autocad_civil_3d_mcp_html) lists it as read-only in AutoCAD, with write tools only in Civil 3D, and names Autodesk Assistant as the only supported AI client.
 
 All of it needs a paid AutoCAD (or AutoCAD LT, for the features LT has). There's no free AutoCAD with AI. The free education licence is for students and teachers only, and "AutoCAD AI free download" sites offering more than that are cracked copies.
 

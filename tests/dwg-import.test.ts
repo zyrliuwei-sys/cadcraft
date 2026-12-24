@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { convertDwgToDxf } from 'dwgdxf';
 
 import {
@@ -8,7 +8,9 @@ import {
   drawingKind,
   DWG_TIMEOUT_MS,
   dxfName,
+  LARGE_TIMEOUT_MS,
   MAX_DWG_BYTES,
+  MIB,
   validateDwgHeader,
 } from '../src/lib/dwg-format';
 import { convertDwg } from '../src/lib/dwg-import';
@@ -135,12 +137,19 @@ test('cancelling an active conversion terminates its worker', async (t) => {
   assert.equal(terminated, true);
 });
 
-test('an unresponsive converter is terminated at the time limit', async (t) => {
-  let started = false;
+/** Runs a conversion on a worker that goes silent, then lets `wait` ms pass. */
+async function stalledImport(
+  t: TestContext,
+  size: number,
+  readerLoads: boolean,
+  wait: number
+) {
+  let worker: WorkerStub | undefined;
   let terminated = false;
   class WorkerStub {
+    onmessage?: (event: { data: { type: string } }) => void;
     postMessage() {
-      started = true;
+      worker = this;
     }
     terminate() {
       terminated = true;
@@ -156,21 +165,47 @@ test('an unresponsive converter is terminated at the time limit', async (t) => {
     else Reflect.deleteProperty(globalThis, 'Worker');
   });
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const bytes = new Uint8Array(128);
+  const bytes = new Uint8Array(size);
   bytes.set(new TextEncoder().encode('AC1032'));
+  let code: string | undefined;
   const pending = convertDwg(
     new File([bytes], 'plan.dwg'),
     new AbortController().signal,
     () => {}
-  );
-  const rejected = assert.rejects(
-    pending,
-    (e) => e instanceof DrawingImportError && e.code === 'timeout'
-  );
-  for (let i = 0; i < 20 && !started; i++)
+  ).catch((e) => {
+    code = e.code;
+  });
+  for (let i = 0; i < 20 && !worker; i++)
     await new Promise((r) => setImmediate(r));
-  assert.equal(started, true);
-  t.mock.timers.tick(DWG_TIMEOUT_MS);
-  await rejected;
+  assert.ok(worker);
+  if (readerLoads) {
+    // Most of the loading time has passed when the reader arrives.
+    t.mock.timers.tick(LARGE_TIMEOUT_MS - 1);
+    worker.onmessage?.({ data: { type: 'converting' } });
+  }
+  t.mock.timers.tick(wait - 1);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(code, undefined);
+  t.mock.timers.tick(1);
+  await pending;
   assert.equal(terminated, true);
+  return code;
+}
+
+test('a reader that never loads is reported as such', async (t) => {
+  assert.equal(
+    await stalledImport(t, 128, false, LARGE_TIMEOUT_MS),
+    'reader_failed'
+  );
+});
+
+test('the conversion time limit starts when the reader has loaded', async (t) => {
+  assert.equal(await stalledImport(t, 128, true, DWG_TIMEOUT_MS), 'timeout');
+});
+
+test('drawings from 2 MiB get the longer conversion time', async (t) => {
+  assert.equal(
+    await stalledImport(t, 2 * MIB, true, LARGE_TIMEOUT_MS),
+    'timeout'
+  );
 });

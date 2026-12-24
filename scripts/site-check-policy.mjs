@@ -85,7 +85,7 @@ export function checkPage(html, path) {
     const url = new URL(value, 'https://cadcraft.org');
     if (
       url.pathname !== '/' &&
-      !/^\/(?:pt|it|de)\/$/.test(url.pathname) &&
+      !/^\/(?:pt|it|de|ko)\/$/.test(url.pathname) &&
       url.pathname.endsWith('/')
     ) {
       issues.push(`${path}: trailing slash in page URL ${value}`);
@@ -100,7 +100,7 @@ export function checkPage(html, path) {
       const url = new URL(value);
       if (
         url.pathname !== '/' &&
-        !/^\/(?:pt|it|de)\/$/.test(url.pathname) &&
+        !/^\/(?:pt|it|de|ko)\/$/.test(url.pathname) &&
         url.pathname.endsWith('/')
       )
         issues.push(`${path}: trailing slash in JSON-LD URL ${value}`);
@@ -139,7 +139,7 @@ export function checkSitemap(xml) {
     const url = new URL(value.replaceAll('&amp;', '&'));
     if (
       url.pathname !== '/' &&
-      !/^\/(?:pt|it|de)\/$/.test(url.pathname) &&
+      !/^\/(?:pt|it|de|ko)\/$/.test(url.pathname) &&
       url.pathname.endsWith('/')
     )
       issues.push(`sitemap.xml: trailing slash ${value}`);

@@ -21,6 +21,18 @@
     'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
+/* Korean: system Hangul fonts, and lines that break between words only. */
+:root:lang(ko) {
+  --font-sans:
+    'IBM Plex Sans Variable', 'Apple SD Gothic Neo', 'Malgun Gothic',
+    'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+  --font-display-family:
+    'Archivo Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR',
+    'Noto Sans CJK KR', sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

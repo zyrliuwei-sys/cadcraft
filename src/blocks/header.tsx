@@ -1,6 +1,10 @@
 import { usePathname } from '@/core/i18n/navigation';
 import localizedPages from '@/config/localized-pages.json';
-import { pageLanguageVariants, siteLanguages } from '@/lib/site-languages';
+import {
+  isPartialLanguage,
+  pageLanguageVariants,
+  siteLanguages,
+} from '@/lib/site-languages';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { toolLinks } from '@/blocks/tool-links';
@@ -32,18 +36,25 @@ export function Header() {
       showDesktopCta={path !== '/' && path !== '/online'}
       languageLinks={
         showSwitcher
-          ? siteLanguages.map((language) => {
-              const target = variants.find(
-                (variant) => variant.locale === language.locale
-              );
-              return {
-                href: target?.path ?? path,
-                label: language.label,
-                locale: language.locale,
-                targetLocale: target?.locale ?? 'en',
-                current: language.locale === locale,
-              };
-            })
+          ? siteLanguages
+              // Don't offer a language that would only reload this page.
+              .filter(
+                (language) =>
+                  !isPartialLanguage(language.locale) ||
+                  variants.some((v) => v.locale === language.locale)
+              )
+              .map((language) => {
+                const target = variants.find(
+                  (variant) => variant.locale === language.locale
+                );
+                return {
+                  href: target?.path ?? path,
+                  label: language.label,
+                  locale: language.locale,
+                  targetLocale: target?.locale ?? 'en',
+                  current: language.locale === locale,
+                };
+              })
           : []
       }
       languageLabel={
@@ -53,7 +64,9 @@ export function Header() {
             ? 'Lingua'
             : getLocale() === 'de-DE'
               ? 'Sprache'
-              : 'Language'
+              : getLocale() === 'ko-KR'
+                ? '언어'
+                : 'Language'
       }
     />
   );

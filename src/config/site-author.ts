@@ -24,6 +24,7 @@ export const siteAuthor = {
     'it-IT': 'Il team di cadcraft.org',
     'pt-BR': 'Equipe do cadcraft.org',
     'de-DE': 'Das Team von cadcraft.org',
+    'ko-KR': 'cadcraft.org 팀',
     zh: 'cadcraft.org 团队',
   } as Record<string, string>,
 };

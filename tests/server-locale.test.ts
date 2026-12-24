@@ -19,12 +19,17 @@ test('cold concurrent requests share one store instance but retain separate URL 
     ['/it', 'it-IT'],
     ['/de', 'de-DE'],
   ] as const;
-  const requests = variants.flatMap(([prefix, locale]) =>
-    pages.map((page) => ({
-      path: prefix + page,
-      locale,
-      page,
-    }))
+  const requests: { path: string; locale: string; page: string }[] =
+    variants.flatMap(([prefix, locale]) =>
+      pages.map((page) => ({
+        path: prefix + page,
+        locale,
+        page,
+      }))
+    );
+  requests.push(
+    { path: '/ko/', locale: 'ko-KR', page: '/' },
+    { path: '/ko/download', locale: 'ko-KR', page: '/download' }
   );
   await Promise.all(
     requests.map(async ({ path, locale, page }, i) => {

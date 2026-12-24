@@ -36,11 +36,13 @@ const langs = [
   ['de-DE', '/de'],
 ] as const;
 const pages = ['/', '/download', '/dwg-viewer', '/online', '/dxf-viewer'];
+const koreanPages = ['/', '/download'];
 
-test('only the five shipped page groups get four reciprocal variants, preserving English URLs', () => {
+test('only the five shipped page groups get reciprocal variants, preserving English URLs', () => {
   for (const page of pages) {
     const variants = pageLanguageVariants(page);
-    assert.equal(variants.length, 4);
+    const count = koreanPages.includes(page) ? 5 : 4;
+    assert.equal(variants.length, count);
     assert.equal(pageLanguagePath(page, 'en'), page);
     for (const [locale, prefix] of langs) {
       const path = prefix + (page === '/' ? '/' : page);
@@ -61,7 +63,10 @@ test('only the five shipped page groups get four reciprocal variants, preserving
         title: 'Title',
         description: 'Description',
       });
-      assert.equal(head.links.filter((l) => l.rel === 'alternate').length, 5);
+      assert.equal(
+        head.links.filter((l) => l.rel === 'alternate').length,
+        count + 1
+      );
       assert.equal(
         head.links.find((l) => l.rel === 'canonical')?.href,
         SITE_URL + path
@@ -86,6 +91,28 @@ test('only the five shipped page groups get four reciprocal variants, preserving
         .links.filter((l) => l.rel === 'alternate')
         .map((l) => (l as { hrefLang: string }).hrefLang),
       ['en', 'x-default']
+    );
+  }
+});
+
+test('Korean ships the home and download pages; other links stay English', () => {
+  for (const [page, path] of [
+    ['/', '/ko/'],
+    ['/download', '/ko/download'],
+  ]) {
+    assert.equal(pageLanguagePath(page, 'ko-KR'), path);
+    assert.equal(canonicalRedirectUrl(SITE_URL + path), null);
+    assert.equal(deLocalizeUrl(new URL(path, SITE_URL)).pathname, page);
+    assert.equal(
+      localizeUrl(new URL(page, SITE_URL), { locale: 'ko-KR' }).pathname,
+      path
+    );
+  }
+  for (const page of ['/online', '/dwg-viewer', '/tutorials', '/blog/a']) {
+    assert.equal(pageLanguagePath(page, 'ko-KR'), page);
+    assert.equal(
+      localizeUrl(new URL(page, SITE_URL), { locale: 'ko-KR' }).pathname,
+      page
     );
   }
 });
@@ -149,6 +176,8 @@ test('cookies and Accept-Language cannot redirect English or override an explici
     '/pt/dwg-viewer',
     '/de/online',
     '/it/dxf-viewer',
+    '/ko/',
+    '/ko/download',
   ])
     for (const preferred of ['de-DE', 'it-IT', 'pt-BR', 'ko-KR', 'zh']) {
       const result = await shouldRedirect({
@@ -168,7 +197,9 @@ test('cookies and Accept-Language cannot redirect English or override an explici
             ? 'it-IT'
             : path.startsWith('/pt/')
               ? 'pt-BR'
-              : 'en'
+              : path.startsWith('/ko/')
+                ? 'ko-KR'
+                : 'en'
       );
     }
   assert.equal(
@@ -213,7 +244,7 @@ test('translated messages cover the full shared templates and preserve numeric f
     'routes/download.tsx',
     'blocks/cad-guide-content.tsx',
   ];
-  for (const [locale] of langs) {
+  for (const locale of [...langs.map(([l]) => l), 'ko-KR']) {
     const dict = read(`messages/${locale}.json`);
     for (const slug of postSlugs)
       assert.ok(
@@ -241,7 +272,7 @@ test('translated messages cover the full shared templates and preserve numeric f
         !['home.spec.files_v'].includes(key)
       )
         assert.notEqual(value, en[key], locale + ' untranslated ' + key);
-      assert.ok(!/[\uac00-\ud7af]/.test(value));
+      if (locale !== 'ko-KR') assert.ok(!/[\uac00-\ud7af]/.test(value));
     }
     assert.equal(
       localizedDownloadGuides[locale].paragraphs.length,
@@ -251,6 +282,7 @@ test('translated messages cover the full shared templates and preserve numeric f
       localizedDownloadGuides[locale].faq.length,
       guideCopy.download!.faq.length
     );
+    if (locale === 'ko-KR') continue; // No Korean viewer page.
     const viewer = localizedDwgContent(locale)!;
     assert.ok(viewer);
     assert.deepEqual(
@@ -281,7 +313,7 @@ test('translated messages cover the full shared templates and preserve numeric f
 
 test('language policy rejects missing reciprocal alternates, wrong switcher targets and phantom pages', () => {
   const base = '/download';
-  const variants = [['en', ''], ...langs];
+  const variants = [['en', ''], ...langs, ['ko-KR', '/ko']];
   const links =
     variants
       .map(

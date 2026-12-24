@@ -4,6 +4,7 @@ const prefixes = [
   ['it-IT', '/it'],
   ['pt-BR', '/pt'],
   ['de-DE', '/de'],
+  ['ko-KR', '/ko'],
 ];
 const paths = new Set([...pages.shared, ...Object.values(pages.staged).flat()]);
 
@@ -20,10 +21,14 @@ export const paraglideConfig = {
       localized: [
         ['en', path],
         ...prefixes
-          .filter(
-            ([locale]) =>
-              pages.shared.includes(path) ||
-              pages.staged[locale]?.includes(path)
+          .filter(([locale]) =>
+            // A partial language ships only its own list, not the shared pages.
+            (
+              pages.partial[locale] ?? [
+                ...pages.shared,
+                ...(pages.staged[locale] ?? []),
+              ]
+            ).includes(path)
           )
           .map(([locale, prefix]) => [locale, prefix + path]),
       ],

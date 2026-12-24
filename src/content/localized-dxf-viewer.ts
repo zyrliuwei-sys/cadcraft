@@ -40,7 +40,10 @@ type DxfTranslation = {
   faq: [string, string][];
 };
 
-const translations: Record<Exclude<SiteLanguage, 'en'>, DxfTranslation> = {
+const translations: Record<
+  Exclude<SiteLanguage, 'en' | 'ko-KR'>,
+  DxfTranslation
+> = {
   'it-IT': {
     copy: {
       title: 'Visualizzatore DXF online gratuito e senza account',

@@ -10,7 +10,8 @@ import { formatPostDate, type BlogPost } from '@/content/posts';
 
 export function Blog({ posts }: { posts: BlogPost[] }) {
   const locale = getLocale();
-  const englishLabel = locale === 'it-IT' ? ' (in inglese)' : '';
+  const englishLabel =
+    locale === 'it-IT' ? ' (in inglese)' : locale === 'ko-KR' ? ' (영어)' : '';
 
   if (posts.length === 0) return null;
 

@@ -1,5 +1,6 @@
 {
   "shared": ["/", "/download", "/dwg-viewer", "/online", "/dxf-viewer"],
+  "partial": { "ko-KR": ["/", "/download"] },
   "staged": {
     "it-IT": [
       "/dwg-to-pdf",

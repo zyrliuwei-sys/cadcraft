@@ -2,14 +2,19 @@ import { PostFaq } from '@/components/post-faq';
 
 export const meta = {
   title: 'AutoCAD AI Agent: Connect Claude to a Free CAD App with MCP',
+  seo_title: 'CADCraft MCP: Connect Claude to AutoCAD-Style CAD',
   description:
-    'How to let an AI agent like Claude draw in AutoCAD-style CAD: set up CADCraft’s free MCP server in Claude Code or Claude Desktop, watch it draw live, and the checks that catch its mistakes, with a real session’s output.',
+    'Set up CADCraft’s free MCP server in Claude Code or Claude Desktop, watch the AI agent draw live, and see what works with AutoCAD itself. With a real session.',
   created_at: '2026-10-28',
   cover: '/imgs/blog/ai-cad-flange-render.webp',
   faq: [
     [
       'Can AI control AutoCAD?',
-      'AutoCAD itself has no official MCP server for AI agents; people script it with AutoLISP or its APIs. CADCraft, a free open-source program with AutoCAD-style commands, ships an MCP server, so Claude or another MCP client can type commands, run JSON commands, query the drawing and render it to PNG.',
+      'Only partly with Autodesk’s own tools: its AutoCAD MCP server is read-only in AutoCAD and supports Autodesk Assistant, not Claude. Community MCP servers and AutoLISP can draw in AutoCAD. CADCraft, a free open-source program with AutoCAD-style commands, ships an MCP server, so Claude or another MCP client can type commands, run JSON commands, query the drawing and render it to PNG.',
+    ],
+    [
+      'Can I connect Claude to AutoCAD?',
+      'Not through Autodesk’s own AutoCAD server, which lists Autodesk Assistant as its only supported client. Community MCP servers connect Claude to a running copy of AutoCAD on Windows, and you need your own AutoCAD licence. CADCraft connects to Claude without AutoCAD.',
     ],
     [
       'How do I connect CADCraft to Claude?',
@@ -26,7 +31,7 @@ export const meta = {
   ],
 };
 
-**Short answer:** AutoCAD doesn't come with an AI agent you can plug into Claude. [CADCraft](/download), a free open-source CAD program with AutoCAD-style commands, does: it ships an **MCP server** (`cadcraft-cli mcp`). Add it to Claude Code with one command, ask for a drawing in plain English, and the agent types the commands, checks the result and saves DXF, DWG or PDF.
+**Short answer:** Autodesk's own AutoCAD MCP server works with Autodesk Assistant, not Claude, and it can't draw. [CADCraft](/download), a free open-source CAD program with AutoCAD-style commands, ships an **MCP server** (`cadcraft-cli mcp`) that Claude can draw with. Add it to Claude Code with one command, ask for a drawing in plain English, and the agent types the commands, checks the result and saves DXF, DWG or PDF.
 
 ```bash
 claude mcp add cadcraft -- cadcraft-cli mcp
@@ -116,6 +121,18 @@ For Claude Desktop and other clients configured with JSON, add this to the clien
 
 MCP clients usually start their servers before you open the app. `--launch` (macOS) opens CADCraft with that port when the first tool call finds nothing; `--lazy` just waits for you to open it. With neither flag, the bridge fails to start when the app isn't running, rather than quietly editing a separate drawing.
 
+## Can you connect Claude to AutoCAD itself?
+
+Yes, but not with Autodesk's own server. As of December 2026 there are three options:
+
+| Option                                                                                                                                                      | Works with Claude?                     | Can it draw?                         | What you need                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| [Autodesk's AutoCAD and Civil 3D MCP server](https://help.autodesk.com/view/ADSKMCP/ENU/?guid=ADSKMCP_AutoCADCivil3DMcp_autodesk_autocad_civil_3d_mcp_html) | No, Autodesk Assistant only            | Not in AutoCAD; it reads and selects | AutoCAD on Windows                                                      |
+| Community servers: [autocad-mcp](https://github.com/puran-water/autocad-mcp), [Autocad-MCP](https://github.com/U-C4N/Autocad-MCP)                           | Yes, with Claude and other MCP clients | Yes                                  | AutoCAD on Windows for live drawing, or Python alone to write DXF files |
+| CADCraft's built-in server                                                                                                                                  | Yes                                    | Yes                                  | CADCraft on Windows, macOS or Linux; no AutoCAD                         |
+
+If you already pay for AutoCAD and need the drawing to stay in it, start with a community server. Test it on a copy of a drawing first: these projects aren't made or supported by Autodesk, and we haven't tested them. If you don't have AutoCAD, or you're on a Mac or Linux, CADCraft is the shorter route. For the tools that don't use MCP, see [AutoCAD AI: what's free and what isn't](/blog/autocad-ai-free).
+
 ## A real session: a flange in four steps
 
 We asked for this, in plain English:
@@ -180,6 +197,7 @@ After the fixes:
 
 ## Related
 
+- [AutoCAD AI for free](/blog/autocad-ai-free): every AI option compared, and which ones can draw
 - [Text to CAD: what actually works today](/blog/text-to-cad): the three routes, and a runnable Python MCP example
 - [CAD in Rust](/blog/cad-in-rust): how CADCraft is built, and why every action is a command
 - [AutoCAD commands cheat sheet](/blog/autocad-commands): the commands an agent types

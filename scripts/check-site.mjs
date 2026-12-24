@@ -139,7 +139,7 @@ async function renderedChecks() {
       throw new Error(`${path}: HTTP ${response.status}; expected 200`);
     if (
       cachePolicyEnabled &&
-      /^(?:\/(?:pt|it|de)(?:\/|$)|\/$|\/(?:download|dwg-viewer|online|dxf-viewer)$)/.test(
+      /^(?:\/(?:pt|it|de|ko)(?:\/|$)|\/$|\/(?:download|dwg-viewer|online|dxf-viewer)$)/.test(
         path
       )
     )
