@@ -26,7 +26,7 @@ import {
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { HomeIntroAd } from '@/blocks/home-ads';
-import { GamPageAds } from '@/components/analytics/gam-ads';
+import { GamBottomAnchor } from '@/components/analytics/gam-ads';
 import { getBlogPostsFn } from '@/content/posts/server';
 
 const siteOrganization = {
@@ -154,7 +154,7 @@ function HomePage() {
         <CadCta />
       </main>
       <Footer />
-      <GamPageAds />
+      <GamBottomAnchor />
     </>
   );
 }

@@ -40,8 +40,6 @@ export function Link({ href, locale, prefetch, onClick, ...rest }: LinkProps) {
     return <a href={href} onClick={onClick} {...rest} />;
   }
   const Comp = RouterLink as any;
-  // Opening the editor never triggers an Ad Manager interstitial.
-  const interstitial = /^\/online(?:[/?#]|$)/.test(href) ? 'false' : undefined;
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     const opensElsewhere =
@@ -56,14 +54,7 @@ export function Link({ href, locale, prefetch, onClick, ...rest }: LinkProps) {
     e.preventDefault();
     window.location.assign(e.currentTarget.href);
   };
-  return (
-    <Comp
-      to={canonicalPagePath(href)}
-      data-google-interstitial={interstitial}
-      onClick={handleClick}
-      {...rest}
-    />
-  );
+  return <Comp to={canonicalPagePath(href)} onClick={handleClick} {...rest} />;
 }
 
 export function usePathname(): string {

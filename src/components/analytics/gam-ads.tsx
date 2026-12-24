@@ -9,15 +9,12 @@ import { cn } from '@/lib/utils';
 
 type Slot = {
   addService(service: unknown): Slot;
-  setConfig(config: {
-    interstitial: { triggers: Record<string, boolean> };
-  }): void;
 };
 type Size = [width: number, height: number];
 
 type Gpt = {
   cmd: { push(run: () => void): unknown };
-  enums: { OutOfPageFormat: { INTERSTITIAL: number; BOTTOM_ANCHOR: number } };
+  enums: { OutOfPageFormat: { BOTTOM_ANCHOR: number } };
   pubads(): { updateCorrelator(): void };
   defineSlot(path: string, sizes: Size[], id: string): Slot | null;
   defineOutOfPageSlot(path: string, format: number): Slot | null;
@@ -81,17 +78,6 @@ const BANNERS = {
     ],
   },
 } satisfies Record<string, { id: string; height: string; sizes: Size[] }>;
-
-// The ad network turns on extra triggers for its account. "continueReading"
-// blurs the page behind a "View ad to continue" button. Setting each to false
-// here leaves only the default: a click on an ordinary link.
-const LINK_CLICKS_ONLY = {
-  continueReading: false,
-  endOfArticle: false,
-  inactivity: false,
-  navBar: false,
-  unhideWindow: false,
-};
 
 /** Queues work for GPT, adding its script on first use. */
 function withGpt(run: (gpt: Gpt) => void) {
@@ -188,42 +174,28 @@ export function GamBanner({
 }
 
 /**
- * Web interstitial and bottom anchor. Phones and tablets held sideways get no
- * anchor, because it would cover too much of a short screen.
- * GPT creates both containers. Never render this on the editor or on pages
- * with download buttons or a fixed bottom bar.
+ * Bottom anchor; GPT creates its container. Phones and tablets held sideways
+ * get none, because it would cover too much of a short screen. Never render
+ * this on the editor or on pages with download buttons or a fixed bottom bar.
  */
-export function GamPageAds() {
-  useEffect(
-    () =>
-      mountSlots((gpt) => {
-        const format = gpt.enums.OutOfPageFormat;
-        const roomForAnchor = window.matchMedia(
-          '(orientation: portrait) and (max-width: 1000px), (hover: hover) and (pointer: fine)'
-        ).matches;
-        // Never two bottom bars: a visit that started on another page keeps
-        // AdSense's on computers.
-        const adsenseAnchor = document.querySelector(
-          '#adsbygoogle-loader[data-overlays]'
-        );
-        const interstitial = gpt.defineOutOfPageSlot(
-          `${UNIT_PATH}web_interstitial`,
-          format.INTERSTITIAL
-        );
-        interstitial?.setConfig({
-          interstitial: { triggers: LINK_CLICKS_ONLY },
-        });
-        return [
-          interstitial,
-          roomForAnchor && !adsenseAnchor
-            ? gpt.defineOutOfPageSlot(
-                `${UNIT_PATH}bottom_anchor`,
-                format.BOTTOM_ANCHOR
-              )
-            : null,
-        ];
-      }),
-    []
-  );
+export function GamBottomAnchor() {
+  useEffect(() => {
+    const roomForAnchor = window.matchMedia(
+      '(orientation: portrait) and (max-width: 1000px), (hover: hover) and (pointer: fine)'
+    ).matches;
+    // Never two bottom bars: a visit that started on another page keeps
+    // AdSense's.
+    if (
+      !roomForAnchor ||
+      document.querySelector('#adsbygoogle-loader[data-overlays]')
+    )
+      return;
+    return mountSlots((gpt) => [
+      gpt.defineOutOfPageSlot(
+        `${UNIT_PATH}bottom_anchor`,
+        gpt.enums.OutOfPageFormat.BOTTOM_ANCHOR
+      ),
+    ]);
+  }, []);
   return null;
 }
