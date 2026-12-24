@@ -1,3 +1,4 @@
+import { isDesktopUserAgent } from '@/lib/ads';
 import { homeCtaVariantTag } from '@/lib/home-cta-experiment';
 
 declare const __BUILD_VERSION__: string;
@@ -171,7 +172,11 @@ function record(
     queue.push({
       name,
       path: path.slice(0, 200),
-      props,
+      // Tablets count as mobile, as they do for ads.
+      props: {
+        ...props,
+        device: isDesktopUserAgent(navigator.userAgent) ? 'desktop' : 'mobile',
+      },
       variant: variant ?? homeCtaVariantTag(),
       ts: Date.now(),
     });

@@ -89,7 +89,7 @@ export const mdxComponents: MDXComponents = {
   code: ({ className, ...props }: HTMLAttributes<HTMLElement>) => (
     <code
       className={cn(
-        'bg-muted text-foreground rounded px-[0.4rem] py-[0.2rem] font-mono text-sm',
+        'bg-muted text-foreground rounded px-[0.4rem] py-[0.2rem] font-mono text-sm break-words',
         className
       )}
       {...props}

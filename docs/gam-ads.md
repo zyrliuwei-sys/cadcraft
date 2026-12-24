@@ -17,5 +17,7 @@ Installed 2026-12-23 in `src/components/analytics/gam-ads.tsx`. Managing network
 - Keep anchor and vignette ads off in the AdSense Auto ads settings, otherwise both systems can show them together on phones.
 - Since 2026-12-24 the bottom anchor also runs on computers. Google's sample page lists portrait 320–1000px as a condition, but a landscape desktop test created and filled the slot (1005×124).
 - On other pages computers still get AdSense's bottom anchor: `data-overlays="bottom"` on the loader overrides that setting. It is added by user agent, except when the visit starts on `/`, `/tutorials` or `/online`.
+- Phones and tablets get AdSense's bottom anchor on `/online` and the blog only (since 2026-12-24), with `data-overlays="collapsed-bottom"`: the default expanded to half the screen in a phone test. The page rules are in `src/lib/ads.ts`.
+- Links to a page that must not have the AdSense anchor (`/online` on computers; `/download` and others on phones) do a full page load while the anchor is loaded.
 - The AdSense anchor is decided once per visit. A visit that starts on `/download` keeps AdSense's bar on the home page, and Ad Manager's is skipped there. A visit that starts on the home page has no AdSense bar on later pages.
 - Previews: `#gamBottomAnchorDemo` and `#gamInterstitialDemo`.

@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { isDesktopUserAgent, NO_ADSENSE_ANCHOR_PATH } from '../src/lib/ads';
+import {
+  hasAdsenseAnchor,
+  isDesktopUserAgent,
+  mustDropAdsenseAnchor,
+} from '../src/lib/ads';
 
-test('only computers get the AdSense bottom anchor', () => {
+test('computers are told apart from phones and tablets', () => {
   const desktop = [
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0',
@@ -22,9 +26,28 @@ test('only computers get the AdSense bottom anchor', () => {
     assert.equal(isDesktopUserAgent(ua), false, String(ua));
 });
 
-test('no AdSense anchor on the editor or where Ad Manager shows its own', () => {
-  for (const path of ['/', '/online', '/online/', '/tutorials', '/tutorials/'])
-    assert.ok(NO_ADSENSE_ANCHOR_PATH.test(path), path);
-  for (const path of ['/download', '/blog', '/tutorials/layers', '/online-cad'])
-    assert.ok(!NO_ADSENSE_ANCHOR_PATH.test(path), path);
+test('AdSense anchor pages per device', () => {
+  const pages = (desktop: boolean, paths: string[], expected: boolean) => {
+    for (const path of paths)
+      assert.equal(hasAdsenseAnchor(path, desktop), expected, path);
+  };
+  pages(true, ['/', '/online', '/online/', '/tutorials', '/tutorials/'], false);
+  pages(true, ['/download', '/blog', '/tutorials/layers', '/online-cad'], true);
+  pages(false, ['/online', '/online/', '/blog', '/blog/dwg-to-dxf'], true);
+  pages(
+    false,
+    ['/', '/tutorials', '/download', '/dwg-viewer', '/blogs'],
+    false
+  );
+});
+
+test('a loaded AdSense anchor is not carried onto pages without one', () => {
+  assert.ok(mustDropAdsenseAnchor('/online', true));
+  assert.ok(!mustDropAdsenseAnchor('/download', true));
+  assert.ok(mustDropAdsenseAnchor('/download', false));
+  assert.ok(!mustDropAdsenseAnchor('/online', false));
+  // Ad Manager's anchor is skipped there while AdSense's is showing.
+  for (const desktop of [true, false])
+    for (const path of ['/', '/tutorials'])
+      assert.ok(!mustDropAdsenseAnchor(path, desktop), path);
 });

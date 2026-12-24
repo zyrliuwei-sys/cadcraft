@@ -20,11 +20,7 @@ import { ThemeProvider } from 'next-themes';
 
 import { Link } from '@/core/i18n/navigation';
 import { DEFAULT_ADSENSE_CODE, envConfigs } from '@/config';
-import {
-  isDesktopUserAgent,
-  NO_ADS_PATH,
-  NO_ADSENSE_ANCHOR_PATH,
-} from '@/lib/ads';
+import { hasAdsenseAnchor, isDesktopUserAgent, NO_ADS_PATH } from '@/lib/ads';
 import { getQueryClient } from '@/lib/query-client';
 import { siteLanguages } from '@/lib/site-languages';
 import { cn } from '@/lib/utils';
@@ -185,8 +181,9 @@ function RootDocument({ children }: { children: ReactNode }) {
   const isNoAdsPath = useRouterState({
     select: (s) => NO_ADS_PATH.test(s.location.pathname),
   });
-  const isNoAdsenseAnchorPath = useRouterState({
-    select: (s) => NO_ADSENSE_ANCHOR_PATH.test(s.location.pathname),
+  const bottomAnchor = useRouterState({
+    select: (s) =>
+      hasAdsenseAnchor(s.location.pathname, !!analytics?.isDesktop),
   });
   // No ad-intent links or floating chips over the download buttons.
   const skipAdIntents = useRouterState({
@@ -211,7 +208,13 @@ function RootDocument({ children }: { children: ReactNode }) {
         {loadAds ? (
           <Ads
             code={adsenseCode}
-            bottomAnchor={!!analytics?.isDesktop && !isNoAdsenseAnchorPath}
+            bottomAnchor={
+              bottomAnchor
+                ? analytics?.isDesktop
+                  ? 'expanding'
+                  : 'small'
+                : undefined
+            }
           />
         ) : (
           <meta name="google-adsense-account" content={adsenseCode} />

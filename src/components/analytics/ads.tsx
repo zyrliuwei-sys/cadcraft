@@ -4,15 +4,16 @@
 // and are visible to the AdSense crawler in View Source. `code` is the
 // publisher ID (e.g. "ca-pub-XXXXXXXXXXXXXXXX").
 //
-// `bottomAnchor` adds Google's documented data-overlays="bottom", which shows
+// `bottomAnchor` adds Google's documented data-overlays, which shows
 // a bottom anchor even though anchors are off in the Auto ads settings:
 // https://support.google.com/adsense/answer/7478225
 export function Ads({
   code,
-  bottomAnchor = false,
+  bottomAnchor,
 }: {
   code: string;
-  bottomAnchor?: boolean;
+  /** 'small' never expands: on a phone the expanding ad fills half the screen. */
+  bottomAnchor?: 'expanding' | 'small';
 }) {
   if (!code) return null;
   return (
@@ -25,7 +26,10 @@ export function Ads({
         async
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${code}`}
         crossOrigin="anonymous"
-        data-overlays={bottomAnchor ? 'bottom' : undefined}
+        data-overlays={
+          bottomAnchor &&
+          { expanding: 'bottom', small: 'collapsed-bottom' }[bottomAnchor]
+        }
       />
     </>
   );
