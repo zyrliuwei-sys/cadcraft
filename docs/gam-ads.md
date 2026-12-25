@@ -1,4 +1,6 @@
-# Google Ad Manager units
+# Google Ad Manager units (removed)
+
+**Removed from the site on 2026-12-24.** AdSense earned more per view in every place (bottom anchor about $5.5 against $1.98 per thousand, banners about $2.5 against $0.93–1.84). The code is in git history: `git show 33f636a:src/components/analytics/gam-ads.tsx`. `/ads.txt` still redirects to the managing network's file, which also lists the AdSense account. For the current setup see adsense-home-units.md. The rest of this file describes the removed setup.
 
 Installed 2026-12-23 in `src/components/analytics/gam-ads.tsx`. Managing network 23284785848, child network 23346632110.
 

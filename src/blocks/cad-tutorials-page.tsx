@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
+import { envConfigs } from '@/config';
 import { cadcraftLinks } from '@/config/cadcraft';
 import { ctaPrimary } from '@/lib/cta';
 import { pageLanguagePath } from '@/lib/site-languages';
@@ -13,7 +14,7 @@ import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { DocLayout, DocSection, PageHero, Steps } from '@/blocks/cad-doc';
 import { CadPracticeLinks } from '@/blocks/cad-guide-content';
-import { GamBanner } from '@/components/analytics/gam-ads';
+import { AdSenseUnit } from '@/components/analytics/adsense-unit';
 import { CodeBlock } from '@/components/code-block';
 import { SheetFrame } from '@/components/sheet-frame';
 
@@ -230,7 +231,11 @@ export function CadTutorialsPage() {
             </DocSection>
             {/* Between lesson 3 (drawing shapes) and lesson 4 (precision). */}
             {i === 2 && (
-              <GamBanner unit="banner_2" label={m['common.advertisement']()} />
+              <AdSenseUnit
+                placement="tutorials"
+                slot={envConfigs.adsense_banner_slot}
+                label={m['common.advertisement']()}
+              />
             )}
           </Fragment>
         ))}

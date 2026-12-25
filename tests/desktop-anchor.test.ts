@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  hasAdsenseAnchor,
-  isDesktopUserAgent,
-  mustDropAdsenseAnchor,
-} from '../src/lib/ads';
+import { hasAdsenseAnchor, isDesktopUserAgent } from '../src/lib/ads';
 
 test('computers are told apart from phones and tablets', () => {
   const desktop = [
@@ -31,23 +27,21 @@ test('AdSense anchor pages per device', () => {
     for (const path of paths)
       assert.equal(hasAdsenseAnchor(path, desktop), expected, path);
   };
-  pages(true, ['/', '/online', '/online/', '/tutorials', '/tutorials/'], false);
-  pages(true, ['/download', '/blog', '/tutorials/layers', '/online-cad'], true);
-  pages(false, ['/online', '/online/', '/blog', '/blog/dwg-to-dxf'], true);
+  const everywhere = ['/', '/tutorials', '/tutorials/', '/blog'];
+  pages(true, ['/online', '/online/'], false);
+  pages(
+    true,
+    [...everywhere, '/download', '/tutorials/layers', '/online-cad'],
+    true
+  );
   pages(
     false,
-    ['/', '/tutorials', '/download', '/dwg-viewer', '/blogs'],
+    [...everywhere, '/online', '/online/', '/blog/dwg-to-dxf'],
+    true
+  );
+  pages(
+    false,
+    ['/download', '/dwg-viewer', '/blogs', '/tutorials/layers'],
     false
   );
-});
-
-test('a loaded AdSense anchor is not carried onto pages without one', () => {
-  assert.ok(mustDropAdsenseAnchor('/online', true));
-  assert.ok(!mustDropAdsenseAnchor('/download', true));
-  assert.ok(mustDropAdsenseAnchor('/download', false));
-  assert.ok(!mustDropAdsenseAnchor('/online', false));
-  // Ad Manager's anchor is skipped there while AdSense's is showing.
-  for (const desktop of [true, false])
-    for (const path of ['/', '/tutorials'])
-      assert.ok(!mustDropAdsenseAnchor(path, desktop), path);
 });

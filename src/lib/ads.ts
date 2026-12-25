@@ -11,27 +11,19 @@ export function isDesktopUserAgent(userAgent: string | null | undefined) {
   );
 }
 
-/** The home page and tutorials show Ad Manager's bottom anchor instead. */
-const GAM_ANCHOR_PATH = /^\/(?:tutorials\/?)?$/;
 const EDITOR_PATH = /^\/online\/?$/;
-const BLOG_PATH = /^\/blog(?:\/|$)/;
+const PHONE_ANCHOR_PATH = /^\/(?:(?:online|tutorials)\/?|blog(?:\/.*)?)?$/;
 
 /**
  * Pages that load AdSense's bottom anchor. Computers: everywhere except the
  * editor, where people draw down to the bottom edge. Phones and tablets: only
- * the blog and the editor, which is too small there to draw in.
+ * the home page, /tutorials, the blog and the editor, which is too small there
+ * to draw in.
+ *
+ * AdSense decides on its anchor once per page load, and the bar then stays
+ * through in-site page changes. Pages that must not have it need a full load:
+ * see needsFullLoad in core/i18n/navigation.tsx.
  */
 export function hasAdsenseAnchor(path: string, isDesktop: boolean) {
-  if (GAM_ANCHOR_PATH.test(path)) return false;
-  return isDesktop
-    ? !EDITOR_PATH.test(path)
-    : EDITOR_PATH.test(path) || BLOG_PATH.test(path);
-}
-
-/**
- * AdSense decides on its anchor once per page load, and the bar then stays
- * through in-site page changes. Pages that must not have it need a full load.
- */
-export function mustDropAdsenseAnchor(path: string, isDesktop: boolean) {
-  return !GAM_ANCHOR_PATH.test(path) && !hasAdsenseAnchor(path, isDesktop);
+  return isDesktop ? !EDITOR_PATH.test(path) : PHONE_ANCHOR_PATH.test(path);
 }

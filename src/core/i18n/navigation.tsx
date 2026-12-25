@@ -5,7 +5,7 @@ import {
   useRouter as useTanStackRouter,
 } from '@tanstack/react-router';
 
-import { isDesktopUserAgent, mustDropAdsenseAnchor } from '@/lib/ads';
+import { hasAdsenseAnchor, isDesktopUserAgent } from '@/lib/ads';
 import { canonicalPagePath } from '@/lib/canonical-url';
 import { getLocale, localizeHref } from '@/paraglide/runtime.js';
 
@@ -17,11 +17,11 @@ export function useCurrentLocale(): string {
   return getLocale();
 }
 
-/** See mustDropAdsenseAnchor: only when this page load has AdSense's anchor. */
+/** See hasAdsenseAnchor: a loaded anchor must not follow onto other pages. */
 function needsFullLoad(href: string) {
   return (
     !!document.querySelector('#adsbygoogle-loader[data-overlays]') &&
-    mustDropAdsenseAnchor(
+    !hasAdsenseAnchor(
       href.split(/[?#]/)[0],
       isDesktopUserAgent(navigator.userAgent)
     )

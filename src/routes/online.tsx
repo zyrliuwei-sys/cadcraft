@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { Link } from '@/core/i18n/navigation';
+import { envConfigs } from '@/config';
 import { pageHead } from '@/lib/page-head';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
@@ -8,7 +9,7 @@ import { CadGuideContent } from '@/blocks/cad-guide-content';
 import { CadOnlinePage } from '@/blocks/cad-online-page';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
-import { GamBanner } from '@/components/analytics/gam-ads';
+import { AdSenseUnit } from '@/components/analytics/adsense-unit';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -64,8 +65,9 @@ function Page() {
           </Breadcrumb>
         )}
         <CadOnlinePage />
-        <GamBanner
-          unit="banner_1"
+        <AdSenseUnit
+          placement="online"
+          slot={envConfigs.adsense_banner_slot}
           label={m['common.advertisement']()}
           className="mx-auto max-w-7xl px-4 sm:px-6"
         />

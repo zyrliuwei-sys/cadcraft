@@ -8,7 +8,6 @@ import { CadTutorialsPage } from '@/blocks/cad-tutorials-page';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { LocalizedBreadcrumb } from '@/blocks/localized-breadcrumb';
-import { GamBottomAnchor } from '@/components/analytics/gam-ads';
 import { ScrollProgress } from '@/components/scroll-progress';
 
 export const Route = createFileRoute('/tutorials')({
@@ -45,7 +44,6 @@ function Page() {
         <CadTutorialsPage />
       </main>
       <Footer />
-      <GamBottomAnchor />
     </>
   );
 }
