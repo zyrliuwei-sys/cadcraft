@@ -16,6 +16,8 @@ The blog-article unit was created on 2026-12-24. `remark-article-ad.mjs` puts it
 
 The home-intro unit (2966195133) was replaced by Ad Manager on 2026-12-23 and came back on 2026-12-24, when all Ad Manager units were removed. It now also fills the former Ad Manager places on `/online` (after the tips) and `/tutorials` (between lessons 3 and 4), so AdSense reports these three places as one unit; split them by page. `VITE_ADSENSE_BANNER_SLOT` overrides it.
 
+The home-intro, online and tutorials places request their ad only when the reader is within 400px (`lazy`, since 2026-12-25): at page load, home-intro was seen only 20.9% of the time and earned $0.29 per thousand. Home and `/online` are 970×250 from 1100px, 336×280 from 640px, 300×250 from 360px and 250×250 below; `/tutorials` keeps the article sizes because its text column is narrow.
+
 ## Bottom anchor
 
 Anchors stay off in the Auto ads settings, which can't tell devices apart. `data-overlays` on the loader turns the anchor on per page; the rules are in `src/lib/ads.ts`.

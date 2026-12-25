@@ -67,6 +67,7 @@ function Page() {
         <CadOnlinePage />
         <AdSenseUnit
           placement="online"
+          lazy
           slot={envConfigs.adsense_banner_slot}
           label={m['common.advertisement']()}
           className="mx-auto max-w-7xl px-4 sm:px-6"

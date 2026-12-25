@@ -233,6 +233,7 @@ export function CadTutorialsPage() {
             {i === 2 && (
               <AdSenseUnit
                 placement="tutorials"
+                lazy
                 slot={envConfigs.adsense_banner_slot}
                 label={m['common.advertisement']()}
               />

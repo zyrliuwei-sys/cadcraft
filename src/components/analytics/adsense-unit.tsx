@@ -11,35 +11,33 @@ declare global {
 
 type Size = [width: number, height: number];
 
-/** Sizes on small screens, from 640px and from 1024px. */
+/** Each size applies from that screen width up. */
+type Sizes = [minWidth: number, size: Size][];
+
+// Leaves room for the page padding and a scrollbar next to 970px.
+const LARGE_BANNER: Sizes = [
+  [0, [250, 250]],
+  [360, [300, 250]],
+  [640, [336, 280]],
+  [1100, [970, 250]],
+];
+// A 320px phone leaves 272px for the text column.
+const IN_TEXT: Sizes = [
+  [0, [250, 250]],
+  [640, [336, 280]],
+];
+
 const SIZES = {
   'home-hero': [
-    [250, 250],
-    [468, 60],
-    [728, 90],
+    [0, [250, 250]],
+    [640, [468, 60]],
+    [1024, [728, 90]],
   ],
-  'home-intro': [
-    [250, 250],
-    [468, 60],
-    [728, 90],
-  ],
-  online: [
-    [250, 250],
-    [468, 60],
-    [728, 90],
-  ],
-  // A 320px phone leaves 272px for the text column.
-  tutorials: [
-    [250, 250],
-    [336, 280],
-    [336, 280],
-  ],
-  'blog-article': [
-    [250, 250],
-    [336, 280],
-    [336, 280],
-  ],
-} satisfies Record<string, [Size, Size, Size]>;
+  'home-intro': LARGE_BANNER,
+  online: LARGE_BANNER,
+  tutorials: IN_TEXT,
+  'blog-article': IN_TEXT,
+} satisfies Record<string, Sizes>;
 
 const box = ([width, height]: Size) =>
   `width: ${width}px; height: ${height}px;`;
@@ -49,9 +47,20 @@ type Props = {
   slot: string;
   label: string;
   className?: string;
+  /**
+   * Requests the ad only when the reader gets close. For units far down a page:
+   * ads nobody sees lower the unit's viewability, and with it the price.
+   */
+  lazy?: boolean;
 };
 
-export function AdSenseUnit({ placement, slot, label, className }: Props) {
+export function AdSenseUnit({
+  placement,
+  slot,
+  label,
+  className,
+  lazy = false,
+}: Props) {
   const unit = useRef<HTMLModElement>(null);
   const requested = useRef(false);
   const configured = /^\d+$/.test(slot);
@@ -59,24 +68,45 @@ export function AdSenseUnit({ placement, slot, label, className }: Props) {
   useEffect(() => {
     // Do not submit an invalid unit while waiting for the account's real ID.
     // The ref also prevents duplicate requests during Strict Mode effects.
-    if (!configured || !unit.current || requested.current) return;
-    requested.current = true;
-    try {
-      const queue = window.adsbygoogle ?? ([] as Record<string, never>[]);
-      window.adsbygoogle = queue;
-      queue.push({});
-    } catch {
-      // Blocked ads or an unapproved account must not break page navigation.
+    const el = unit.current;
+    if (!configured || !el || requested.current) return;
+    const request = () => {
+      requested.current = true;
+      // A push fills the first waiting .adsbygoogle on the page, so a lazy unit
+      // gets the class only now.
+      el.classList.add('adsbygoogle');
+      try {
+        const queue = window.adsbygoogle ?? ([] as Record<string, never>[]);
+        window.adsbygoogle = queue;
+        queue.push({});
+      } catch {
+        // Blocked ads or an unapproved account must not break page navigation.
+      }
+    };
+    if (!lazy) {
+      request();
+      return;
     }
-  }, [configured]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        request();
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [configured, lazy]);
 
   const unitClass = `adsense-${placement}`;
-  const [small, medium, large] = SIZES[placement];
-  const dimensions = `
-    .${unitClass} { display: block; ${box(small)} margin: 0 auto; text-decoration: none; }
-    @media (min-width: 640px) { .${unitClass} { ${box(medium)} } }
-    @media (min-width: 1024px) { .${unitClass} { ${box(large)} } }
-  `;
+  const dimensions = [
+    `.${unitClass} { display: block; margin: 0 auto; text-decoration: none; }`,
+    ...SIZES[placement].map(
+      ([minWidth, size]) =>
+        `@media (min-width: ${minWidth}px) { .${unitClass} { ${box(size)} } }`
+    ),
+  ].join('\n');
 
   return (
     <>
@@ -91,7 +121,7 @@ export function AdSenseUnit({ placement, slot, label, className }: Props) {
         {/* Fixed dimensions at each breakpoint reserve space before ads load. */}
         <ins
           ref={unit}
-          className={`adsbygoogle ${unitClass}`}
+          className={cn(!lazy && 'adsbygoogle', unitClass)}
           data-ad-client={DEFAULT_ADSENSE_CODE}
           data-ad-slot={configured ? slot : undefined}
         />

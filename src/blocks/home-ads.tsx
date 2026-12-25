@@ -17,6 +17,7 @@ export function HomeIntroAd() {
   return (
     <AdSenseUnit
       placement="home-intro"
+      lazy
       slot={envConfigs.adsense_banner_slot}
       label={m['common.advertisement']()}
       className="mx-auto mb-12 max-w-7xl px-4 sm:px-6 lg:mb-16"
