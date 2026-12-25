@@ -11,6 +11,7 @@ import {
   LARGE_TIMEOUT_MS,
   MAX_DWG_BYTES,
   MIB,
+  unsupportedFile,
   validateDwgHeader,
 } from '../src/lib/dwg-format';
 import { convertDwg } from '../src/lib/dwg-import';
@@ -66,6 +67,19 @@ test('files are recognised by content, and unreadable ones are refused with a re
   await fails('plan.pdf', '%PDF-1.7\n', 'pdf');
   await fails('plan.dwg', '%PDF-1.7\n', 'pdf');
   await fails('part.stl', 'solid part\n', 'unsupported');
+});
+
+test('unsupported files are sorted by type so each gets its own advice', () => {
+  const sorted = (name: string) => {
+    const { kind, format } = unsupportedFile(name);
+    return `${kind}:${format}`;
+  };
+  assert.equal(sorted('Plan.JPG'), 'image:JPG');
+  assert.equal(sorted('part.v2.stp'), 'cad:STP');
+  assert.equal(sorted('house.rvt'), 'cad:RVT');
+  assert.equal(sorted('drawings.zip'), 'archive:ZIP');
+  assert.equal(sorted('notes.txt'), 'other:TXT');
+  assert.equal(sorted('noextension'), 'other:');
 });
 
 test('the pinned WASM reader converts a real 2018 DWG into DXF with drawable entities', async () => {

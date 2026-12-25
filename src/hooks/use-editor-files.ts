@@ -30,6 +30,7 @@ import {
   drawingLimits,
   dxfName,
   MIB,
+  unsupportedFile,
   type ImportErrorCode,
   type SizeIssue,
 } from '@/lib/dwg-import';
@@ -101,6 +102,9 @@ export function useEditorFiles(
     'loading' | 'converting' | 'opening' | null
   >(null);
   const [importError, setImportError] = useState<ImportErrorCode | null>(null);
+  const [unsupported, setUnsupported] = useState<ReturnType<
+    typeof unsupportedFile
+  > | null>(null);
   const [sizeIssue, setSizeIssue] = useState<SizeIssue | null>(null);
   const [thumbnail, setThumbnail] = useState<Blob | null>(null);
   const [cloudTooLarge, setCloudTooLarge] = useState(false);
@@ -442,6 +446,9 @@ export function useEditorFiles(
           error instanceof DrawingImportError ? error.sizeIssue : undefined;
         setSizeIssue(issue ?? null);
         if (code === 'cancelled' || code === 'too_large') setThumbnail(null);
+        setUnsupported(
+          code === 'unsupported' ? unsupportedFile(file.name) : null
+        );
         setImportError(code);
         // A crashed editor can't open anything else until it's reloaded.
         const crashed = !!bridge.current?.crashed();
@@ -645,6 +652,7 @@ export function useEditorFiles(
     insertDxf,
     importPhase,
     importError,
+    unsupported,
     sizeIssue,
     thumbnail,
     cloudTooLarge,

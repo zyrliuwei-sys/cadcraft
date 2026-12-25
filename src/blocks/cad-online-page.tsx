@@ -358,7 +358,16 @@ export function CadOnlinePage() {
       : m['cad.online.import_error_open'](),
     invalid: m['cad.online.import_error_invalid'](),
     pdf: m['cad.online.import_error_pdf'](),
-    unsupported: m['cad.online.import_error_unsupported'](),
+    unsupported:
+      files.unsupported?.kind === 'image'
+        ? m['cad.online.import_error_image']()
+        : files.unsupported?.kind === 'cad'
+          ? m['cad.online.import_error_cad_format']({
+              format: files.unsupported.format,
+            })
+          : files.unsupported?.kind === 'archive'
+            ? m['cad.online.import_error_archive']()
+            : m['cad.online.import_error_unsupported'](),
     version: m['cad.online.import_error_version'](),
     conversion: m['cad.online.import_error_conversion'](),
     reader_failed: m['cad.online.import_error_reader'](),
@@ -856,6 +865,16 @@ export function CadOnlinePage() {
                   >
                     {m['cad.online.import_pdf_link']()}
                   </Link>
+                )}
+                {(files.importError === 'unsupported' ||
+                  files.importError === 'invalid') && (
+                  <button
+                    type="button"
+                    onClick={() => importInput.current?.click()}
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    {m['cad.online.import_choose']()}
+                  </button>
                 )}
                 {/* The desktop app doesn't read these files either. */}
                 {![

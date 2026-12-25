@@ -113,6 +113,26 @@ export function dxfName(name: string) {
 
 const SNIFF_BYTES = 128 * 1024;
 
+const IMAGE_FILE = /\.(png|jpe?g|webp|gif|bmp|tiff?|heic|avif|svg)$/i;
+const CAD_FILE =
+  /\.(stp|step|igs|iges|ipt|iam|idw|rvt|rfa|ifc|dgn|dwf|dwfx|sldprt|sldasm|slddrw|catpart|catdrawing|prt|3dm|skp|f3d|fcstd|scad|stl)$/i;
+
+/** What to tell someone who picked a file the editor can't open. */
+export function unsupportedFile(name: string): {
+  kind: 'image' | 'cad' | 'archive' | 'other';
+  format: string;
+} {
+  const format = /\.([a-z0-9]{1,10})$/i.exec(name)?.[1].toUpperCase() ?? '';
+  const kind = IMAGE_FILE.test(name)
+    ? 'image'
+    : CAD_FILE.test(name)
+      ? 'cad'
+      : /\.(zip|rar|7z)$/i.test(name)
+        ? 'archive'
+        : 'other';
+  return { kind, format };
+}
+
 /**
  * What a picked file really is, from its contents rather than its extension:
  * a DWG saved as .dxf (or a .bak / .dwt) still opens, and a file the editor
