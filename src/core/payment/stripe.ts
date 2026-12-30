@@ -30,6 +30,10 @@ export interface StripeConfigs extends PaymentConfigs {
   apiVersion?: string;
   allowedPaymentMethods?: string[];
   allowPromotionCodes?: boolean;
+  /** Shown at the top of Checkout instead of the Stripe account's name. */
+  brandName?: string;
+  /** Public https URL of a square image. */
+  brandIconUrl?: string;
 }
 
 /**
@@ -119,6 +123,9 @@ export class StripeProvider implements PaymentProvider {
             quantity: 1,
           },
         ],
+        // Charge in the catalog currency only; otherwise Stripe offers the
+        // visitor's local currency (CNY, EUR…) and preselects it.
+        adaptive_pricing: { enabled: false },
       };
 
       // pre-set promotion code
@@ -188,7 +195,7 @@ export class StripeProvider implements PaymentProvider {
         sessionParams.cancel_url = order.cancelUrl;
       }
 
-      const session = await this.client.checkout.sessions.create(sessionParams);
+      const session = await this.createCheckoutSession(sessionParams);
       if (!session.id || !session.url) {
         throw new Error('create payment failed');
       }
@@ -205,6 +212,38 @@ export class StripeProvider implements PaymentProvider {
       };
     } catch (error) {
       throw error;
+    }
+  }
+
+  /**
+   * Create the session with this site's name and icon. The Stripe account is
+   * named after another business, so the branding is set per session. Branding
+   * is cosmetic: if Stripe rejects it, sell without it.
+   */
+  private async createCheckoutSession(
+    params: Stripe.Checkout.SessionCreateParams
+  ) {
+    const { brandName, brandIconUrl } = this.configs;
+    if (!brandName) return this.client.checkout.sessions.create(params);
+
+    // Not in this SDK version's types yet.
+    const branding = {
+      branding_settings: {
+        display_name: brandName,
+        ...(brandIconUrl ? { icon: { type: 'url', url: brandIconUrl } } : {}),
+      },
+    };
+    try {
+      return await this.client.checkout.sessions.create({
+        ...params,
+        ...branding,
+      } as Stripe.Checkout.SessionCreateParams);
+    } catch (error: any) {
+      if (!String(error?.param || '').startsWith('branding_settings')) {
+        throw error;
+      }
+      console.error('Stripe rejected checkout branding:', error.message);
+      return this.client.checkout.sessions.create(params);
     }
   }
 
@@ -350,8 +389,11 @@ export class StripeProvider implements PaymentProvider {
         throw new Error('subscriptionId is required');
       }
 
-      const subscription =
-        await this.client.subscriptions.cancel(subscriptionId);
+      // Stop renewing, but keep the period the customer already paid for.
+      const subscription = await this.client.subscriptions.update(
+        subscriptionId,
+        { cancel_at_period_end: true }
+      );
 
       if (!subscription.canceled_at) {
         throw new Error('Cancel subscription failed');
@@ -603,8 +645,10 @@ export class StripeProvider implements PaymentProvider {
       subscriptionInfo.canceledReasonType =
         subscription.cancellation_details?.feedback || '';
     } else {
-      throw new Error(
-        `Unknown Stripe subscription status: ${subscription.status}`
+      // past_due, unpaid, incomplete…: nothing to sync. Access already ends
+      // with the last paid period, and a retry of the webhook can't help.
+      throw new WebhookIgnoredError(
+        `Unhandled Stripe subscription status: ${subscription.status}`
       );
     }
 

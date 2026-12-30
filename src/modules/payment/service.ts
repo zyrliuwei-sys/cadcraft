@@ -30,7 +30,10 @@ import {
   type UpdateSubscription,
 } from '@/modules/subscriptions/service';
 import { getSnowId, getUniSeq, getUuid } from '@/lib/hash';
-import { pickPaymentProvider } from '@/lib/payment-provider';
+import {
+  enabledPaymentProviders,
+  pickPaymentProvider,
+} from '@/lib/payment-provider';
 
 // --- Order types ---
 
@@ -42,6 +45,9 @@ enum OrderStatus {
 }
 
 // --- Payment Manager ---
+// Every provider with credentials is registered, switched on or not: people who
+// subscribed through one that is now off still renew, and still need to cancel.
+// Only new checkouts look at the switches (resolveCheckoutProvider).
 
 let manager: PaymentManager | null = null;
 let managerConfigHash = '';
@@ -53,15 +59,15 @@ async function getPaymentManager(): Promise<PaymentManager> {
   // Rebuild manager if provider configs changed
   const hash = JSON.stringify([
     c('stripe_secret_key') || c('stripe_api_key'),
-    c('creem_enabled'),
+    c('stripe_signing_secret') || c('stripe_webhook_secret'),
+    c('app_name'),
+    c('app_url'),
     c('creem_api_key'),
-    c('waffo_enabled'),
     c('waffo_merchant_id'),
     c('waffo_private_key'),
     c('waffo_tax_category'),
     c('alipay_app_id'),
     c('wechat_mch_id'),
-    c('paypal_enabled'),
     c('paypal_client_id'),
     c('paypal_client_secret'),
     c('paypal_webhook_id'),
@@ -85,13 +91,17 @@ async function getPaymentManager(): Promise<PaymentManager> {
         signingSecret:
           c('stripe_signing_secret') || c('stripe_webhook_secret') || undefined,
         allowPromotionCodes: true,
+        brandName: c('app_name') || undefined,
+        brandIconUrl: c('app_url').startsWith('https://')
+          ? `${c('app_url')}/apple-touch-icon.png`
+          : undefined,
         allowedPaymentMethods: ['card', 'wechat_pay', 'alipay'],
       }),
       isDefault
     );
   }
 
-  if (c('creem_enabled') === 'true' && c('creem_api_key')) {
+  if (c('creem_api_key')) {
     const isDefault = c('default_payment_provider') === 'creem';
     manager.addProvider(
       new CreemProvider({
@@ -104,11 +114,7 @@ async function getPaymentManager(): Promise<PaymentManager> {
     );
   }
 
-  if (
-    c('waffo_enabled') === 'true' &&
-    c('waffo_merchant_id') &&
-    c('waffo_private_key')
-  ) {
+  if (c('waffo_merchant_id') && c('waffo_private_key')) {
     const isDefault = c('default_payment_provider') === 'waffo';
     manager.addProvider(
       new WaffoProvider({
@@ -120,11 +126,7 @@ async function getPaymentManager(): Promise<PaymentManager> {
     );
   }
 
-  if (
-    c('paypal_enabled') === 'true' &&
-    c('paypal_client_id') &&
-    c('paypal_client_secret')
-  ) {
+  if (c('paypal_client_id') && c('paypal_client_secret')) {
     const isDefault = c('default_payment_provider') === 'paypal';
     manager.addProvider(
       new PayPalProvider({
@@ -187,7 +189,7 @@ export async function resolveCheckoutProvider(requested?: unknown) {
   const pm = await getPaymentManager();
   const configs = await getAllConfigs();
   return pickPaymentProvider(
-    pm.getProviderNames(),
+    enabledPaymentProviders(pm.getProviderNames(), configs),
     typeof requested === 'string' ? requested : undefined,
     configs.default_payment_provider
   );

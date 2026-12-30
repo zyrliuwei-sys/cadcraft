@@ -13,3 +13,11 @@ export function pickPaymentProvider<T extends string>(
   }
   return enabled[0];
 }
+
+/** Of the providers with credentials, those switched on for new checkouts. */
+export function enabledPaymentProviders<T extends string>(
+  registered: readonly T[],
+  configs: Record<string, string | undefined>
+): T[] {
+  return registered.filter((name) => configs[`${name}_enabled`] === 'true');
+}
