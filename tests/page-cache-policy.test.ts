@@ -8,7 +8,7 @@ const origin = 'https://cadcraft.org';
 const groups = ['/', '/download', '/dwg-viewer', '/online', '/dxf-viewer'];
 const paths = ['pt', 'it', 'de']
   .flatMap((language) => groups.map((page) => `/${language}${page}`))
-  .concat('/ko/', '/ko/download');
+  .concat('/ko/', '/ko/download', '/ko/online');
 
 function expectNoStore(response: Response) {
   assert.equal(

@@ -29,7 +29,8 @@ test('cold concurrent requests share one store instance but retain separate URL 
     );
   requests.push(
     { path: '/ko/', locale: 'ko-KR', page: '/' },
-    { path: '/ko/download', locale: 'ko-KR', page: '/download' }
+    { path: '/ko/download', locale: 'ko-KR', page: '/download' },
+    { path: '/ko/online', locale: 'ko-KR', page: '/online' }
   );
   await Promise.all(
     requests.map(async ({ path, locale, page }, i) => {

@@ -7,7 +7,7 @@ export const languageTargets = [
   ['ko-KR', '/ko'],
 ];
 // Korean ships these pages only; its other links lead to the English pages.
-export const koreanLanguageGroups = ['/', '/download'];
+export const koreanLanguageGroups = ['/', '/download', '/online'];
 export const languageGroups = [
   '/',
   '/download',
@@ -132,6 +132,7 @@ export function checkLanguagePage(html, path) {
         'it-IT': 'editor CAD gratuito',
         'pt-BR': 'editor CAD grátis',
         'de-DE': 'kostenloser CAD-Editor',
+        'ko-KR': '무료 온라인 캐드',
       },
       '/dxf-viewer': {
         en: 'DXF Viewer',
@@ -155,9 +156,7 @@ export function checkLanguagePage(html, path) {
       (m) => attributes(m[0]).href
     );
     for (const [target, fallback] of [
-      locale === 'ko-KR'
-        ? ['/online', prefix + '/online']
-        : [prefix + '/online', '/online'],
+      [prefix + '/online', '/online'],
       [prefix + '/download', '/download'],
       deepLanguages.includes(locale)
         ? [prefix + '/tutorials', '/tutorials']

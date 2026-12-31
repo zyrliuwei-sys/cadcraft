@@ -8,7 +8,7 @@ import {
 } from '../scripts/language-check-policy.mjs';
 import { SITE_URL } from '../src/config/site-url';
 import { dwgViewerCopy } from '../src/content/dwg-viewer';
-import { guideCopy } from '../src/content/guide-copy';
+import { getGuideCopy, guideCopy } from '../src/content/guide-copy';
 import { localizedDownloadGuides } from '../src/content/localized-download';
 import { localizedDwgContent } from '../src/content/localized-dwg-viewer';
 import {
@@ -36,7 +36,7 @@ const langs = [
   ['de-DE', '/de'],
 ] as const;
 const pages = ['/', '/download', '/dwg-viewer', '/online', '/dxf-viewer'];
-const koreanPages = ['/', '/download'];
+const koreanPages = ['/', '/download', '/online'];
 
 test('only the five shipped page groups get reciprocal variants, preserving English URLs', () => {
   for (const page of pages) {
@@ -95,10 +95,11 @@ test('only the five shipped page groups get reciprocal variants, preserving Engl
   }
 });
 
-test('Korean ships the home and download pages; other links stay English', () => {
+test('Korean ships the home, download and online pages; other links stay English', () => {
   for (const [page, path] of [
     ['/', '/ko/'],
     ['/download', '/ko/download'],
+    ['/online', '/ko/online'],
   ]) {
     assert.equal(pageLanguagePath(page, 'ko-KR'), path);
     assert.equal(canonicalRedirectUrl(SITE_URL + path), null);
@@ -108,7 +109,7 @@ test('Korean ships the home and download pages; other links stay English', () =>
       path
     );
   }
-  for (const page of ['/online', '/dwg-viewer', '/tutorials', '/blog/a']) {
+  for (const page of ['/dwg-viewer', '/tutorials', '/blog/a']) {
     assert.equal(pageLanguagePath(page, 'ko-KR'), page);
     assert.equal(
       localizeUrl(new URL(page, SITE_URL), { locale: 'ko-KR' }).pathname,
@@ -178,6 +179,7 @@ test('cookies and Accept-Language cannot redirect English or override an explici
     '/it/dxf-viewer',
     '/ko/',
     '/ko/download',
+    '/ko/online',
   ])
     for (const preferred of ['de-DE', 'it-IT', 'pt-BR', 'ko-KR', 'zh']) {
       const result = await shouldRedirect({
@@ -282,7 +284,30 @@ test('translated messages cover the full shared templates and preserve numeric f
       localizedDownloadGuides[locale].faq.length,
       guideCopy.download!.faq.length
     );
-    if (locale === 'ko-KR') continue; // No Korean viewer page.
+    const english = getGuideCopy('online')!;
+    const online = getGuideCopy('online', locale)!;
+    assert.notEqual(online.paragraphs, english.paragraphs, locale);
+    assert.equal(online.paragraphs.length, english.paragraphs.length);
+    assert.equal(online.faq.length, english.faq.length);
+    if (locale === 'ko-KR') {
+      // This page is new in Korean, so nothing on it may fall back to English.
+      for (const file of [
+        'routes/online.tsx',
+        'blocks/cad-online-page.tsx',
+        'blocks/editor-files-bar.tsx',
+        'blocks/online-onboarding.tsx',
+        'blocks/cloud-drawings-dialog.tsx',
+        'blocks/pro-upsell-dialog.tsx',
+      ]) {
+        const source = readFileSync(
+          new URL('../src/' + file, import.meta.url),
+          'utf8'
+        );
+        for (const m of source.matchAll(/m\[\s*'([^']+)'/g))
+          assert.ok(dict[m[1]], locale + ' ' + m[1]);
+      }
+      continue; // No Korean viewer page.
+    }
     const viewer = localizedDwgContent(locale)!;
     assert.ok(viewer);
     assert.deepEqual(

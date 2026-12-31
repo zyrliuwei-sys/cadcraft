@@ -107,7 +107,7 @@ function entryXml(e: Entry): string {
         // Portuguese deep pages shipped 2026-12-11.
         lastModified = '2026-12-11';
       } else if (loc === 'ko-KR') {
-        lastModified = '2026-12-24';
+        lastModified = e.path === '/online' ? '2026-12-31' : '2026-12-24';
       }
       return [
         '  <url>',

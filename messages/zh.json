@@ -1548,5 +1548,8 @@
   "cad.online.blocks_opened": "已添加",
   "cad.online.block_added": "已把 {name} 加到图纸里。选中后按 Delete 可删除。",
   "cad.online.template_opened": "已打开",
-  "cad.online.block_show": "去看看"
+  "cad.online.block_show": "去看看",
+  "common.language_hint.message": "这个页面有你的语言版本。",
+  "common.language_hint.link": "查看",
+  "common.language_hint.close": "关闭"
 }

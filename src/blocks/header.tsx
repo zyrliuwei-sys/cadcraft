@@ -7,6 +7,7 @@ import {
 } from '@/lib/site-languages';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
+import { LanguageHint } from '@/blocks/language-hint';
 import { toolLinks } from '@/blocks/tool-links';
 import { SiteHeader, type NavItem } from '@/components/site-header';
 
@@ -29,45 +30,48 @@ export function Header() {
   ];
 
   return (
-    <SiteHeader
-      navLinks={navLinks}
-      logoAlt={m['cad.logo_alt']()}
-      cta={{ href: '/online', label: m['cad.nav.cta']() }}
-      showDesktopCta={path !== '/' && path !== '/online'}
-      languageLinks={
-        showSwitcher
-          ? siteLanguages
-              // Don't offer a language that would only reload this page.
-              .filter(
-                (language) =>
-                  !isPartialLanguage(language.locale) ||
-                  variants.some((v) => v.locale === language.locale)
-              )
-              .map((language) => {
-                const target = variants.find(
-                  (variant) => variant.locale === language.locale
-                );
-                return {
-                  href: target?.path ?? path,
-                  label: language.label,
-                  locale: language.locale,
-                  targetLocale: target?.locale ?? 'en',
-                  current: language.locale === locale,
-                };
-              })
-          : []
-      }
-      languageLabel={
-        getLocale() === 'pt-BR'
-          ? 'Idioma'
-          : getLocale() === 'it-IT'
-            ? 'Lingua'
-            : getLocale() === 'de-DE'
-              ? 'Sprache'
-              : getLocale() === 'ko-KR'
-                ? '언어'
-                : 'Language'
-      }
-    />
+    <>
+      <LanguageHint path={path} />
+      <SiteHeader
+        navLinks={navLinks}
+        logoAlt={m['cad.logo_alt']()}
+        cta={{ href: '/online', label: m['cad.nav.cta']() }}
+        showDesktopCta={path !== '/' && path !== '/online'}
+        languageLinks={
+          showSwitcher
+            ? siteLanguages
+                // Don't offer a language that would only reload this page.
+                .filter(
+                  (language) =>
+                    !isPartialLanguage(language.locale) ||
+                    variants.some((v) => v.locale === language.locale)
+                )
+                .map((language) => {
+                  const target = variants.find(
+                    (variant) => variant.locale === language.locale
+                  );
+                  return {
+                    href: target?.path ?? path,
+                    label: language.label,
+                    locale: language.locale,
+                    targetLocale: target?.locale ?? 'en',
+                    current: language.locale === locale,
+                  };
+                })
+            : []
+        }
+        languageLabel={
+          getLocale() === 'pt-BR'
+            ? 'Idioma'
+            : getLocale() === 'it-IT'
+              ? 'Lingua'
+              : getLocale() === 'de-DE'
+                ? 'Sprache'
+                : getLocale() === 'ko-KR'
+                  ? '언어'
+                  : 'Language'
+        }
+      />
+    </>
   );
 }
